@@ -393,3 +393,11 @@ pnpm exec tsc -p apps/web/tsconfig.app.json --noEmit
 - 浏览器回放本次真实分层响应，图片经本地服务读取。画布插入底图和前景，浏览器分别解码为 2048×2048 与 2582×1624。图层面板列出两层。触发 OCR 转换后，画布和图层面板分别显示 SUMMER、SALE 两个可编辑文字元素。
 - 模拟提交后掉线并在补查时回放完整结果。页面使用同一请求 ID 发出一次 GET，新增两层。复测期间只使用本地回放数据。
 - 图片靠近输入栏时观察到输入栏遮挡分层工具栏。移动首张源图后可通过鼠标打开分层弹窗。断线复测和 OCR 转换时通过浏览器触发对应按钮点击，未修复遮挡。
+
+![专用分层弹窗中选择 2K](assets/seedream-55/layer-resolution.png)
+
+### PR 前最终验证
+
+- 分支 `codex/seedream55-layer-resolution` 合入最新 `origin/develop`（`9358b102`），无文件冲突。基线 138 项测试通过。
+- 合并后，分层服务、弹窗和 Seedream 响应适配器共 12 个文件、170 项测试通过。Drawnix 和 Web 的 TypeScript 检查、Web 生产构建、OpenSpec 严格校验及差异检查均通过。
+- 真实 Tuzi 测试覆盖方形 2K 底图。1K、1.5K 通过本地请求校验。线上断线补查需要 Tuzi API 返回分层元数据。
