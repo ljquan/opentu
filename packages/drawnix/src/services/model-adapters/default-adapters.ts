@@ -1,3 +1,4 @@
+import { registerWanImageAdapter } from './wan-image-adapter';
 import { getTuziVideoModelConfig } from '../../constants/tuzi-video-models';
 import { defaultGeminiClient } from '../../utils/gemini-api';
 import { asyncImageAPIService } from '../async-image-api-service';
@@ -399,6 +400,7 @@ export const sunoAudioAdapter: AudioModelAdapter = {
 
 export function registerDefaultModelAdapters(): void {
   registerCustomHttpAdapters();
+  registerWanImageAdapter();
   registerGPTImageAdapter();
   registerTuziGPTImageAdapter();
   registerTuziFlux3ImageAdapter();

@@ -1,3 +1,4 @@
+import { isWanImageModel, WAN_IMAGE_REQUEST_SCHEMA } from '../../constants/wan-image';
 import { getTuziVideoModelConfig } from '../../constants/tuzi-video-models';
 import { getSunoNativeAction, isSunoNativeModel } from '../suno-native';
 import {
@@ -413,6 +414,14 @@ function inferImageBindings(
     (isTuziProfile(profile) && isTuziGPTImageAlias(model.id));
   const isNanoBanana21 = model.id === 'gemini-nano-banana-2.1';
 
+  if (isTuziProfile(profile) && isWanImageModel(model.id)) {
+    return [buildBinding(profile, model, {
+      protocol: 'openai.images.generations', requestSchema: WAN_IMAGE_REQUEST_SCHEMA,
+      responseSchema: 'openai.image.data', submitPath: '/images/generations', baseUrlStrategy: 'ensure-v1',
+      metadata: { image: { action: 'generation', maxImageCount: 9, supportsMask: false } },
+      priority: 630, confidence: 'high', source: 'template',
+    })];
+  }
   if (model.id === SEEDREAM_FLASH_MODEL_ID) {
     return [buildBinding(profile, model, {
       protocol: 'openai.images.generations',
@@ -897,6 +906,7 @@ function shouldUseDiscoveredEndpointHintForModel(
   profile: ProviderProfileSnapshot,
   model: ModelConfig
 ): boolean {
+  if (isTuziProfile(profile) && isWanImageModel(model.id)) return false;
   if (model.id === SEEDREAM_FLASH_MODEL_ID) return false;
   if (isSunoNativeModel(model.id)) return false;
   if (isSunoV2Model(model.id)) {

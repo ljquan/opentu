@@ -26,6 +26,7 @@ import {
   IMAGE_PARAMS,
 } from '../../constants/model-config';
 import { geminiSettings, type ModelRef } from '../../utils/settings-manager';
+import { isWanImageModel } from '../../constants/wan-image';
 import { SEEDREAM_FLASH_MODEL_ID } from '../../constants/seedream-flash';
 import { normalizeToClosestImageSize } from '../../services/media-api/utils';
 import { generateTaskId } from '../../utils/task-utils';
@@ -509,12 +510,15 @@ export const imageGenerationTool: MCPTool = {
     const rawParams = params as unknown as ImageGenerationParams;
     const mode = options?.mode || 'async';
 
+    const requestedModel =
+      rawParams.modelRef?.modelId || rawParams.model || getCurrentImageModel();
+
     // 规范化 size：将不在可用范围内的 size 自动转换为最接近的可用值
     const typedParams: ImageGenerationParams = {
       ...rawParams,
-      size: [FLUX_3_IMAGE_MODEL_ID, SEEDREAM_FLASH_MODEL_ID, SEEDREAM_55_MODEL_ID].includes(
-        rawParams.modelRef?.modelId || rawParams.model || getCurrentImageModel()
-      )
+      size: isWanImageModel(requestedModel)
+        ? rawParams.size || '2K'
+        : [FLUX_3_IMAGE_MODEL_ID, SEEDREAM_FLASH_MODEL_ID, SEEDREAM_55_MODEL_ID].includes(requestedModel)
         ? rawParams.size
         : rawParams.size
         ? normalizeToClosestImageSize(rawParams.size, '1x1')

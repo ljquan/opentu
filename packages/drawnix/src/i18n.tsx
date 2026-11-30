@@ -12,10 +12,6 @@ export type Language = 'zh' | 'en';
 // Define translation keys and their corresponding values
 export interface Translations {
   'resources.download': string;
-  'resources.downloadIncluded': string;
-  'resources.downloadConfirmation': string;
-  'resources.confirmDownload': string;
-  'resources.cancel': string;
   'resources.community': string;
   'resources.follow': string;
   'resources.followDescription': string;
@@ -213,10 +209,6 @@ export interface Translations {
 const translations: Record<Language, Translations> = {
   zh: {
     'resources.download': '下载兔子助手',
-    'resources.downloadIncluded': '内置 OpenTu，让创作延续到桌面',
-    'resources.downloadConfirmation': '即将前往官方下载页，选择适合你系统的版本。',
-    'resources.confirmDownload': '确认下载',
-    'resources.cancel': '取消',
     'resources.community': '用户反馈与动态',
     'resources.follow': '关注 @shuidiyuAI',
     'resources.followDescription': '查看 OpenTu 更新和发布动态',
@@ -411,10 +403,6 @@ const translations: Record<Language, Translations> = {
   },
   en: {
     'resources.download': 'Download Tuzi Assistant',
-    'resources.downloadIncluded': 'OpenTu built in. Bring your creativity to desktop.',
-    'resources.downloadConfirmation': 'Continue to the official download page to choose the version for your system.',
-    'resources.confirmDownload': 'Confirm download',
-    'resources.cancel': 'Cancel',
     'resources.community': 'Feedback and updates',
     'resources.follow': 'Follow @shuidiyuAI',
     'resources.followDescription': 'OpenTu updates and release news',
