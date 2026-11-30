@@ -1,3 +1,33 @@
+## 1.2.20 (2026-11-25)
+
+### 🩹 Fixes
+
+- default to Vidu Q4 Preview while preserving saved selections (#351) ([8aa9f5ba](https://github.com/ljquan/opentu/commit/8aa9f5ba))
+
+### ❤️  Thank You
+
+- 李泓震 <3029956183@qq.com>
+
+## 1.2.19 (2026-11-24)
+
+### 🔧 Chores
+
+- perf: 优化画布首次加载并补齐启动资源预算 (#350) ([7ccee328](https://github.com/ljquan/opentu/commit/7ccee328))
+
+### ❤️  Thank You
+
+- 李泓震 <3029956183@qq.com>
+
+## 1.2.18 (2026-11-23)
+
+### 🔧 Chores
+
+- 修复首屏加载缓慢和图片框选中断 (#349) ([51796b78](https://github.com/ljquan/opentu/commit/51796b78))
+
+### ❤️  Thank You
+
+- Liang <13642533686@163.com>
+
 ## 1.2.17 (2026-11-21)
 
 ### 🩹 Fixes

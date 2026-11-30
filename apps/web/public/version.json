@@ -1,8 +1,8 @@
 {
-  "version": "1.2.17",
-  "buildTime": "2026-11-21T10:37:30.078Z",
+  "version": "1.2.20",
+  "buildTime": "2026-11-25T09:25:40.985Z",
   "gitCommit": "unknown",
   "changelog": [
-    "修复恢复编辑后生成卡片栈溢出 (#348)"
+    "default to Vidu Q4 Preview while preserving saved selections (#351)"
   ]
 }
