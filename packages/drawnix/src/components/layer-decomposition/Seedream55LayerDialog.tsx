@@ -5,6 +5,10 @@ import { ConfirmDialog } from '../dialog/ConfirmDialog';
 import { useDrawnix } from '../../hooks/use-drawnix';
 import { getCanvasBoardBinding } from '../../services/canvas-operations/canvas-board-ref';
 import { decomposeSeedream55 } from '../../services/layer-decomposition/seedream55';
+import {
+  SEEDREAM_55_LAYER_RESOLUTIONS,
+  type Seedream55LayerResolution,
+} from '../../services/layer-decomposition/types';
 import type { LayerRecoveryHandle } from '../../services/layer-decomposition/recovery';
 import './layer-decomposition-dialog.scss';
 
@@ -19,6 +23,8 @@ export function Seedream55LayerDialog({
 }) {
   const { board: activeBoard } = useDrawnix();
   const [maxLayers, setMaxLayers] = useState(16);
+  const [resolution, setResolution] =
+    useState<Seedream55LayerResolution>('auto');
   const [textRecognition, setTextRecognition] = useState(true);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
@@ -64,6 +70,7 @@ export function Seedream55LayerDialog({
     try {
       const result = await decomposeSeedream55(binding, source, {
         maxLayers,
+        resolution,
         textRecognition,
         signal: run.signal,
         recovery,
@@ -144,6 +151,22 @@ export function Seedream55LayerDialog({
             )
           }
         />
+      </label>
+      <label className="layer-decomposition-dialog__field">
+        <span>输出分辨率</span>
+        <select
+          value={resolution}
+          disabled={busy || done || Boolean(recovery)}
+          onChange={(event) =>
+            setResolution(event.target.value as Seedream55LayerResolution)
+          }
+        >
+          {SEEDREAM_55_LAYER_RESOLUTIONS.map((option) => (
+            <option key={option} value={option}>
+              {option === 'auto' ? '自动' : option}
+            </option>
+          ))}
+        </select>
       </label>
       <label>
         <input

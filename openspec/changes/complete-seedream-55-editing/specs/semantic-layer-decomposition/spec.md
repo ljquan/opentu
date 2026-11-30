@@ -5,9 +5,14 @@ The system SHALL offer native Seedream 5.5 layer decomposition with one input, o
 
 #### Scenario: User requests the maximum layer limit
 - **WHEN** a user explicitly chooses 99 foreground layers
-- **THEN** the request SHALL use /api/v3/images/generations with size=auto, output_format=png, response_format=url, watermark=false and layer_decomposition_options.max_images=100
+- **THEN** the request SHALL use /api/v3/images/generations with output_format=png, response_format=url, watermark=false and layer_decomposition_options.max_images=100
 - **AND** up to 100 valid output artifacts SHALL pass native response validation and persist without truncation
 - **AND** the normal default SHALL remain 16 foreground layers
+
+#### Scenario: Choose the layer output resolution
+- **WHEN** a user submits a Seedream 5.5 native layer request
+- **THEN** the request size SHALL match the selected `auto`, `1K`, `1.5K`, or `2K` option
+- **AND** the default SHALL be `auto`
 
 #### Scenario: Native failure
 - **WHEN** the native request fails or its outcome is unknown
