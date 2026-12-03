@@ -2215,6 +2215,27 @@ describe('task-queue-service image edit retry persistence', () => {
     subscription.unsubscribe();
   });
 
+  it('persists the accepted video ID when delivery fails before the in-memory task sees it', async () => {
+    const { taskQueueService, mocks, storedTasks } = await setupTaskQueueServiceHarness([]);
+    mocks.generateVideo.mockRejectedValueOnce(Object.assign(new TypeError('Failed to fetch'), {
+      code: 'VIDEO_CONTENT_PROXY_UNAVAILABLE', remoteId: 'accepted-video',
+      diagnostics: { apiRequestId: 'original-submit' },
+    }));
+    const task = taskQueueService.createTask({
+      prompt: 'test', model: 'doubao-seedance-2-5-260628',
+    }, TaskType.VIDEO);
+    await vi.waitFor(() => expect(taskQueueService.getTask(task.id)?.status).toBe(TaskStatus.FAILED));
+    await taskQueueService.waitForTaskPersistence(task.id);
+    expect(storedTasks.get(task.id)).toMatchObject({
+      remoteId: 'accepted-video', apiRequestId: 'original-submit',
+      executionPhase: TaskExecutionPhase.POLLING,
+      error: { code: 'VIDEO_CONTENT_PROXY_UNAVAILABLE' },
+    });
+    taskQueueService.retryTask(task.id);
+    await flushAsyncWork();
+    expect(mocks.generateVideo).toHaveBeenCalledTimes(1);
+  });
+
   it.each([
     ['EXECUTION_ERROR', '视频内容下载失败: 502 - Bad Gateway'],
     ['VIDEO_CONTENT_PROXY_UNAVAILABLE', '代理暂不可用'],
