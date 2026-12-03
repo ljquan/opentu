@@ -32,13 +32,11 @@ import {
 import { providerTransport } from '../provider-routing/provider-transport';
 import {
   appendVideoOutputParams,
-  downloadVideoContentToLocalUrl,
-  extractInlineVideoUrl,
+  resolveCompletedVideoUrl,
   isMiniMaxH3Model,
   normalizeMiniMaxH3VideoResponse,
   resolveVideoPollPathForModel,
   resolveVideoSubmission,
-  shouldDownloadVideoContent,
 } from '../video-binding-utils';
 import { prepareVideoReferenceImageBlob } from '../video-reference-image-utils';
 import { appendVeoAdvancedMetadata } from '../../utils/veo-parameters';
@@ -554,24 +552,13 @@ export async function generateVideo(
   ).catch((error) => {
     throw error instanceof Error ? withVideoRequestId(error, apiRequestId) : error;
   });
-  const videoUrl =
-    extractInlineVideoUrl(result as Record<string, any>) ||
-    (shouldDownloadVideoContent(
-      result.model || params.model,
-      config.binding,
-      result as Record<string, any>
-    )
-      ? await downloadVideoContentToLocalUrl({
-          videoId: remoteId,
-          provider: buildProviderContextFromApiConfig(
-            config,
-            normalizeApiBase(config.baseUrl)
-          ),
-          binding: config.binding,
-          modelId: result.model || params.model,
-          cacheKey: remoteId,
-        })
-      : undefined);
+  const videoUrl = await resolveCompletedVideoUrl(result as Record<string, any>, {
+    videoId: remoteId,
+    provider: buildProviderContextFromApiConfig(config, normalizeApiBase(config.baseUrl)),
+    binding: config.binding,
+    modelId: params.model || result.model,
+    signal: signal,
+  });
   if (!videoUrl) {
     throw new Error('No video URL in completed response');
   }
@@ -600,24 +587,13 @@ export async function resumeVideoPolling(
   options: PollingOptions = {}
 ): Promise<VideoGenerationResult> {
   const result = await pollVideoUntilComplete(remoteId, config, options);
-  const videoUrl =
-    extractInlineVideoUrl(result as Record<string, any>) ||
-    (shouldDownloadVideoContent(
-      result.model || config.defaultModel,
-      config.binding,
-      result as Record<string, any>
-    )
-      ? await downloadVideoContentToLocalUrl({
-          videoId: remoteId,
-          provider: buildProviderContextFromApiConfig(
-            config,
-            normalizeApiBase(config.baseUrl)
-          ),
-          binding: config.binding,
-          modelId: result.model || config.defaultModel,
-          cacheKey: remoteId,
-        })
-      : undefined);
+  const videoUrl = await resolveCompletedVideoUrl(result as Record<string, any>, {
+    videoId: remoteId,
+    provider: buildProviderContextFromApiConfig(config, normalizeApiBase(config.baseUrl)),
+    binding: config.binding,
+    modelId: config.defaultModel || result.model,
+    signal: options.signal,
+  });
   if (!videoUrl) {
     throw new Error('No video URL in completed response');
   }

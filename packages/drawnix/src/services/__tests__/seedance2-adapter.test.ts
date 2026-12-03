@@ -156,6 +156,55 @@ describe('seedance 2.0 video adapter', () => {
     expect(cacheMediaFromBlob).not.toHaveBeenCalled();
   });
 
+  it('prepares only local Seedance 2.5 reference images in submission order', async () => {
+    vi.useRealTimers();
+    const local = '/__aitu_cache__/image/portrait.png';
+    const remote = 'https://assets.example.com/back.png';
+    getCachedBlob.mockResolvedValue(new Blob(['source'], { type: 'image/png' }));
+    const close = vi.fn();
+    vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue({ width: 222, height: 370, close }));
+    const drawImage = vi.fn();
+    const canvas = vi.fn(function () {
+      return {
+        getContext: () => ({ drawImage }),
+        convertToBlob: async () => new Blob(['scaled'], { type: 'image/png' }),
+      };
+    });
+    vi.stubGlobal('OffscreenCanvas', canvas);
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ id: 'accepted' }));
+    const request = { model: 'doubao-seedance-2-5-260628', prompt: 'two views', referenceImages: [local, remote] };
+    await submitSeedance2Request(createContext(fetcher), request);
+    expect(canvas).toHaveBeenCalledWith(444, 740);
+    expect(close).toHaveBeenCalledOnce();
+    const submission = JSON.parse(String(fetcher.mock.calls[0][1]?.body));
+    expect(submission.content).toEqual([
+      { type: 'text', text: 'two views' },
+      { type: 'image_url', role: 'reference_image', image_url: { url: 'data:image/png;base64,c2NhbGVk' } },
+      { type: 'image_url', role: 'reference_image', image_url: { url: remote } },
+    ]);
+    expect(request.referenceImages).toEqual([local, remote]);
+
+    getCachedBlob.mockResolvedValue(null);
+    await expect(submitSeedance2Request(createContext(fetcher), request)).rejects.toThrow('参考图不可用');
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
+  it('preserves a compliant inline image and rejects an unsafe enlargement before submitting', async () => {
+    const close = vi.fn();
+    vi.stubGlobal('createImageBitmap', vi.fn()
+      .mockResolvedValueOnce({ width: 300, height: 550, close })
+      .mockResolvedValueOnce({ width: 100, height: 2500, close }));
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ id: 'accepted' }));
+    const inline = 'data:image/png;base64,YWJj';
+    const request = { model: 'doubao-seedance-2-5-260628', prompt: 'sample', referenceImages: [inline] };
+    await submitSeedance2Request(createContext(fetcher), request);
+    const body = JSON.parse(String(fetcher.mock.calls[0][1]?.body));
+    expect(body.content[1].image_url.url).toBe(inline);
+    await expect(submitSeedance2Request(createContext(fetcher), request)).rejects.toThrow('6000');
+    expect(close).toHaveBeenCalledTimes(2);
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
   describe('completed content delivery', () => {
     const request = {
       model: 'doubao-seedance-2-5-260628',
@@ -229,6 +278,79 @@ describe('seedance 2.0 video adapter', () => {
         expect(cacheMediaFromBlob).toHaveBeenCalledTimes(1);
       }
     );
+
+    it('validates and caches the complete video, retrying only the interrupted range', async () => {
+      // Node's fetch returns Node Blobs, while jsdom supplies a separate Blob constructor.
+      const { Blob: FetchBlob } = await import('node:buffer');
+      vi.stubGlobal('Blob', FetchBlob);
+      const first = new Uint8Array(1024 * 1024).fill(7);
+      const total = first.length + 4;
+      const ranges: (string | null)[] = [];
+      const download = vi.fn<typeof fetch>(async (_url, init) => {
+        const range = (init?.headers as Record<string, string>).Range;
+        ranges.push(range);
+        if (ranges.length === 2) throw new TypeError('Failed to fetch');
+        const start = ranges.length === 1 ? 0 : first.length;
+        const bytes = start === 0 ? first : Uint8Array.from([1, 2, 3, 4]);
+        return new Response(bytes, { status: 206, headers: {
+          'Content-Type': 'video/mp4',
+          'Content-Range': `bytes ${start}-${start + bytes.length - 1}/${total}`,
+        } });
+      });
+      const { context, fetcher } = createDeliveryContext(download);
+      const result = seedance2VideoAdapter.generateVideo(context, request);
+      await vi.advanceTimersByTimeAsync(6000);
+      await expect(result).resolves.toHaveProperty('url', '/__aitu_cache__/video/completed-task.mp4');
+      expect(ranges).toEqual(['bytes=0-1048575', 'bytes=1048576-1048579', 'bytes=1048576-1048579']);
+      expect(fetcher.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1);
+      const blob: Blob = cacheMediaFromBlob.mock.calls[0][1];
+      expect(blob.size).toBe(total);
+      expect(blob.type).toBe('video/mp4');
+      expect(new Uint8Array(await blob.slice(first.length).arrayBuffer())).toEqual(Uint8Array.of(1, 2, 3, 4));
+    });
+
+    it.each([206, 416])('uses a full response when ranges are unavailable (HTTP %i)', async (status) => {
+      const download = vi.fn<typeof fetch>()
+        .mockResolvedValueOnce(new Response('part', { status }))
+        .mockResolvedValueOnce(videoResponse());
+      const { context } = createDeliveryContext(download);
+      const result = seedance2VideoAdapter.generateVideo(context, request);
+      await vi.advanceTimersByTimeAsync(5000);
+      await expect(result).resolves.toHaveProperty('url', '/__aitu_cache__/video/completed-task.mp4');
+      expect(download.mock.calls[1][1]?.headers).not.toHaveProperty('Range');
+      expect(cacheMediaFromBlob.mock.calls[0][1].size).toBe(11);
+    });
+
+    it('rejects a mismatched content range without caching a partial video', async () => {
+      const download = vi.fn<typeof fetch>().mockResolvedValue(new Response('abc', {
+        status: 206, headers: { 'Content-Range': 'bytes 1-3/4' },
+      }));
+      const { context } = createDeliveryContext(download);
+      const failed = expect(seedance2VideoAdapter.generateVideo(context, request)).rejects.toMatchObject({
+        code: 'VIDEO_CONTENT_PROXY_UNAVAILABLE',
+        remoteId: 'completed-task',
+        message: expect.stringContaining('分段'),
+      });
+      await vi.advanceTimersByTimeAsync(5000);
+      await failed;
+      expect(cacheMediaFromBlob).not.toHaveBeenCalled();
+    });
+
+    it.each([true, false])('waits for the same completed task after repeated 502s (recovers: %s)', async (recover) => {
+      const download = vi.fn<typeof fetch>();
+      for (let i = 0; i < 6; i++) download.mockResolvedValueOnce(new Response(null, { status: 502 }));
+      download.mockResolvedValueOnce(recover ? videoResponse() : new Response(null, { status: 502 }));
+      const { context, fetcher } = createDeliveryContext(download);
+      const result = seedance2VideoAdapter.generateVideo(context, request);
+      const assertion = recover
+        ? expect(result).resolves.toHaveProperty('url', '/__aitu_cache__/video/completed-task.mp4')
+        : expect(result).rejects.toMatchObject({ code: 'VIDEO_CONTENT_PROXY_UNAVAILABLE' });
+      await vi.advanceTimersByTimeAsync(68000);
+      await assertion;
+      expect(download).toHaveBeenCalledTimes(7);
+      expect(fetcher.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1);
+      expect(fetcher).toHaveBeenCalledTimes(9);
+    });
 
     it('stops after three failed downloads without resetting the delivery budget', async () => {
       const download = vi

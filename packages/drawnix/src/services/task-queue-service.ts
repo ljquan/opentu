@@ -8,6 +8,7 @@
  * via taskStorageWriter to ensure data persistence.
  */
 
+import { isSeedance25ModelId } from '../utils/seedance-model';
 import { toImageTaskError } from '../utils/image-error-details';
 
 import { Subject, Observable } from 'rxjs';
@@ -1644,6 +1645,11 @@ class TaskQueueService {
 
         const failedTask: Task = {
           ...localTask,
+          ...(error.code === 'VIDEO_CONTENT_PROXY_UNAVAILABLE' && task.type === TaskType.VIDEO && {
+            remoteId: error.remoteId ?? localTask.remoteId,
+            apiRequestId: error.diagnostics?.apiRequestId ?? localTask.apiRequestId,
+            executionPhase: TaskExecutionPhase.POLLING,
+          }),
           status: TaskStatus.FAILED,
           error: toImageTaskError(error, error.code || 'EXECUTION_ERROR', task.params.model),
           updatedAt: now,
@@ -3094,6 +3100,15 @@ class TaskQueueService {
           : 'scripting'
         : 'snapshotting'
       : undefined;
+    // Older saved delivery failures only have the content endpoint's error message.
+    const resumeVideoDownload =
+      task.type === TaskType.VIDEO &&
+      task.status === TaskStatus.FAILED &&
+      Boolean(task.remoteId) &&
+      isSeedance25ModelId(existingRouteModelRef?.modelId || nextParams.model) &&
+      (task.error?.code === 'VIDEO_CONTENT_PROXY_UNAVAILABLE' ||
+        /^视频内容下载失败: 502\b/.test(task.error?.message || ''));
+    const retryRemoteId = resumeVideoDownload ? task.remoteId : pptExplainerRemoteId;
     const retryParams =
       task.type === TaskType.IMAGE
         ? createImageSubmissionParams(nextParams, generateTaskId())
@@ -3121,9 +3136,9 @@ class TaskQueueService {
       result: undefined,
       startedAt: now, // Set new start time
       completedAt: undefined, // Clear completion time
-      remoteId: pptExplainerState ? pptExplainerRemoteId : undefined,
-      apiRequestId: pptExplainerRemoteId ? task.apiRequestId : undefined,
-      executionPhase: pptExplainerRemoteId
+      remoteId: retryRemoteId,
+      apiRequestId: retryRemoteId ? task.apiRequestId : undefined,
+      executionPhase: retryRemoteId
         ? TaskExecutionPhase.POLLING
         : TaskExecutionPhase.SUBMITTING,
       insertedToCanvas: false,
@@ -3139,7 +3154,7 @@ class TaskQueueService {
 
     // Execute task after retry
     const updatedTask = this.tasks.get(taskId);
-    if (updatedTask && !pptExplainerState) {
+    if (updatedTask && !pptExplainerState && !resumeVideoDownload) {
       this.executeTask(updatedTask).catch((error) => {
         console.error('[TaskQueueService] Retry execution error:', error);
       });
