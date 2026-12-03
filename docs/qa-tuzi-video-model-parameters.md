@@ -530,3 +530,13 @@ Kling 水印字段已发送且受理，但在 0.25 秒、1 秒和 2.84 秒原始
 同步 `origin/develop`（`3c5dc76d`）后，模型发现与分类、供应商路由、视频请求、参数菜单、工作流、MCP 及附件预览等 11 个测试文件共 434 项通过。另跑视频绑定测试，17 项通过，Sora web 时长、Seedance 2.0 官方型号两项失败，与同一基础提交的记录一致。合计 451 项通过、2 项既有失败。
 
 Drawnix 和 Web 类型检查、Web 构建、OpenSpec 严格校验及 Git 差异格式检查通过。改动的 TypeScript 文件 ESLint 为 0 个错误、43 个警告。本次 PR 复核复用上述付费样本，截图取自 7205 页面的 Mix 参数面板。
+
+## 2026-11-30 Vidu Q4 Preview 回归实测
+
+- 用户授权后，通过当前 `submitVideoGeneration` / `pollVideoUntilComplete` 及统一 provider transport 访问 `https://api.tu-zi.com/v1`，未另写绕过应用参数适配的生成请求。
+- 仅一次付费 POST：`viduq4-preview`，`metadata.action=generate`，3 秒，`size=540p`，一张本地蓝色茶壶 PNG 以 data URI 提交。任务 ID：`task_zs0Ym7CK2ZOtJpS2kJ5ooTBK6m21nDzI`。最终状态 `completed`，下载 HTTP 成功；提交、轮询、下载测试约 103 秒。
+- 文件 787237 字节；ffprobe：H.264 视频、720×720、24 fps、AAC 音轨，容器时长 3.041667 秒；ffmpeg 完整解码无错误，并检查中间帧为蓝色茶壶。540p 是提交档位，不应将其描述为固定 540 像素。未听检音质，未查询本次实际账单。
+- 本地结果：`/tmp/opentu-viduq4-live/{task.json,report.json,media.json,result.mp4,preview.png}`。仓库不保存密钥、data URI、签名下载 URL 或媒体文件。
+- 新增显式启用的 `viduq4-live.test.ts`：默认跳过；需环境变量 `VIDU_LIVE_API_KEY` 和 PNG 路径 `VIDU_LIVE_IMAGE_PATH`。任务 ID 落盘后再次运行仅查询同一任务；若提交结果不确定且无任务 ID，则拒绝再次提交，避免重复费用。
+- 首次测试启动在 jsdom 环境因原生 fetch 不接受跨环境 AbortSignal 而在网络发送前失败；调整为 Node 测试环境后提交成功。该启动错误没有产生第二次付费请求。
+- 此轮没有验证多参考图、2K/4K、长时长及浏览器 Vidu 完整交互，不将单一场景成功扩大为所有组合验收通过。

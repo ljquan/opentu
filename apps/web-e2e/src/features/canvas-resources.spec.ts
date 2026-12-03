@@ -3,16 +3,24 @@ import { test, expect } from '@playwright/test';
 for (const width of [390, 768, 769, 900, 1024, 1025, 1440]) {
   test(`download and community entries remain accessible at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript(() => {
+      window.open = (url, target, features) => {
+        (window as any).__downloadOpen = { url, target, features };
+        return null;
+      };
+    });
     await page.goto('/');
     const dialog = page.getByRole('dialog', { name: '下载兔子助手', exact: true });
     const trigger = page.getByTestId('toolbar-resources');
     await expect(trigger).toBeVisible();
     await expect(dialog).toHaveCount(0);
     await trigger.click();
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole('button', { name: '确认下载' })).toBeVisible();
-    await dialog.getByRole('button', { name: '取消', exact: true }).click();
     await expect(dialog).toHaveCount(0);
+    expect(await page.evaluate(() => (window as any).__downloadOpen)).toEqual({
+      url: 'https://tuziapi.github.io/tuzi-switch/#td-r0-downloads',
+      target: '_blank',
+      features: 'noopener,noreferrer',
+    });
     await page.reload();
     await expect(trigger).toBeVisible();
     await expect(dialog).toHaveCount(0);
@@ -21,8 +29,10 @@ for (const width of [390, 768, 769, 900, 1024, 1025, 1440]) {
       await page.getByRole('button', { name: '展开工具栏', exact: true }).click();
       await expect(trigger).toBeVisible();
       await trigger.click();
-      await expect(dialog).toBeVisible();
-      await dialog.getByRole('button', { name: '取消', exact: true }).click();
+      await expect(dialog).toHaveCount(0);
+      expect(await page.evaluate(() => (window as any).__downloadOpen?.url)).toBe(
+        'https://tuziapi.github.io/tuzi-switch/#td-r0-downloads'
+      );
     }
 
     await page.getByTestId('toolbar-feedback').click();

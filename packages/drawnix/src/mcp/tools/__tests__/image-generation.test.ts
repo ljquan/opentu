@@ -1,3 +1,4 @@
+import { imageGenerationTool } from '../image-generation';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -71,7 +72,6 @@ vi.mock('../shared/queue-utils', () => ({
     })),
 }));
 
-import { imageGenerationTool } from '../image-generation';
 
 describe('image-generation MCP tool', () => {
   beforeEach(() => {
@@ -85,6 +85,22 @@ describe('image-generation MCP tool', () => {
       baseUrl: 'https://api.openai.com/v1',
       apiKey: 'test-key',
       authType: 'bearer',
+    });
+  });
+
+  describe.each(['wan2.7-image', 'wan2.7-image-pro'])('%s native sizes', (model) => {
+    it.each(['async', 'queue'] as const)('preserves sizes and custom controls in %s mode', async (mode) => {
+      mocks.resolveAdapterForInvocation.mockReturnValue({ kind: 'image', generateImage: mocks.generateImage });
+      mocks.generateImage.mockResolvedValue({ url: 'https://example.com/wan.png' });
+      for (const size of ['1k', '2k', ...(model.endsWith('-pro') ? ['4k'] : []), '1536x1024', '1024x1536', 'custom', undefined]) {
+        await imageGenerationTool.execute({ prompt: 'A cup', model, size,
+          params: { custom_size: '2048x1024', n: '2', enable_sequential: 'true' } }, { mode });
+        const payload = mode === 'queue'
+          ? mocks.createQueueTask.mock.calls.at(-1)![2].buildTaskPayload()
+          : mocks.generateImage.mock.calls.at(-1)![1];
+        expect(payload).toMatchObject({ size: size || '2K', params: { custom_size: '2048x1024', n: '2', enable_sequential: 'true' } });
+      }
+      expect(mocks.normalizeSize).not.toHaveBeenCalled();
     });
   });
 

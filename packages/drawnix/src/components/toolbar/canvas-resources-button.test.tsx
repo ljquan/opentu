@@ -66,17 +66,10 @@ describe('CanvasResourcesButton', () => {
     expect(panel()).toBeNull();
   });
 
-  it('opens a confirmation and visits the official page only after confirmation', async () => {
+  it('opens the official download page directly without a confirmation', async () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
     await render();
     await click('[data-testid="toolbar-resources"]');
-    expect(panel()?.textContent).toContain('resources.downloadConfirmation');
-    expect(panel()?.querySelector('a')).toBeNull();
-    expect(open).not.toHaveBeenCalled();
-    const confirm = Array.from(panel()?.querySelectorAll('button') ?? []).find(
-      (button) => button.textContent === 'resources.confirmDownload'
-    );
-    await act(async () => confirm?.click());
     expect(open).toHaveBeenCalledExactlyOnceWith(
       'https://tuziapi.github.io/tuzi-switch/#td-r0-downloads',
       '_blank',
@@ -85,31 +78,15 @@ describe('CanvasResourcesButton', () => {
     expect(panel()).toBeNull();
   });
 
-  it('cancels without navigation and can be reopened and dismissed with Escape', async () => {
-    const open = vi.spyOn(window, 'open').mockReturnValue(null);
-    await render();
-    await click('[data-testid="toolbar-resources"]');
-    const cancel = Array.from(panel()?.querySelectorAll('button') ?? []).find(
-      (button) => button.textContent === 'resources.cancel'
-    );
-    await act(async () => cancel?.click());
-    expect(panel()).toBeNull();
-    await click('[data-testid="toolbar-resources"]');
-    expect(panel()).not.toBeNull();
-    await act(async () => {
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    });
-    expect(panel()).toBeNull();
-    expect(open).not.toHaveBeenCalled();
-  });
-
   it('remains usable when browser storage is blocked', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
     await render();
     expect(panel()).toBeNull();
     await click('[data-testid="toolbar-resources"]');
-    expect(panel()).not.toBeNull();
+    expect(panel()).toBeNull();
+    expect(open).toHaveBeenCalledTimes(1);
   });
 
   it('shows the X profile alongside the feedback QR code, without a download card', async () => {

@@ -1,3 +1,4 @@
+import { isWanImageModel } from '../../constants/wan-image';
 /**
  * Adapter routes for FallbackMediaExecutor
  *
@@ -199,8 +200,8 @@ export async function executeImageViaAdapter(
         {
           ...options,
           preserveUrl: (imgUrl) =>
-            // Flash validates/materializes its own references without lossy compression.
-            requestModel === SEEDREAM_FLASH_MODEL_ID ||
+            // Flash and Wan materialize their references without resizing editing coordinates.
+            requestModel === SEEDREAM_FLASH_MODEL_ID || isWanImageModel(requestModel) ||
             // Mask coordinates require the original image dimensions.
             (adapter.id === 'tuzi-gpt-image-adapter' &&
               !!(params.maskImage?.trim() ||

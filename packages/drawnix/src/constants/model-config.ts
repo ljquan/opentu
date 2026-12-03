@@ -1,3 +1,4 @@
+import { WAN_IMAGE_MODEL_IDS, isWanImageModel } from './wan-image';
 /**
  * 统一的模型配置文件
  *
@@ -909,6 +910,18 @@ export const IMAGE_MODEL_MORE_OPTIONS: ModelConfig[] = [
     supportsTools: true,
     imageDefaults: IMAGE_DEFAULT_PARAMS,
   },
+  ...WAN_IMAGE_MODEL_IDS.map((id): ModelConfig => ({
+    id,
+    label: id.endsWith('-pro') ? 'Wan 2.7 Image Pro' : 'Wan 2.7 Image',
+    shortLabel: id.endsWith('-pro') ? 'Wan 2.7 Pro' : 'Wan 2.7',
+    shortCode: id.endsWith('-pro') ? 'wan27p' : 'wan27',
+    description: '万相图片生成与编辑，支持最多 9 张参考图及组图；Pro 4K 仅限普通文生图',
+    type: 'image',
+    vendor: ModelVendor.QWEN,
+    supportsTools: false,
+    imageDefaults: IMAGE_2K_DEFAULT_PARAMS,
+    tags: ['wan-image'],
+  })),
   {
     id: 'qwen-image-2.0',
     label: 'Qwen Image 2.0',
@@ -3986,6 +3999,7 @@ export function getParamsByModelType(modelType: ModelType): ParamConfig[] {
  * 根据模型 ID 获取兼容的参数列表
  */
 export function getCompatibleParams(modelId: string): ParamConfig[] {
+  if (isWanImageModel(modelId)) return getWanImageParams(modelId);
   if (modelId === SEEDREAM_FLASH_MODEL_ID) {
     return ALL_PARAMS.filter(
       (param) => param.compatibleModels.length === 1 && param.compatibleModels[0] === modelId
@@ -4157,4 +4171,134 @@ export function getDefaultSizeForModel(modelId: string): string {
   const params = getCompatibleParams(modelId);
   const sizeParam = params.find((p) => p.id === 'size');
   return sizeParam?.defaultValue || 'auto';
+}
+
+function getWanImageParams(modelId: string): ParamConfig[] {
+  const common = { compatibleModels: [modelId], modelType: 'image' as const };
+  return [
+    {
+      ...common,
+      id: 'size',
+      label: '输出尺寸',
+      shortLabel: '尺寸',
+      valueType: 'enum',
+      description: 'Pro 4K 仅支持无参考图、非组图的文生图',
+      options: [
+        ...(modelId.endsWith('-pro') ? ['1K', '2K', '4K'] : ['1K', '2K']).map(
+          (value) => ({ value, label: value })
+        ),
+        { value: '1536x1024', label: '1536×1024 横图（3:2）' },
+        { value: '1024x1536', label: '1024×1536 竖图（2:3）' },
+        { value: 'custom', label: '自定义宽高' },
+      ],
+      defaultValue: '2K',
+    },
+    {
+      ...common,
+      id: 'custom_size',
+      label: '自定义宽高',
+      valueType: 'string',
+      description:
+        '输入像素宽×高，例如 2048x1024；宽高比 1:8–8:1，最低总像素 768×768',
+    },
+    {
+      ...common,
+      id: 'response_format',
+      label: '返回格式',
+      valueType: 'enum',
+      options: [
+        { value: 'url', label: '图片链接' },
+        { value: 'b64_json', label: 'Base64 图片' },
+      ],
+      defaultValue: 'url',
+      advanced: true,
+    },
+    {
+      ...common,
+      id: 'n',
+      label: '输出张数上限',
+      shortLabel: '张数',
+      valueType: 'number',
+      min: 1,
+      max: 12,
+      integer: true,
+      defaultValue: '1',
+      description: '普通模式 1–4 张；组图最多 12 张，按实际输出计费',
+    },
+    ...(['enable_sequential', 'thinking_mode', 'watermark'] as const).map(
+      (id): ParamConfig => ({
+        ...common,
+        id,
+        label: {
+          enable_sequential: '组图模式',
+          thinking_mode: '思考模式',
+          watermark: '水印',
+        }[id],
+        valueType: 'enum',
+        control: 'switch',
+        options: [
+          { value: 'false', label: '关闭' },
+          { value: 'true', label: '开启' },
+        ],
+        defaultValue: id === 'thinking_mode' ? 'true' : 'false',
+        description: id === 'thinking_mode' ? '仅普通文生图生效' : undefined,
+      })
+    ),
+    {
+      ...common,
+      id: 'seed',
+      label: '随机种子',
+      valueType: 'number',
+      min: 0,
+      max: 2147483647,
+      integer: true,
+      advanced: true,
+    },
+    {
+      ...common,
+      id: 'bbox_list',
+      label: '编辑区域',
+      valueType: 'string',
+      control: 'textarea',
+      advanced: true,
+      description:
+        'JSON 数组，与参考图逐张对应，每图最多两个 [x1,y1,x2,y2] 像素框',
+    },
+    {
+      ...common,
+      id: 'color_palette',
+      label: '颜色主题',
+      valueType: 'string',
+      control: 'textarea',
+      advanced: true,
+      description:
+        'JSON 数组，3–10 个 {hex,ratio}，ratio 如 25.00%，总和 100%；组图不可用',
+    },
+  ];
+}
+
+/** Context-dependent controls; adapter validation remains authoritative. */
+export function getEffectiveWanImageParams(
+  modelId: string,
+  params: Record<string, string>,
+  referenceCount = 0
+): ParamConfig[] {
+  const sequential = params.enable_sequential === 'true';
+  return getWanImageParams(modelId)
+    .filter((param) => {
+      if (param.id === 'custom_size') return params.size === 'custom';
+      if (param.id === 'thinking_mode') return !referenceCount && !sequential;
+      if (param.id === 'color_palette') return !sequential;
+      if (param.id === 'bbox_list') return referenceCount > 0;
+      return true;
+    })
+    .map((param) => {
+      if (param.id === 'n') return { ...param, max: sequential ? 12 : 4 };
+      if (param.id === 'size' && (referenceCount > 0 || sequential))
+        return {
+          ...param,
+          options: param.options?.filter((option) => option.value !== '4K'),
+        };
+      return param;
+    });
 }
