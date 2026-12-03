@@ -59,6 +59,17 @@ it('does not submit on open, defaults to 16, and forwards user-selected 99/OCR=f
   const count = screen.getByRole('spinbutton', {
     name: '最多前景图层（1–99）',
   }) as HTMLInputElement;
+  const resolution = screen.getByRole<HTMLSelectElement>('combobox', {
+    name: '输出分辨率',
+  });
+  expect(Array.from(resolution.options, (option) => option.value)).toEqual([
+    'auto',
+    '1K',
+    '1.5K',
+    '2K',
+  ]);
+  expect(resolution.value).toBe('auto');
+  fireEvent.change(resolution, { target: { value: '2K' } });
   expect(count.value).toBe('16');
   fireEvent.change(count, { target: { value: '99' } });
   fireEvent.click(screen.getByRole('checkbox'));
@@ -68,6 +79,7 @@ it('does not submit on open, defaults to 16, and forwards user-selected 99/OCR=f
   expect(mocks.run).toHaveBeenCalledOnce();
   expect(mocks.run.mock.calls[0][2]).toMatchObject({
     maxLayers: 99,
+    resolution: '2K',
     textRecognition: false,
   });
   expect(screen.queryByRole('button', { name: '开始分层' })).toBeNull();
@@ -143,6 +155,10 @@ it('offers only retrieval after a submitted request fails', async () => {
   expect((screen.getByRole('spinbutton') as HTMLInputElement).disabled).toBe(
     true
   );
+  expect(
+    screen.getByRole<HTMLSelectElement>('combobox', { name: '输出分辨率' })
+      .disabled
+  ).toBe(true);
   expect(screen.getByText(/req-existing/)).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: '获取已有结果' }));
   await screen.findByText(/已生成 3 张图层/);

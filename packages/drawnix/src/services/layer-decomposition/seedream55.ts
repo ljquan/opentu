@@ -5,7 +5,10 @@ import {
   SEEDREAM_55_LAYER_MODEL_ID,
 } from './provider';
 import { insertLayerDecomposition } from './canvas';
-import type { LayerDecompositionProgress } from './types';
+import type {
+  LayerDecompositionProgress,
+  Seedream55LayerResolution,
+} from './types';
 import type { LayerRecoveryHandle } from './recovery';
 
 const active = new WeakMap<CanvasBoardBinding['board'], Set<string>>();
@@ -17,6 +20,7 @@ export async function decomposeSeedream55(
   options: {
     maxLayers: number;
     textRecognition: boolean;
+    resolution?: Seedream55LayerResolution;
     signal: AbortSignal;
     onProgress?: (progress: LayerDecompositionProgress) => void;
     recovery?: LayerRecoveryHandle;
@@ -52,6 +56,7 @@ export async function decomposeSeedream55(
             image: source.url,
             maxLayers: options.maxLayers,
             textRecognition: options.textRecognition,
+            resolution: options.resolution,
           },
           {
             modelId: SEEDREAM_55_LAYER_MODEL_ID,
