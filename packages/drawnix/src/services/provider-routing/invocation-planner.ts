@@ -1,3 +1,5 @@
+import { isWanImageModel, WAN_IMAGE_REQUEST_SCHEMA } from '../../constants/wan-image';
+import { isTuziCompatibleBaseUrl } from './tuzi-api-endpoints';
 import {
   SEEDREAM_FLASH_MODEL_ID,
   SEEDREAM_FLASH_PATH,
@@ -162,6 +164,12 @@ export class InvocationPlanner {
     const bindings = this.repositories
       .getModelBindings(targetModelRef, request.operation)
       .map((binding): ProviderModelBinding => {
+        if (isWanImageModel(binding.modelId) && binding.operation === 'image' && isTuziCompatibleBaseUrl(profile.baseUrl) &&
+            ['openai.images.generations', 'openai.images.edits', 'openai.async.media'].includes(binding.protocol)) {
+          return { ...binding, protocol: 'openai.images.generations', requestSchema: WAN_IMAGE_REQUEST_SCHEMA,
+            responseSchema: 'openai.image.data', submitPath: '/images/generations', baseUrlStrategy: 'ensure-v1',
+            pollPathTemplate: undefined, metadata: { ...binding.metadata, image: { action: 'generation', maxImageCount: 9, supportsMask: false } } };
+        }
         // Older discovery may have persisted a v1 or asynchronous Flash route.
         if (
           binding.modelId !== SEEDREAM_FLASH_MODEL_ID || binding.operation !== 'image' ||

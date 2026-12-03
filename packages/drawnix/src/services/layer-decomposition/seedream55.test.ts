@@ -30,13 +30,15 @@ beforeEach(() => {
 });
 afterEach(() => setCanvasBoard(null));
 it('explicitly invokes native 5.5 once and inserts all 100 artifacts', async () => {
-  expect(await decomposeSeedream55(binding, source, options())).toEqual({
+  expect(
+    await decomposeSeedream55(binding, source, { ...options(), resolution: '2K' })
+  ).toEqual({
     layerCount: 100,
     textLayerCount: 99,
   });
   expect(mocks.decompose).toHaveBeenCalledOnce();
   expect(mocks.decompose).toHaveBeenCalledWith(
-    { image: source.url, maxLayers: 99, textRecognition: true },
+    { image: source.url, maxLayers: 99, textRecognition: true, resolution: '2K' },
     expect.objectContaining({ modelId: 'doubao-seedream-5-5-261028' })
   );
   expect(mocks.insert).toHaveBeenCalledOnce();

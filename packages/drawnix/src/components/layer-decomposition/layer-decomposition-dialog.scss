@@ -29,7 +29,8 @@
     font-size: 13px;
 
     textarea,
-    input[type='number'] {
+    input[type='number'],
+    select {
       box-sizing: border-box;
       width: 100%;
       padding: 9px 10px;

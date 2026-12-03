@@ -1,3 +1,4 @@
+import { normalizeWanImageUiParams } from '../../constants/wan-image';
 // @vitest-environment jsdom
 
 import React from 'react';
@@ -436,5 +437,37 @@ describe('Tuzi automatic reference controls', () => {
     fireEvent.click(screen.getByRole('button', { name: '720p' }));
     expect(onParamChange).toHaveBeenCalledWith('ratio', '9:16', { keepOpen: true });
     expect(onParamChange).toHaveBeenCalledWith('size', '720p');
+  });
+});
+
+describe('Wan image controls', () => {
+  it('exposes presets, custom pixel input and response format', () => {
+    const onParamChange = vi.fn();
+    const { rerender } = render(<ParametersDropdown isOpen modelId="wan2.7-image-pro" selectedParams={{}} onParamChange={onParamChange} />);
+    expect(screen.getByRole('button', { name: '4K', exact: true })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '1536×1024 横图（3:2）', exact: true }));
+    expect(onParamChange).toHaveBeenCalledWith('size', '1536x1024');
+    rerender(<ParametersDropdown isOpen modelId="wan2.7-image-pro" selectedParams={{ size: 'custom' }} onParamChange={onParamChange} />);
+    fireEvent.change(screen.getByLabelText('自定义宽高'), { target: { value: '2048x1024' } });
+    expect(onParamChange).toHaveBeenCalledWith('custom_size', '2048x1024', { keepOpen: true });
+    fireEvent.click(screen.getByRole('switch', { name: '高级功能' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Base64 图片', exact: true }));
+    expect(onParamChange).toHaveBeenCalledWith('response_format', 'b64_json');
+  });
+  it('links count limits and 4K availability to mode and references', () => {
+    const props = { isOpen: true, modelId: 'wan2.7-image-pro', onParamChange: vi.fn() };
+    const { rerender } = render(<ParametersDropdown {...props} selectedParams={{}} />);
+    expect(screen.getByLabelText('输出张数上限').getAttribute('max')).toBe('4');
+    rerender(<ParametersDropdown {...props} selectedParams={{ enable_sequential: 'true' }} />);
+    expect(screen.getByLabelText('输出张数上限').getAttribute('max')).toBe('12');
+    expect(screen.queryByRole('button', { name: '4K', exact: true })).toBeNull();
+    expect(screen.queryByText('思考模式')).toBeNull();
+    rerender(<ParametersDropdown {...props} selectedParams={{}} referenceImageCount={1} />);
+    expect(screen.queryByRole('button', { name: '4K', exact: true })).toBeNull();
+    expect(screen.queryByText('思考模式')).toBeNull();
+  });
+  it('normalizes stale selections when references or generation mode change', () => {
+    expect(normalizeWanImageUiParams('wan2.7-image-pro', { size: '4K', n: '12' }, 1)).toEqual({ size: '2K', n: '4' });
+    expect(normalizeWanImageUiParams('wan2.7-image-pro', { size: '4K', n: '12', enable_sequential: 'true', color_palette: '[]' })).toEqual({ size: '2K', n: '12', enable_sequential: 'true' });
   });
 });

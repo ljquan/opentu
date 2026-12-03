@@ -36,12 +36,18 @@ export interface LayerArtifact {
   textRecognition?: LayerTextRecognition;
 }
 
+export const SEEDREAM_55_LAYER_RESOLUTIONS = ['auto', '1K', '1.5K', '2K'] as const;
+
+export type Seedream55LayerResolution =
+  (typeof SEEDREAM_55_LAYER_RESOLUTIONS)[number];
+
 export interface LayerDecompositionRequest {
   image: string;
   prompt?: string;
   mode?: Exclude<LayerDecompositionMode, 'bbox'>;
   maxLayers: number;
   textRecognition?: boolean;
+  resolution?: Seedream55LayerResolution;
 }
 
 export interface LayerDecompositionRequestPayload {

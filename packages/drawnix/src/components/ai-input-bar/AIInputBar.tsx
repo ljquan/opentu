@@ -1,3 +1,4 @@
+import { normalizeWanImageUiParams } from '../../constants/wan-image';
 import { resolveSavedGenerationModel } from '../../utils/restore-generation-model';
 import { VIDU_MIX_MODEL } from '../../constants/vidu-video-models';
 import { isPublicVideoMediaUrl, mediaMimeFromUrl } from '../../services/tuzi-video-media';
@@ -3022,6 +3023,11 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
       [parameterTasks, sunoParameterProfileId]
     );
 
+    const wanReferenceCount = [...uploadedContent, ...selectedContent].filter(
+      item => item.type === 'image' || item.type === 'graphics'
+    ).length;
+
+
     // 预计算当前模型的可用参数，避免子组件内部 stale 计算
     const compatibleParams = useMemo(() => {
       if (generationType === 'agent') return [];
@@ -5372,7 +5378,11 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
         }
       });
 
-      const normalizedParams = applyForcedSunoParams(selectedModel, nextParams);
+      const normalizedParams = normalizeWanImageUiParams(
+        selectedModel,
+        applyForcedSunoParams(selectedModel, nextParams),
+        wanReferenceCount
+      );
       if (!isSameParams(selectedParamsRef.current || {}, normalizedParams)) {
         setSelectedParams(normalizedParams);
         selectedParamsRef.current = normalizedParams;
@@ -5380,7 +5390,7 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
       selectedParamScopeRef.current = currentScopeKey;
       // 仅在模型或兼容参数变动时运行，避免用户选择被覆盖
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [generationType, selectedModel, selectedModelRef, compatibleParams]);
+    }, [generationType, selectedModel, selectedModelRef, compatibleParams, wanReferenceCount]);
 
     useEffect(() => {
       saveAIInputPreferences({
@@ -5422,7 +5432,11 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
           } else {
             next[paramId] = value;
           }
-          return normalizeGPTImage25ResolutionParams(selectedModel, next);
+          return normalizeWanImageUiParams(
+            selectedModel,
+            normalizeGPTImage25ResolutionParams(selectedModel, next),
+            wanReferenceCount
+          );
         });
 
         // 关闭下拉菜单并保持焦点
@@ -5431,7 +5445,7 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
           setTimeout(() => inputRef.current?.focus(), 0);
         }
       },
-      [clearTriggerSymbol, selectedModel]
+      [clearTriggerSymbol, selectedModel, wanReferenceCount]
     );
 
     // 处理个数选择
@@ -9289,6 +9303,7 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
                     key={selectedModel} // 强制在模型切换时重新挂载以刷新可配置参数
                     selectedParams={selectedParams}
                     onParamChange={handleParamSelect}
+                    referenceImageCount={wanReferenceCount}
                     compatibleParams={generationType === 'audio' && isSunoV2Model(selectedModel)
                       ? getVisibleSunoV2Params(selectedModel, compatibleParams, selectedParams) : compatibleParams}
                     modelId={selectedModel}
