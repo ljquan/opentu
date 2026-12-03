@@ -1,3 +1,19 @@
+## 1.2.21 (2026-12-03)
+
+### 🚀 Features
+
+- adapt Wan 2.7 images and verify Vidu Q4 generation (#352) ([dc21a8e8](https://github.com/ljquan/opentu/commit/dc21a8e8))
+
+### 🔧 Chores
+
+- 修复 Seedance 2.5 小尺寸参考图上传和视频下载中断 (#354) ([42a6cadb](https://github.com/ljquan/opentu/commit/42a6cadb))
+- 支持设置 Seedream 5.5 分层输出分辨率 (#353) ([1cac22d0](https://github.com/ljquan/opentu/commit/1cac22d0))
+
+### ❤️  Thank You
+
+- Liang <13642533686@163.com>
+- 李泓震 <3029956183@qq.com>
+
 ## 1.2.20 (2026-11-25)
 
 ### 🩹 Fixes

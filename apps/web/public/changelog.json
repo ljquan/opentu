@@ -1,6 +1,22 @@
 {
   "versions": [
     {
+      "version": "1.2.21",
+      "date": "2026-12-03",
+      "changes": {
+        "features": [
+          "adapt Wan 2.7 images and verify Vidu Q4 generation (#352)"
+        ],
+        "fixes": [],
+        "improvements": [
+          "修复 Seedance 2.5 小尺寸参考图上传和视频下载中断 (#354)",
+          "支持设置 Seedream 5.5 分层输出分辨率 (#353)"
+        ]
+      },
+      "type": "patch",
+      "highlights": "adapt Wan 2.7 images and verify Vidu Q4 generation (#352)"
+    },
+    {
       "version": "1.2.20",
       "date": "2026-11-25",
       "changes": {
@@ -740,24 +756,6 @@
       },
       "type": "patch",
       "highlights": "构建修复与稳定性改进"
-    },
-    {
-      "version": "1.1.0",
-      "date": "2026-08-24",
-      "changes": {
-        "features": [
-          "适配 Seedance 2.5 视频模型 (#239)"
-        ],
-        "fixes": [
-          "修复 Seedance 2.5 比例参数适配 (#242)",
-          "preserve generated image dimensions and canvas rendering (#240)"
-        ],
-        "improvements": [
-          "新增 Tuzi 账户管理 (#237)"
-        ]
-      },
-      "type": "minor",
-      "highlights": "适配 Seedance 2.5 视频模型 (#239)"
     }
   ]
 }
