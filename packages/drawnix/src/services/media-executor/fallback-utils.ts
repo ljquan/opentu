@@ -34,12 +34,10 @@ import {
   withImageOperationTimeout,
 } from '../../utils/image-operation-timeout';
 import {
-  downloadVideoContentToLocalUrl,
-  extractInlineVideoUrl,
+  resolveCompletedVideoUrl,
   isMiniMaxH3Model,
   normalizeMiniMaxH3VideoResponse,
   resolveVideoPollPathForModel,
-  shouldDownloadVideoContent,
 } from '../video-binding-utils';
 
 /** 参考图转 base64 时最大体积（1MB），避免请求体过大 */
@@ -251,30 +249,21 @@ export async function pollVideoStatus(
     onProgress(progress / 100);
 
     if (status === 'completed' || status === 'succeeded') {
-      const inlineUrl = extractInlineVideoUrl(data);
-      const url =
-        inlineUrl ||
-        (shouldDownloadVideoContent(
-          data.model || config.model,
-          config.binding,
-          data
-        )
-          ? await downloadVideoContentToLocalUrl({
-              videoId,
-              provider: config.provider || {
-                profileId: 'runtime',
-                profileName: 'Runtime',
-                providerType: config.providerType || 'custom',
-                baseUrl: config.baseUrl,
-                apiKey: config.apiKey,
-                authType: config.authType || 'bearer',
-                extraHeaders: config.extraHeaders,
-              },
-              binding: config.binding,
-              modelId: data.model || config.model,
-              cacheKey: videoId,
-            })
-          : undefined);
+      const url = await resolveCompletedVideoUrl(data, {
+        videoId,
+        provider: config.provider || {
+          profileId: 'runtime',
+          profileName: 'Runtime',
+          providerType: config.providerType || 'custom',
+          baseUrl: config.baseUrl,
+          apiKey: config.apiKey,
+          authType: config.authType || 'bearer',
+          extraHeaders: config.extraHeaders,
+        },
+        binding: config.binding,
+        modelId: config.model || data.model,
+        signal,
+      });
       assertPollingActive();
       if (!url) {
         throw new Error('No video URL in completed response');

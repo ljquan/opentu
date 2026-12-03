@@ -26,6 +26,7 @@ export {
   createCanvasFromImage,
   parsePixelSize,
   normalizeImageBlobToSize,
+  upscaleImageBlobToMinEdge,
   // 压缩
   getCompressionStrategy,
   compressImageBlob,

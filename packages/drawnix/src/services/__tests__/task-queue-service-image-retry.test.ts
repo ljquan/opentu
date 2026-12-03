@@ -2215,6 +2215,37 @@ describe('task-queue-service image edit retry persistence', () => {
     subscription.unsubscribe();
   });
 
+  it.each([
+    ['EXECUTION_ERROR', '视频内容下载失败: 502 - Bad Gateway'],
+    ['VIDEO_CONTENT_PROXY_UNAVAILABLE', '代理暂不可用'],
+  ])('keeps the accepted Seedance task on delivery retry (%s)', async (code, message) => {
+    const { taskQueueService, mocks, storedTasks } = await setupTaskQueueServiceHarness([]);
+    const task: Task = {
+      id: 'video-delivery-retry',
+      type: TaskType.VIDEO,
+      status: TaskStatus.FAILED,
+      remoteId: 'accepted-video',
+      apiRequestId: 'submission-id',
+      params: { prompt: 'test', model: 'doubao-seedance-2-5-260628' },
+      createdAt: 1,
+      updatedAt: 1,
+      error: { code, message },
+    };
+    taskQueueService.trackExternalTask(clone(task));
+    taskQueueService.retryTask(task.id);
+    taskQueueService.retryTask(task.id);
+    await taskQueueService.waitForTaskPersistence(task.id);
+    const expected = {
+      status: TaskStatus.PROCESSING,
+      executionPhase: TaskExecutionPhase.POLLING,
+      remoteId: 'accepted-video',
+      apiRequestId: 'submission-id',
+    };
+    expect(taskQueueService.getTask(task.id)).toMatchObject(expected);
+    expect(storedTasks.get(task.id)).toMatchObject(expected);
+    expect(mocks.generateVideo).not.toHaveBeenCalled();
+  });
+
   it('clears the previous API submission ID when retrying an ordinary video', async () => {
     const { taskQueueService } = await setupTaskQueueServiceHarness([
       TaskStatus.COMPLETED,

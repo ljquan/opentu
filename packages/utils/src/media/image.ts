@@ -354,6 +354,33 @@ function resolveCanvasOutputType(
   return 'image/png';
 }
 
+/** Enlarge a local reference without cropping. Preserve compliant files byte for byte. */
+export async function upscaleImageBlobToMinEdge(
+  blob: Blob,
+  minEdge: number,
+  maxEdge: number
+): Promise<Blob> {
+  const loaded = await loadCanvasSourceFromBlob(blob);
+  try {
+    const shortEdge = Math.min(loaded.width, loaded.height);
+    if (shortEdge >= minEdge) return blob;
+    if (shortEdge <= 0) throw new Error('无法读取参考图尺寸');
+    // Integer scaling keeps both dimensions in exactly the original proportion.
+    const scale = Math.ceil(minEdge / shortEdge);
+    const width = loaded.width * scale;
+    const height = loaded.height * scale;
+    if (Math.max(width, height) > maxEdge) {
+      throw new Error(`等比放大后参考图边长超过 ${maxEdge} 像素，请调整图片比例`);
+    }
+    const { ctx, toBlob } = createCanvasSurface(width, height);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(loaded.source, 0, 0, width, height);
+    return await toBlob('image/png');
+  } finally {
+    loaded.cleanup();
+  }
+}
+
 export async function normalizeImageBlobToSize(
   blob: Blob,
   size?: string | null,

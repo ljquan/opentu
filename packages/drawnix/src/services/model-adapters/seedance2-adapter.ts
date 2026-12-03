@@ -19,7 +19,7 @@ import {
   downloadVideoContentToLocalUrl,
   extractInlineVideoUrl,
   shouldDownloadVideoContent,
-  VideoContentHttpError,
+  waitForVideoRetry,
   isSeedanceAudioReference,
   isPublicHttpMediaUrl,
 } from '../video-binding-utils';
@@ -40,8 +40,6 @@ import {
 const DEFAULT_POLL_INTERVAL_MS = 5000;
 const MAX_CONSECUTIVE_ERRORS = 10;
 const MAX_POLL_ATTEMPTS = 1080;
-const MAX_CONTENT_DOWNLOAD_ATTEMPTS = 3;
-const CONTENT_DOWNLOAD_RETRY_DELAY_MS = 1000;
 
 interface Seedance2ContentItem {
   type: 'text' | 'image_url' | 'video_url' | 'audio_url';
@@ -209,25 +207,6 @@ function extractResultUrl(response: Seedance2TaskResponse): string | undefined {
   );
 }
 
-function sleep(ms: number, signal?: AbortSignal): Promise<void> {
-  return new Promise((resolve, reject) => {
-    if (signal?.aborted) {
-      reject(new Error('Video generation cancelled'));
-      return;
-    }
-
-    const onAbort = () => {
-      clearTimeout(timer);
-      reject(new Error('Video generation cancelled'));
-    };
-    const timer = setTimeout(() => {
-      signal?.removeEventListener('abort', onAbort);
-      resolve();
-    }, ms);
-    signal?.addEventListener('abort', onAbort, { once: true });
-  });
-}
-
 function getStringParam(
   params: Record<string, unknown> | undefined,
   keys: string[]
@@ -369,10 +348,39 @@ async function blobToDataUrlAtRequestTime(blob: Blob): Promise<string> {
   return `data:${blob.type};base64,${btoa(binary)}`;
 }
 
+async function prepareSeedance25Image(
+  url: string,
+  signal?: AbortSignal
+): Promise<string> {
+  // Remote URLs and provider asset IDs must remain accessible to the provider.
+  const virtual = isVirtualMediaUrl(url);
+  const inline = url.startsWith('data:image/');
+  if (!virtual && !inline && !url.startsWith('blob:')) return url;
+
+  const { blobToDataUrl, dataUrlToBlob, upscaleImageBlobToMinEdge } = await import('@aitu/utils');
+  signal?.throwIfAborted();
+  let blob: Blob | null;
+  if (virtual) {
+    blob = await unifiedCacheService.getCachedBlob(url);
+  } else if (/^data:image\/[\w.+-]+;base64,/i.test(url)) {
+    blob = dataUrlToBlob(url);
+  } else {
+    const response = await fetch(url, { signal });
+    if (!response.ok) throw new Error('Seedance 2.5 参考图读取失败');
+    blob = await response.blob();
+  }
+  if (!blob?.size) throw new Error('Seedance 2.5 参考图不可用，请重新选择图片');
+
+  const prepared = await upscaleImageBlobToMinEdge(blob, 300, 6000);
+  signal?.throwIfAborted();
+  return prepared === blob && inline ? url : blobToDataUrl(prepared);
+}
+
 async function buildContent(
   request: VideoGenerationRequest,
   capabilities: NonNullable<ReturnType<typeof getSeedance2Capabilities>>,
-  modelLabel: string
+  modelLabel: string,
+  signal?: AbortSignal
 ): Promise<Seedance2ContentItem[]> {
   if (
     (request.referenceImages || []).length > capabilities.maxReferenceImages
@@ -383,12 +391,17 @@ async function buildContent(
   }
   const content: Seedance2ContentItem[] = [
     { type: 'text', text: request.prompt },
-    ...(request.referenceImages || []).map((url) => ({
-      type: 'image_url' as const,
-      image_url: { url },
-      role: 'reference_image' as const,
-    })),
   ];
+  for (const url of request.referenceImages || []) {
+    const imageUrl = isSeedance25ModelId(request.model)
+      ? await prepareSeedance25Image(url, signal)
+      : url;
+    content.push({
+      type: 'image_url',
+      image_url: { url: imageUrl },
+      role: 'reference_image',
+    });
+  }
 
   const videoUrls = resolveReferences(request, {
     arrayKey: 'input_videos',
@@ -510,48 +523,6 @@ function isTransientPollError(error: unknown): boolean {
   );
 }
 
-function isTransientContentError(error: unknown): boolean {
-  if (error instanceof VideoContentHttpError) {
-    return (
-      error.status === 408 ||
-      error.status === 425 ||
-      error.status === 429 ||
-      error.status >= 500
-    );
-  }
-  return (
-    error instanceof Error &&
-    error.name !== 'AbortError' &&
-    (error instanceof TypeError ||
-      error.name === 'NetworkError' ||
-      error.name === 'TimeoutError')
-  );
-}
-
-async function downloadCompletedVideo(
-  params: Parameters<typeof downloadVideoContentToLocalUrl>[0]
-): Promise<string> {
-  // Retry delivery only: a completed task must never be submitted again here.
-  for (let attempt = 1; ; attempt += 1) {
-    params.signal?.throwIfAborted();
-    try {
-      return await downloadVideoContentToLocalUrl(params);
-    } catch (error) {
-      if (
-        params.signal?.aborted ||
-        attempt >= MAX_CONTENT_DOWNLOAD_ATTEMPTS ||
-        !isTransientContentError(error)
-      ) {
-        throw error;
-      }
-      await sleep(
-        CONTENT_DOWNLOAD_RETRY_DELAY_MS * 2 ** (attempt - 1),
-        params.signal
-      );
-    }
-  }
-}
-
 export async function submitSeedance2Request(
   context: AdapterContext,
   request: VideoGenerationRequest
@@ -597,7 +568,7 @@ export async function submitSeedance2Request(
   }
     const submitBody = {
       model,
-      content: await buildContent(request, capabilities, modelLabel),
+      content: await buildContent(request, capabilities, modelLabel, context.signal),
     resolution,
     ...extra,
       ratio,
@@ -669,7 +640,7 @@ export const seedance2VideoAdapter: VideoModelAdapter = {
 
     let consecutiveErrors = 0;
     for (let attempt = 0; attempt < MAX_POLL_ATTEMPTS; attempt += 1) {
-      await sleep(DEFAULT_POLL_INTERVAL_MS, context.signal);
+      await waitForVideoRetry(DEFAULT_POLL_INTERVAL_MS, context.signal);
 
       let businessFailure = false;
       try {
@@ -721,11 +692,11 @@ export const seedance2VideoAdapter: VideoModelAdapter = {
               { ...status, video_url: inlineUrl }
             )
               ? inlineUrl
-              : await downloadCompletedVideo({
+              : await downloadVideoContentToLocalUrl({
                   videoId: taskId,
                   provider,
                   binding: context.binding,
-                  modelId: status.model || model,
+                  modelId: model,
                   cacheKey: taskId,
                   signal: context.signal,
                   fetcher: context.fetcher,
@@ -754,7 +725,7 @@ export const seedance2VideoAdapter: VideoModelAdapter = {
         if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
           throw error;
         }
-        await sleep(
+        await waitForVideoRetry(
           Math.min(
             DEFAULT_POLL_INTERVAL_MS * Math.pow(1.5, consecutiveErrors),
             60000

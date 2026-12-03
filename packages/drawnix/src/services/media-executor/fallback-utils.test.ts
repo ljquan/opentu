@@ -245,6 +245,40 @@ describe('pollVideoStatus', () => {
     }
   );
 
+  it('recovers a completed Seedance 2.5 task through its authenticated content binding', async () => {
+    const { pollVideoStatus } = await import('./fallback-utils');
+    vi.useFakeTimers();
+    try {
+      providerSend
+        .mockResolvedValueOnce(new Response(JSON.stringify({
+          status: 'completed', video_url: 'https://cdn.example.com/temporary.mp4',
+        })))
+        .mockResolvedValueOnce(new Response(null, { status: 502 }))
+        .mockResolvedValueOnce(mediaResponse(MP4_SIGNATURE, 'video/mp4'));
+      const signal = new AbortController().signal;
+      const model = 'doubao-seedance-2-5-260628';
+      const result = pollVideoStatus('existing', {
+        apiKey: 'test-key', baseUrl: 'https://example.com/v1', model,
+        binding: {
+          id: 'seedance', profileId: 'profile', modelId: model, operation: 'video',
+          protocol: 'openai.async.video', requestSchema: 'doubao.seedance-2.video.content-json',
+          responseSchema: 'openai.async.task', submitPath: '/videos',
+          priority: 1, confidence: 'high', source: 'template',
+          metadata: { video: { resultMode: 'download-content' } },
+        },
+      }, vi.fn(), signal);
+      await vi.advanceTimersByTimeAsync(1000);
+      await expect(result).resolves.toEqual({ url: '/__aitu_cache__/video/existing.mp4' });
+      expect(providerSend.mock.calls.map(([, req]) => [req.method, req.path, req.signal])).toEqual([
+        ['GET', '/videos/existing', signal],
+        ['GET', '/videos/existing/content', signal],
+        ['GET', '/videos/existing/content', signal],
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('stops polling after the execution attempt is replaced', async () => {
     vi.useFakeTimers();
     try {

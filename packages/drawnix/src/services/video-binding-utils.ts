@@ -15,6 +15,7 @@ import type {
   ProviderVideoBindingMetadata,
   ResolvedProviderContext,
 } from './provider-routing/types';
+import { isSeedance2ModelId, isSeedance25ModelId } from '../utils/seedance-model';
 import { getVeoPersonGenerationOptions } from '../utils/veo-parameters';
 
 export {
@@ -791,7 +792,7 @@ export class VideoContentHttpError extends Error {
   }
 }
 
-export async function downloadVideoContentToLocalUrl(params: {
+interface VideoContentDownload {
   videoId: string;
   provider: ResolvedProviderContext;
   binding?: ProviderModelBinding | null;
@@ -801,28 +802,162 @@ export async function downloadVideoContentToLocalUrl(params: {
   signal?: AbortSignal;
   fetcher?: typeof fetch;
   fallbackToObjectUrl?: boolean;
-}): Promise<string> {
+}
+
+export function waitForVideoRetry(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException('Video generation cancelled', 'AbortError'));
+      return;
+    }
+
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new DOMException('Video generation cancelled', 'AbortError'));
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+function isTransientContentError(error: unknown): boolean {
+  if (error instanceof VideoContentHttpError) {
+    return (
+      error.status === 408 ||
+      error.status === 425 ||
+      error.status === 429 ||
+      error.status >= 500
+    );
+  }
+  return (
+    error instanceof Error &&
+    error.name !== 'AbortError' &&
+    (error instanceof TypeError ||
+      error.name === 'NetworkError' ||
+      error.name === 'TimeoutError')
+  );
+}
+
+/** Older polling paths prefer inline URLs, except when Seedance requires authenticated content delivery. */
+export async function resolveCompletedVideoUrl(
+  payload: Record<string, unknown>,
+  params: VideoContentDownload
+): Promise<string | undefined> {
+  const inlineUrl = extractInlineVideoUrl(payload);
+  const requestedModel = params.modelId || params.binding?.modelId;
+  const modelId = isSeedance25ModelId(requestedModel) || typeof payload.model !== 'string'
+    ? requestedModel
+    : payload.model;
+  const download = shouldDownloadVideoContent(modelId, params.binding, payload);
+  if (inlineUrl && !(isSeedance25ModelId(modelId) && download)) return inlineUrl;
+  return download ? downloadVideoContentToLocalUrl({ ...params, modelId }) : undefined;
+}
+
+const VIDEO_CONTENT_PART_BYTES = 1024 * 1024;
+
+async function fetchVideoContentPart(params: VideoContentDownload, range?: string): Promise<Response> {
+  params.signal?.throwIfAborted();
   const response = await providerTransport.send(params.provider, {
-    path: resolveVideoDownloadPath(
-      params.videoId,
-      params.modelId,
-      params.binding
-    ),
-    baseUrlStrategy: params.modelId && getTuziVideoModelConfig(params.modelId) ? 'ensure-v1' : params.binding?.baseUrlStrategy,
+    path: resolveVideoDownloadPath(params.videoId, params.modelId, params.binding),
+    baseUrlStrategy: params.modelId && getTuziVideoModelConfig(params.modelId)
+      ? 'ensure-v1' : params.binding?.baseUrlStrategy,
     method: 'GET',
-    headers: {
-      Accept: 'video/*,application/octet-stream',
-    },
+    headers: { Accept: 'video/*,application/octet-stream', ...(range && { Range: range }) },
     signal: params.signal,
     fetcher: params.fetcher,
   });
-
   if (!response.ok) {
-    const errorText = await response.text().catch(() => '');
-    throw new VideoContentHttpError(response.status, errorText);
+    throw new VideoContentHttpError(response.status, await response.text().catch(() => ''));
   }
+  return response;
+}
 
-  const blob = await response.blob();
+async function readVideoContentPart(params: VideoContentDownload, range?: string) {
+  const modelId = params.modelId || params.binding?.modelId;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetchVideoContentPart(params, range);
+      return { response, blob: await response.blob() };
+    } catch (error) {
+      params.signal?.throwIfAborted();
+      const waitForProxy = isSeedance25ModelId(modelId) &&
+        error instanceof VideoContentHttpError && error.status === 502;
+      if (!isSeedance2ModelId(modelId) || !isTransientContentError(error) ||
+          attempt >= (waitForProxy ? 7 : 3)) throw error;
+      await waitForVideoRetry(1000 * 2 ** (attempt - 1), params.signal);
+    }
+  }
+}
+
+async function readFullVideoContent(params: VideoContentDownload): Promise<Blob> {
+  const full = await readVideoContentPart(params);
+  if (full.response.status !== 200) throw new Error('视频下载未返回完整文件');
+  return full.blob;
+}
+
+async function readSeedance25Video(params: VideoContentDownload): Promise<Blob> {
+  // Bound each transfer: a proxy may send 200 headers then close a long response mid-body.
+  const parts: Blob[] = [];
+  let offset = 0;
+  let total: number | undefined;
+  let etag: string | null = null;
+  do {
+    const end = Math.min(offset + VIDEO_CONTENT_PART_BYTES, total ?? Infinity) - 1;
+    let part: Awaited<ReturnType<typeof readVideoContentPart>>;
+    try {
+      part = await readVideoContentPart(params, `bytes=${offset}-${end}`);
+    } catch (error) {
+      if (offset === 0 && error instanceof VideoContentHttpError && error.status === 416) {
+        return readFullVideoContent(params);
+      }
+      throw error;
+    }
+    const { response, blob } = part;
+    // CORS can hide Content-Range even when the server supports range requests.
+    if (response.status === 206 && !response.headers.has('Content-Range') && offset === 0) {
+      return readFullVideoContent(params);
+    }
+    if (response.status === 200) {
+      if (total !== undefined && total !== blob.size) throw new Error('视频下载期间文件长度改变');
+      return blob;
+    }
+    const match = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(response.headers.get('Content-Range') || '');
+    const size = Number(match?.[3]);
+    const last = Number(match?.[2]);
+    const partTag = response.headers.get('ETag');
+    if (response.status !== 206 || !match || !Number.isSafeInteger(size) ||
+        Number(match[1]) !== offset || last !== Math.min(end, size - 1) ||
+        !blob.size || blob.size !== last - offset + 1 ||
+        (total !== undefined && (size !== total || partTag !== etag))) {
+      throw new Error('视频下载分段响应无效或文件已改变');
+    }
+    parts.push(blob);
+    offset = last + 1;
+    total = size;
+    etag = partTag;
+  } while (offset < total);
+  return new Blob(parts, { type: parts[0].type });
+}
+
+export async function downloadVideoContentToLocalUrl(params: VideoContentDownload): Promise<string> {
+  const modelId = params.modelId || params.binding?.modelId;
+  let blob: Blob;
+  if (isSeedance25ModelId(modelId)) {
+    try {
+      blob = await readSeedance25Video(params);
+    } catch (error) {
+      if (params.signal?.aborted) throw error;
+      if (error instanceof Error && error.name !== 'AbortError') {
+        throw Object.assign(error, { code: 'VIDEO_CONTENT_PROXY_UNAVAILABLE', remoteId: params.videoId });
+      }
+      throw error;
+    }
+  } else {
+    ({ blob } = await readVideoContentPart(params));
+  }
   if (!blob.size) {
     throw new Error('视频内容下载为空');
   }

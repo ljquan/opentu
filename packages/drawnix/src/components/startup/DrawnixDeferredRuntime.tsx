@@ -10,6 +10,7 @@ import { useProviderProfiles } from '../../hooks/use-provider-profiles';
 import { initializeAssetIntegration } from '../../services/asset-integration-service';
 import { fontManagerService } from '../../services/font-manager-service';
 import { modelPricingService } from '../../utils/model-pricing-service';
+import { isSeedance25ModelId } from '../../utils/seedance-model';
 import { isPptExplainerTask } from '../../services/ppt-explainer/validation';
 
 export interface DrawnixDeferredRuntimeProps {
@@ -149,7 +150,12 @@ export function DrawnixDeferredRuntime({
             (taskId, status, updates) => {
               taskQueueService.updateTaskStatus(taskId, status, updates);
             },
-            tasks.filter((task) => !isPptExplainerTask(task)),
+            tasks.filter((task) => {
+              if (isPptExplainerTask(task)) return false;
+              const modelId = task.invocationRoute?.modelId || task.params.model;
+              // A live Seedance adapter owns delivery until its GET retries finish.
+              return !isSeedance25ModelId(modelId) || !taskQueueService.isTaskExecutionActive(task.id);
+            }),
             (taskId) => {
               const token = taskQueueService.getTaskExecutionToken(taskId);
               return () =>

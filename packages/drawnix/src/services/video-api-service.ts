@@ -706,11 +706,12 @@ class VideoAPIService {
     const { providerContext, binding } = resolveVideoPlanContext(
       routeModel || status.model
     );
+    const modelId = status.model || (typeof routeModel === 'string' ? routeModel : routeModel?.modelId);
     const inlineUrl = extractInlineVideoUrl(status as Record<string, any>);
 
     if (
       !shouldDownloadVideoContent(
-        status.model,
+        modelId,
         binding,
         status as Record<string, any>
       )
@@ -722,7 +723,7 @@ class VideoAPIService {
       videoId,
       provider: providerContext,
       binding,
-      modelId: status.model,
+      modelId,
       cacheKey: videoId,
     });
 
