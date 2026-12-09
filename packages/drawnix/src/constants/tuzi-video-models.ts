@@ -1,3 +1,4 @@
+import { HAPPYWAN_VIDEO_MODEL_CONFIGS, isHappyWanModel, HAPPYWAN_UNSUPPORTED_PARAMS, HAPPYWAN_MEDIA_PARAMS } from './happywan-video-models';
 import type { VideoModelConfig } from '../types/video.types';
 import { getViduVideoContract, VIDU_VIDEO_CONTRACTS, VIDU_VIDEO_MODEL_CONFIGS } from './vidu-video-models';
 
@@ -12,6 +13,8 @@ export const HAPPYHORSE_11_MODEL_IDS = [
 export const TUZI_VIDEO_MODEL_SHORT_CODES: Readonly<Record<string, string>> = {
   'gemini-omni-1.2-flash': 'omni12',
   'wan3.0-video': 'wan30',
+  happywan: 'hwan',
+  'happywan-prime': 'hwanp',
   'kling-4.0': 'k40',
   'happyhorse-1.1-t2v': 'h11t',
   'happyhorse-1.1-i2v': 'h11i',
@@ -34,6 +37,7 @@ const resolutions = (values: string[]) =>
 
 export const TUZI_VIDEO_MODEL_CONFIGS: Record<string, VideoModelConfig> = {
   ...VIDU_VIDEO_MODEL_CONFIGS,
+  ...HAPPYWAN_VIDEO_MODEL_CONFIGS,
   'gemini-omni-1.2-flash': {
     id: 'gemini-omni-1.2-flash',
     label: 'Gemini Omni 1.2 Flash',
@@ -187,7 +191,7 @@ export function getTuziVideoComposerParams(
   if (!getTuziVideoModelConfig(model)) return params;
   return Object.fromEntries(
     Object.entries(params).filter(([key]) =>
-      key !== 'video_media' && !(model === 'wan3.0-video' && key === 'reference_mode')
+      key !== 'video_media' && !(isHappyWanModel(model) && [...HAPPYWAN_UNSUPPORTED_PARAMS, ...HAPPYWAN_MEDIA_PARAMS, 'reference_mode', 'video_task', 'previous_interaction_id'].includes(key)) && !(model === 'wan3.0-video' && key === 'reference_mode')
       && !(getViduVideoContract(model) && ['images', 'sounds', 'input_reference'].includes(key))
     )
   );
@@ -210,7 +214,7 @@ export function getTuziVideoMediaTypes(model: string) {
     ...(model === 'viduq3-mix' ? [{ value: 'audio', label: '参考音频' }] : []),
   ];
   if (model === 'kling-4.0') return KLING_VIDEO_MEDIA_TYPES;
-  if (model === 'wan3.0-video') return [
+  if (model === 'wan3.0-video' || isHappyWanModel(model)) return [
     { value: 'reference_images', label: '参考图' },
     { value: 'first_frame', label: '首帧' },
     { value: 'last_frame', label: '尾帧' },
@@ -222,6 +226,7 @@ export function getTuziVideoMediaTypes(model: string) {
 
 /** Only relax shared prompt checks for these exact media-capable contracts. */
 export function allowsTuziVideoWithoutPrompt(model?: string, params?: Record<string, unknown>, references?: unknown): boolean {
+  if (isHappyWanModel(model)) return Boolean((Array.isArray(references) && references.length) || HAPPYWAN_MEDIA_PARAMS.some((key) => Array.isArray(params?.[key]) ? (params?.[key] as unknown[]).length : params?.[key]));
   if (model === 'happyhorse-1.1-i2v') return Boolean((Array.isArray(references) && references.length) || params?.image);
   if (model === 'kling-4.0') return Boolean(params?.contents);
   if (model !== 'gemini-omni-1.2-flash') return false;

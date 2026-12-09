@@ -1,3 +1,4 @@
+import { isHappyWanModel } from '../../constants/happywan-video-models';
 import { preferredImageEditSchema } from '../model-adapters/image-request-schemas';
 import { FLUX_31_MODEL_ID, FLUX_31_EDIT_SCHEMA } from '../../constants/flux-31-image';
 import { isWanImageModel } from '../../constants/wan-image';
@@ -422,7 +423,7 @@ export async function executeVideoViaAdapter(
     if (refUrls && refUrls.length > 0) {
       processedImages = await materializeReferenceImagesSequentially(refUrls, {
         ...options,
-        preserveUrl: (url) => !isVirtualPath(url),
+        preserveUrl: (url) => isHappyWanModel(params.model) || !isVirtualPath(url),
       });
     }
     assertCurrentExecutionAttempt(options);
@@ -520,6 +521,7 @@ export async function executeVideoViaAdapter(
         format: videoFmt,
         size: 0,
         duration: result.duration,
+        ...(result.lastFrameUrl ? { lastFrameUrl: result.lastFrameUrl } : {}),
         ...(cacheWarning ? { cacheWarning } : {}),
       },
       undefined,

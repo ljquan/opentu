@@ -2,6 +2,83 @@
 
 日期：2026-11-14。基线：`73f6e925`。分支：`codex/adapt-tuzi-video-model-parameters`。效果及参数映射见 [使用说明](./tuzi-video-model-parameters.md)。
 
+## HappyWan 本地接入验收（2026-12-09）
+
+基线 `3a13f069`，分支 `codex/adapt-happywan-video`；用户确认 OpenSpec `add-happywan-video-models` 后实施。精确范围为 `happywan` / `happywan-prime`，资料为 Tuzi 定价 API 和专属指南，未独立扩展官方能力。环境 macOS、Node v26.8.1、pnpm 10.21.0、Vitest 3.2.4，复用现有依赖，不读取真实 API Key。下列结果为本地模拟传输及组件逻辑测试。
+
+| 检查 | 实际结果 |
+| --- | --- |
+| 最终 14 文件联合回归 | 415 项中 414 通过，1 项 Seedance 原有失败 |
+| HappyWan 请求/工作流/边界 | 新增独立测试文件 71 项全部通过 |
+| HappyWan 参数控件、音频元数据、生成服务 | 2 + 15 + 4 项全部通过 |
+| 既有主线程 API、MCP、偏好、回退查询和任务存储测试内的新增案例 | 两型号 JSON、智能时长、素材隔离、GET 恢复与尾帧存储均通过 |
+| drawnix 与 Web TypeScript | 通过 |
+| Web Vite 生产构建 | 通过；不运行会递增版本的 build 脚本 |
+| 变更文件 ESLint | 5 个原有错误；对原文件 stdin lint 复现同样 5 个错误，无新增错误 |
+| OpenSpec 严格校验 / git diff --check | 通过 |
+
+覆盖内容：两个精确 ID、Qwen 归类及短代码配置、动态绑定可选时长、默认显式 5 秒/1080P/adaptive、2/45/-1 时长、独立尺寸和比例、动作限制说明、false 开关、MOV；文生、单图、首尾帧、单尾帧、50 张有序参考图、缓存原始 PNG/WAV、视频/音频混合、显式单图参考、编辑和延长；数量、时长、格式、冲突输入、旧 Wan 字段、非法视频地址、内联及整请求预算错误在 POST 前拒绝。输入栏不提供重复媒体表单；模型/供应商切换隔离素材和动作。任务完成和仅 GET 恢复保留 MOV、正数小数时长及安全尾帧 URL；IndexedDB 写入后重新读取保留结果。旧 Gemini、Wan、Kling、HappyHorse、Vidu 及部分 Seedance/MiniMax 既有用例也在相同套件内运行。
+
+本地音频测试覆盖 MIME 识别、2/45 秒边界、不足/超长/无穷时长、超过 15 MiB、解析失败和超时后的 object URL/计时器清理。输入栏/抽屉及工作流传递已知音频、视频时长；未知远程时长不伪称已验证。
+
+**已有失败**：`ai-generation-preferences-service > 迁移 Seedance 2.5 的旧组合偏好时移除不受支持的分辨率` 期望 `size=''`，实际 `1080p`。从 `git archive HEAD` 解出 `3a13f069` 到独立临时目录，复用相同依赖、命令和配置，得到 60 通过、同一项失败。未改断言或跳过用例。ESLint 基线为 `fallback-utils.ts` 的 1 个 Nx 静态依赖、2 个 import/first、1 个 no-regex-spaces，和 `default-adapters.ts` 的 1 个 Nx 静态依赖错误；与本次改动无关，未夹带修复。构建另有既有 Sass 弃用、sourcemap、混合导入和大包警告；部分模拟用例有无 IndexedDB/Node localStorage 的环境日志，不能视为页面验收。
+
+复验命令（从仓库根目录）：
+
+```bash
+NPM_TOKEN=dummy pnpm exec vitest run --config packages/drawnix/vite.config.ts \
+  packages/drawnix/src/services/happywan-video-request.test.ts \
+  packages/drawnix/src/services/generation-api-happywan.test.ts \
+  packages/drawnix/src/services/tuzi-video-request.test.ts \
+  packages/drawnix/src/services/tuzi-video-advanced.test.ts \
+  packages/drawnix/src/components/ai-input-bar/__tests__/tuzi-video-workflow.test.ts \
+  packages/drawnix/src/components/ai-input-bar/ParametersDropdown.happywan.test.tsx \
+  packages/drawnix/src/components/ai-input-bar/ParametersDropdown.kling.test.tsx \
+  packages/drawnix/src/components/ai-input-bar/happywan-media-input.test.ts \
+  packages/drawnix/src/components/ai-input-bar/canvas-association-resolver.test.ts \
+  packages/drawnix/src/services/video-api-service.test.ts \
+  packages/drawnix/src/mcp/tools/tuzi-video-generation.test.ts \
+  packages/drawnix/src/services/__tests__/ai-generation-preferences-service.test.ts \
+  packages/drawnix/src/services/media-executor/fallback-utils.test.ts \
+  packages/drawnix/src/services/task-storage-reader.test.ts
+NPM_TOKEN=dummy pnpm exec tsc --noEmit -p packages/drawnix/tsconfig.lib.json
+NPM_TOKEN=dummy pnpm exec tsc --noEmit -p apps/web/tsconfig.app.json
+NPM_TOKEN=dummy pnpm exec vite build --config apps/web/vite.config.ts
+NPM_TOKEN=dummy npx --yes @fission-ai/openspec validate add-happywan-video-models --strict
+git diff --check
+```
+
+证据日志：`/tmp/opentu-happywan-final-tests.log`、`/tmp/opentu-happywan-prefs-baseline.log`、`/tmp/opentu-happywan-types.log`、`/tmp/opentu-happywan-web-types.log`、`/tmp/opentu-happywan-build.log`、`/tmp/opentu-happywan-lint-final.json`、`/tmp/opentu-happywan-lint-baseline.log`、`/tmp/opentu-happywan-openspec.log`。临时日志可能被清理，本节保留事实摘要。
+
+**未执行及限制**：无产品浏览器交互/视觉测试，无真实收费生成，无真实文件播放/解码及结算验收。公网素材可访问性、远程视频大小/分辨率/fps/未知时长和实际成片由供应商检查；不能以这些模拟结果声称服务已开放或全部参数在渠道生效。32 MiB 是客户端单请求预算，50 张大内联图可能触发该限制，应使用公网 URL。返回尾帧仅保存元数据，不自动插入图片，临时链接可能过期。没有新增依赖、环境变量、数据库迁移或部署顺序；撤回客户端改动即可回滚，不删除素材/任务。更新既有 QA/DOC 是因为涉及新接口合同及跨入口恢复；没有另建根目录文档。
+
+## HappyWan 页面与真实短视频抽测（2026-12-09）
+
+在用户要求“启动，然后测试一下，秒数少一些”后，启动当前 checkout 的 Vite 于 `http://localhost:7204`，使用 Ego Lite 页面完成两次真实提交。每个精确型号仅 1 次，固定 2 秒、480P，未选择智能时长，未自动重试。浏览器记录恰好 2 个 `POST /v1/videos?ch=2`，均 HTTP 200，之后只查询原任务。使用已有 default 分组供应商，不覆盖供应商凭据或原有画板数据。
+
+| 型号 | 实际提交参数 | 任务 / 成片结果 |
+| --- | --- | --- |
+| happywan | 2 秒 / 480P / 16:9 / auto / MP4；audio=false、watermark=false、return_last_frame=true | completed；854×480，容器时长 2.041667 秒，H.264 (`avc1`)，仅视频轨；页面播放进度推进至 0.3261 秒且无解码错误 |
+| happywan-prime | 2 秒 / 480P / 9:16 / auto / MOV；同样关闭音轨/水印、返回尾帧 | completed；480×854，容器时长 2.041667 秒，ProRes 4444 (`ap4h`)，仅视频轨；macOS AVFoundation 在 0.5 秒成功解码帧 |
+
+普通版远程任务 `task_w9W8PrxccmiqqwsN8Lv8WyhjOZ4iX07x`，Prime 远程任务 `task_y2MgYp5mkwPPMiaTzGIyDW03m2RieBms`。本地任务分别为 `68159ae2-6dda-483d-95cb-d6ae18828dd6`、`cf7062be-fca4-44b0-be7d-d0ab57714e89`。两者任务结果均保留供应商报告的 `duration=2`、对应 mp4/mov 格式和 `lastFrameUrl`，已缓存并标记插入画布；刷新后状态、远程 ID、结果及尾帧信息仍在。文件精确时长约 2.04 秒与供应商报告整数 2 秒分别记录，不混为同一测量。
+
+页面验证了两个模型的选择、短代码、独立尺寸/比例、2 秒时长、高级布尔开关、返回尾帧和输出格式；切换 Prime 时没有继承普通版的参数草稿。没有提交参考素材、编辑或延长收费组合，因此不能据此声称所有高级能力完成真实验收。
+
+**MOV 兼容限制**：当前 Ego Lite/Chromium 对 Prime 返回的 ProRes 4444 显示 `DEMUXER_ERROR_NO_SUPPORTED_STREAMS`，预览卡无画面；文件下载缓存成功，macOS 原生解码成功，属于浏览器编码兼容性限制，不能把“任务完成”写成“页面可播放”。默认 MP4 可播放；不改写用户显式 MOV 请求、不自动转码、不追加收费生成。尾帧远程签名地址不写入文档。水印请求字段已验证，未逐帧作水印检查。
+
+最初使用独立配置密钥查询未匹配到这两次记录；随后改用实际提交的 `legacy-default` 供应商身份查询，两个型号各有 1 条消费记录，均 `billing_status=charged`、`billing_settlement_status=applied`、命中 480P 档且输出计费时长为 2 秒。普通版 428571 quota、Prime 642857 quota（500000 quota/额度美元），按页面 ¥0.7/额度美元折合约 ¥0.60 / ¥0.90，合计约 ¥1.50，无参考视频输入费用。未在文档保存凭据或完整账单对象。
+
+**已知价格展示问题（本 PR 未修复）**：OpenTu 现有价格解析仅识别简单 `sec * 常数` 表达式，未识别 HappyWan 的 `video_total_sec` 和 Prime 的输入/输出双费率公式，错误回退为“输入/补全 ¥52.50 / 1M Tokens”。真实服务端按秒扣费正确；价格展示与生成请求是独立路径。
+
+![HappyWan 两型号短视频实测结果](./images/happywan-real-short-video-qa.png)
+
+证据：`/tmp/opentu-happywan-browser-requests.json`（无认证头）、`/tmp/opentu-happywan-browser-results.png`、`/tmp/opentu-happywan-after-refresh.png`、`/tmp/opentu-happywan-2s.mp4`、`/tmp/opentu-happywan-prime-2s.mov`、两个 `media-info.json` 及 `/tmp/opentu-happywan-native-decode.log`。本轮只启动服务、执行页面/真实抽测并更新文档，没有追加提交、推送或 PR。
+
+## HappyWan PR 前最终验证（2026-12-09）
+
+用户授权提交 PR 后，功能实现提交为 `e1e5d32b`。显式 fetch 并 merge `upstream/develop`，目标仍为 `3a13f069`，返回 Already up to date，无冲突。基础专项 138 项通过；同步后按上方完整 14 文件命令复跑，结果为 414 通过、1 项已确认的 Seedance 基线失败。drawnix/Web 类型、Vite 生产构建、OpenSpec 严格校验和差异检查通过；变更文件 ESLint 为 5 个已复现的原有错误、135 warnings。最终日志为 `/tmp/opentu-happywan-pr-final-tests.log`、`/tmp/opentu-happywan-pr-types.log`、`/tmp/opentu-happywan-pr-web-types.log`、`/tmp/opentu-happywan-pr-build.log`、`/tmp/opentu-happywan-pr-openspec.log`、`/tmp/opentu-happywan-pr-lint.json`。本轮无追加收费请求，PR 明确保留价格展示与 MOV 预览限制。
+
 ## 环境与范围
 
 - macOS，Node v26.8.1，pnpm 10.21.0，Vitest 3.2.4；使用仓库锁文件安装依赖，没有修改依赖或锁文件。

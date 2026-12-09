@@ -1,3 +1,4 @@
+import { getHappyWanResultMetadata } from '../happywan-video-result';
 import { FLUX_31_MODEL_ID } from '../../constants/flux-31-image';
 import { tuziFlux31ImageAdapter } from './tuzi-flux-31-image-adapter';
 import { NANO_BANANA_3_MODEL_ID } from '../../constants/nano-banana';
@@ -348,6 +349,7 @@ export const geminiVideoAdapter: VideoModelAdapter = {
       url,
       format: 'mp4',
       duration: parseInt(result.seconds || seconds || '0', 10),
+      ...getHappyWanResultMetadata(model, result as unknown as Record<string, unknown>, adapterParams, _context.baseUrl),
       raw: result,
     };
   },

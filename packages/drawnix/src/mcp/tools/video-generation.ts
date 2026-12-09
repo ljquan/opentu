@@ -184,6 +184,8 @@ async function executeAsync(params: VideoGenerationParams): Promise<MCPResult> {
         model,
         seconds,
         size,
+        ...(result.lastFrameUrl ? { lastFrameUrl: result.lastFrameUrl } : {}),
+        ...(result.duration !== undefined ? { duration: result.duration } : {}),
       },
       type: 'video',
     };
@@ -268,7 +270,7 @@ export const videoGenerationTool: MCPTool = {
       },
       seconds: {
         type: 'string',
-        description: '视频时长（秒），按模型决定；仅 Wan 3.0 支持 -1 智能时长',
+        description: '视频时长（秒），按模型决定；Wan 3.0 和 HappyWan 支持 -1 智能时长',
         enum: getVideoDurationOptions(),
       },
       size: {
@@ -307,6 +309,9 @@ export const videoGenerationTool: MCPTool = {
             type: { type: 'string' }, text: { type: 'string' }, url: { type: 'string' }, id: { type: 'string' },
             element_id: { type: 'string' }, voice_id: { type: 'string' },
           }, required: ['type'] }, description: 'Kling 4.0 原生内容数组，提示词放在 type=prompt 项中。' },
+          reference_task_type: { type: 'string', enum: ['auto', 'reference', 'edit', 'extend'], description: 'HappyWan 动作；编辑需视频、自适应比例、-1 时长；延长只允许视频、自适应比例。' },
+          return_last_frame: { type: 'boolean' },
+          output_format: { type: 'string', enum: ['mp4', 'mov'] },
           reference_mode: { type: 'string', enum: ['frames', 'mixed'] },
           reference_images: { type: 'array', items: { type: 'string' } },
           reference_videos: { type: 'array', items: { type: 'string' } },

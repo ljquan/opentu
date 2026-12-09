@@ -22,6 +22,23 @@ vi.mock('../../services/model-adapters', () => ({
 afterEach(() => vi.clearAllMocks());
 
 describe('Tuzi MCP video generation', () => {
+  it.each(['happywan', 'happywan-prime'])('preserves %s mixed media and smart duration in async and queue modes', async model => {
+    const params = { reference_videos: ['https://media.example.test/a.mp4'], reference_task_type: 'edit', audio: false, return_last_frame: true, output_format: 'mov' };
+    mocks.generate.mockResolvedValue({ url: 'https://media.example.test/result.mov', format: 'mov', duration: 7.5, lastFrameUrl: 'https://media.example.test/tail.png' });
+    mocks.create.mockImplementation((input, type) => {
+      expect(validateGenerationParams(input, type).valid).toBe(true);
+      expect(sanitizeGenerationParams(input).duration).toBe(-1);
+      return { id: 'local_task', params: input };
+    });
+    for (const mode of ['async', 'queue'] as const) {
+      const result = await videoGenerationTool.execute({ model, prompt: '', seconds: '-1', size: '480P', params }, { mode });
+      expect(result.success).toBe(true);
+      const submitted = mode === 'async' ? mocks.generate.mock.calls[0][1] : mocks.create.mock.calls[0][0];
+      expect(submitted).toMatchObject({ model, prompt: '', duration: -1, size: '480P', params });
+      if (mode === 'async') expect(result.data).toMatchObject({ format: 'mov', duration: 7.5, lastFrameUrl: 'https://media.example.test/tail.png' });
+    }
+  });
+
   it.each(['async', 'queue'] as const)('preserves Vidu size, action and ordered images through the %s entry', async (mode) => {
     mocks.generate.mockResolvedValue({ url: 'https://media.example.test/result.mp4' });
     mocks.create.mockImplementation((params, type) => {

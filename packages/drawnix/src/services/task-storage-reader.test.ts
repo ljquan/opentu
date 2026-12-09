@@ -52,6 +52,15 @@ async function putTasks(tasks: Task[]): Promise<void> {
 }
 
 describe('taskStorageReader result visibility', () => {
+  it('restores HappyWan MOV, actual duration, and optional tail frame after reopening storage', async () => {
+    const task = createCompletedTask('happywan', TaskType.VIDEO, { createdAt: 1 });
+    task.params = { model: 'happywan-prime', prompt: '', duration: -1 };
+    task.result = { url: 'https://media.example.test/result.mov', format: 'mov', size: 128, duration: 7.5, lastFrameUrl: 'https://media.example.test/tail.png' };
+    await putTasks([task]);
+    taskStorageReader.close();
+    expect(await taskStorageReader.getTask(task.id)).toMatchObject({ params: task.params, result: task.result });
+  });
+
   it.each([TaskType.VIDEO, TaskType.AUDIO])('finds archived %s results while excluding internal and wrong-type records', async (type) => {
     const task = createCompletedTask('legacy', type, { createdAt: 1, archived: true });
     const internal = createCompletedTask('internal', type, { createdAt: 2, resultVisibility: 'internal' });

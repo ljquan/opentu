@@ -1,3 +1,4 @@
+import { isHappyWanModel } from '../constants/happywan-video-models';
 import { allowsTuziVideoWithoutPrompt } from '../constants/tuzi-video-models';
 /**
  * Validation Utilities
@@ -66,7 +67,7 @@ export function validateGenerationParams(
   
   // Validate video-specific fields
   if (type === TaskType.VIDEO && params.duration !== undefined) {
-    if (typeof params.duration !== 'number' || (params.duration <= 0 && !(params.model === 'wan3.0-video' && params.duration === -1))) {
+    if (typeof params.duration !== 'number' || (params.duration <= 0 && !((params.model === 'wan3.0-video' || isHappyWanModel(params.model)) && params.duration === -1))) {
       errors.push('Duration must be a positive number');
     } else if (params.duration > 60) {
       errors.push('Duration must not exceed 60 seconds');
@@ -167,7 +168,7 @@ export function sanitizeGenerationParams(params: GenerationParams): GenerationPa
     sanitized.height = Math.min(params.height, 4096);
   }
 
-  if (params.model === 'wan3.0-video' && params.duration === -1) sanitized.duration = -1;
+  if ((params.model === 'wan3.0-video' || isHappyWanModel(params.model)) && params.duration === -1) sanitized.duration = -1;
   if (params.duration && typeof params.duration === 'number' && params.duration > 0) {
     sanitized.duration = Math.min(params.duration, 60);
   }

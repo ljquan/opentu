@@ -45,6 +45,17 @@ const testProvider = {
 };
 
 describe('VideoAPIService MiniMax-H3 submission', () => {
+  it.each(['happywan', 'happywan-prime'])('submits %s original cached last frame with no prompt in exactly one JSON POST', async model => {
+    const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC';
+    const bytes = Uint8Array.from(atob(png), c => c.charCodeAt(0));
+    vi.spyOn(unifiedCacheService, 'getCachedBlob').mockResolvedValue({ size: bytes.length, type: 'image/png', arrayBuffer: async () => bytes.buffer } as Blob);
+    const send = vi.spyOn(providerTransport, 'send').mockResolvedValue(Response.json({ id: 'happywan_task', status: 'queued' }));
+    await videoAPIService.submitVideoGeneration({ model, prompt: '', seconds: '-1', size: '480P', params: { last_frame: '/__aitu_cache__/image/tail.png', return_last_frame: true, audio: false, output_format: 'mov' } });
+    expect(send).toHaveBeenCalledOnce();
+    expect(send.mock.calls[0][1]).toMatchObject({ method: 'POST', path: '/videos', baseUrlStrategy: 'ensure-v1' });
+    expect(JSON.parse(String(send.mock.calls[0][1].body))).toEqual({ model, duration: -1, resolution: '480P', ratio: 'adaptive', reference_task_type: 'auto', last_frame: 'data:image/png;base64,' + png, audio: false, return_last_frame: true, output_format: 'mov' });
+  });
+
   it.each([false, true])('marks an explicit failure during resumed polling (already failed: %s)', async immediate => {
     const query = vi.spyOn(videoAPIService, 'queryVideoStatus');
     if (!immediate) query.mockResolvedValueOnce({ id: 'remote', status: 'in_progress', seconds: '5' });

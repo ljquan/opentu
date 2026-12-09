@@ -39,6 +39,7 @@ export interface SelectedContentItem {
   name: string;
   width?: number;
   height?: number;
+  duration?: number;
 }
 
 /** 重试处理器类型 */

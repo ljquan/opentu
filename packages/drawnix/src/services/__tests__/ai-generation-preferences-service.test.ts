@@ -15,6 +15,20 @@ vi.hoisted(() => {
 });
 
 describe('ai-generation-preferences-service', () => {
+  it.each(['happywan', 'happywan-prime'])('isolates %s actions and materials by model and provider', async model => {
+    const service = await import('../ai-generation-preferences-service');
+    const params = { size: '480P', duration: '-1', audio: 'false', reference_task_type: 'edit', reference_videos: '["https://media.example.test/a.mp4"]', seed: '0', prompt_extend: 'true' };
+    service.saveScopedAIInputModelParams('video', model, params, 'provider-a::' + model);
+    const restored = service.loadScopedAIInputModelParams('video', model, 'provider-a::' + model);
+    expect(restored).toMatchObject({ size: '480P', duration: '-1', audio: 'false', reference_task_type: 'edit', reference_videos: params.reference_videos });
+    expect(restored).not.toHaveProperty('seed');
+    expect(restored).not.toHaveProperty('prompt_extend');
+    const other = service.loadScopedAIInputModelParams('video', model, 'provider-b::' + model, params);
+    expect(other).not.toHaveProperty('reference_videos');
+    expect(other).not.toHaveProperty('reference_task_type');
+    expect(other).toMatchObject({ size: '480P', duration: '-1', audio: 'false' });
+  });
+
   it('restores FLUX 3.1 framing and resolution in the canvas bar and image tool', async () => {
     const service = await import('../ai-generation-preferences-service');
     const model = 'flux-3.1-image';

@@ -100,6 +100,8 @@ export interface ImageGenerationResult {
  * 视频生成结果
  */
 export interface VideoGenerationResult {
+  /** Optional provider last-frame output. */
+  lastFrameUrl?: string;
   /** 视频 URL */
   url: string;
   /** 视频格式 */
@@ -116,6 +118,9 @@ export interface VideoGenerationResult {
  * 视频状态响应
  */
 export interface VideoStatusResponse {
+  metadata?: Record<string, unknown>;
+  duration?: number;
+  output_format?: string;
   id: string;
   model?: string;
   status:

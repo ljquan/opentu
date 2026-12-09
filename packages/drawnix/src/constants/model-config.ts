@@ -1,3 +1,4 @@
+import { isHappyWanModel, HAPPYWAN_RATIOS } from './happywan-video-models';
 import { FLUX_31_MODEL_ID, FLUX_31_RATIO_SIZES, FLUX_31_RESOLUTIONS, FLUX_31_OUTPUT_FORMATS, FLUX_31_RESPONSE_FORMATS } from './flux-31-image';
 import { NANO_BANANA_3_IMAGE_SIZES, NANO_BANANA_3_MODEL_ID } from './nano-banana';
 import { WAN_IMAGE_MODEL_IDS, isWanImageModel } from './wan-image';
@@ -1356,12 +1357,12 @@ const BUILT_IN_VIDEO_MODELS: ModelConfig[] = [
     type: 'video',
     vendor: config.provider === 'happyhorse' ? ModelVendor.HAPPYHORSE
       : config.provider === 'kling' ? ModelVendor.KLING
-      : config.provider === 'wan' ? ModelVendor.QWEN
+      : config.provider === 'wan' || config.provider === 'happywan' ? ModelVendor.QWEN
       : config.provider === 'vidu' ? ModelVendor.VIDU : ModelVendor.GEMINI,
     videoDefaults: {
       duration: config.defaultDuration, size: config.defaultSize,
       aspectRatio: config.sizeOptions.find((option) => option.value === config.defaultSize)?.aspectRatio === 'resolution'
-        ? config.provider === 'wan' || config.provider === 'kling' || config.provider === 'vidu' ? 'adaptive' : '16:9'
+        ? config.provider === 'wan' || config.provider === 'happywan' || config.provider === 'kling' || config.provider === 'vidu' ? 'adaptive' : '16:9'
         : config.sizeOptions.find((option) => option.value === config.defaultSize)?.aspectRatio || '16:9',
     },
   })),
@@ -3069,6 +3070,20 @@ export const VIDEO_PARAMS: ParamConfig[] = [
       { ...common, id: 'size', label: '视频尺寸', shortLabel: '尺寸', valueType: 'enum',
         options: config.sizeOptions.map((option) => ({ value: option.value, label: option.label })), defaultValue: config.defaultSize },
     ];
+    if (isHappyWanModel(config.id)) {
+      params[0] = { ...params[0], description: '智能时长由模型决定（2–45 秒），按 45 秒预扣；固定时长可控制费用。' };
+      params.push(
+        { ...common, id: 'ratio', label: '视频比例', shortLabel: '比例', valueType: 'enum', defaultValue: 'adaptive', options: HAPPYWAN_RATIOS.map(value => ({ value, label: value === 'adaptive' ? '自适应' : value })) },
+        { ...common, id: 'reference_task_type', label: '视频动作', shortLabel: '动作', valueType: 'enum', defaultValue: 'auto',
+          options: [{ value: 'auto', label: '自动' }, { value: 'reference', label: '参考生成' }, { value: 'edit', label: '编辑视频' }, { value: 'extend', label: '延长视频' }],
+          description: '素材直接从输入框获取。编辑需视频、自适应比例和智能时长；延长仅允许视频、自适应比例。视频需公网 URL；参考视频按最多 45 秒输入预扣。' },
+        ...['audio', 'watermark', 'return_last_frame'].map((id): ParamConfig => ({ ...common, id,
+          label: id === 'audio' ? '生成音轨' : id === 'watermark' ? '水印' : '返回尾帧', valueType: 'enum', control: 'switch', advanced: true,
+          options: [{ value: 'true', label: '开启' }, { value: 'false', label: '关闭' }] })),
+        { ...common, id: 'output_format', label: '视频格式', valueType: 'enum', advanced: true, defaultValue: 'mp4', options: [{ value: 'mp4', label: 'MP4' }, { value: 'mov', label: 'MOV' }] },
+      );
+      return params;
+    }
     const vidu = getViduVideoContract(config.id);
     if (vidu) {
       if (config.id === VIDU_MIX_MODEL) {
@@ -4065,6 +4080,7 @@ export function getCompatibleParams(modelId: string): ParamConfig[] {
       },
     ];
   }
+  if (isHappyWanModel(modelId)) return VIDEO_PARAMS.filter(param => param.compatibleModels.includes(modelId));
   if (isWanImageModel(modelId)) return getWanImageParams(modelId);
   if (modelId === SEEDREAM_FLASH_MODEL_ID) {
     return ALL_PARAMS.filter(
