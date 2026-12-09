@@ -11,10 +11,13 @@ import {
   getFileExtension,
   downloadFromBlob,
   downloadFile,
+  prepareRasterImageBlob,
+  sniffRasterMimeType,
   openInNewTab,
   processBatchWithConcurrency,
   normalizeImageDataUrl,
 } from '@aitu/utils';
+import { FLUX_31_MODEL_ID, getFlux31TaskOutputFormat } from '../constants/flux-31-image';
 import type { Asset } from '../types/asset.types';
 import { AssetType } from '../types/asset.types';
 import type { Task } from '../types/task.types';
@@ -165,6 +168,7 @@ export interface BatchDownloadItem {
   type: 'image' | 'video' | 'audio';
   /** 可选文件名 */
   filename?: string;
+  imageOutputFormat?: 'auto' | 'png' | 'jpeg';
   /** 音频下载时写入的元数据 */
   audioMetadata?: AudioDownloadMetadata;
 }
@@ -244,6 +248,10 @@ async function sniffMediaExtension(
   }
 
   const header = await readBlobHeader(blob, 16);
+  if (type === 'image') {
+    const actual = sniffRasterMimeType(header);
+    if (actual) return getFileExtension('', actual);
+  }
   if (
     header.length >= 8 &&
     header[4] === 0x66 &&
@@ -290,6 +298,12 @@ function replaceFilenameExtension(filename: string, extension: string): string {
 }
 
 async function readDownloadBlob(item: BatchDownloadItem): Promise<Blob> {
+  const blob = await readOriginalBlob(item);
+  if (!item.imageOutputFormat) return blob;
+  return prepareRasterImageBlob(blob, item.imageOutputFormat === 'auto' ? undefined : item.imageOutputFormat);
+}
+
+async function readOriginalBlob(item: BatchDownloadItem): Promise<Blob> {
   if (isVirtualMediaUrl(item.url)) {
     const cachedBlob = await unifiedCacheService.getCachedBlob(item.url);
     if (!cachedBlob?.size) {
@@ -366,6 +380,9 @@ export function buildAssetDownloadItem(
   return {
     url: asset.url,
     type,
+    ...(type === 'image' && asset.modelName === FLUX_31_MODEL_ID
+      ? { imageOutputFormat: 'auto' as const }
+      : {}),
     filename: buildDownloadFilename(asset.name, type, extension),
     audioMetadata:
       type === 'audio'
@@ -402,6 +419,7 @@ export function buildTaskDownloadItems(
       : 'audio';
   const urls = task.result.urls?.length ? task.result.urls : [task.result.url];
 
+  const imageOutputFormat = type === 'image' ? getFlux31TaskOutputFormat(task.params) : undefined;
   return urls.map((url, index) => {
     const clip = task.result?.clips?.[index];
     const baseName =
@@ -418,6 +436,7 @@ export function buildTaskDownloadItems(
     return {
       url,
       type,
+      ...(imageOutputFormat ? { imageOutputFormat } : {}),
       filename: buildDownloadFilename(
         baseName,
         type,
@@ -556,7 +575,7 @@ export async function smartDownload(
   if (items.length === 1) {
     const item = items[0];
     const assetUrl = item.type === 'image' ? normalizeImageDataUrl(item.url) : item.url;
-    if (isVirtualMediaUrl(assetUrl) || item.type === 'video') {
+    if (isVirtualMediaUrl(assetUrl) || item.type === 'video' || item.imageOutputFormat) {
       const result = await runSingleDownloadWithFallback(assetUrl, async () => {
         const sourceBlob = await readDownloadBlob(item);
         const blob =

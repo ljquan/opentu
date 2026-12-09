@@ -147,7 +147,7 @@ const SHA256_ROUND_CONSTANTS = [
 const SHA256_BLOCK_SIZE = 64;
 const SHA256_STREAM_CHUNK_SIZE = 1024 * 1024;
 
-function readBlobAsArrayBuffer(blob: Blob): Promise<ArrayBuffer> {
+export function readBlobAsArrayBuffer(blob: Blob): Promise<ArrayBuffer> {
   if (typeof blob.arrayBuffer === 'function') {
     return blob.arrayBuffer();
   }

@@ -84,7 +84,7 @@ export function parseVideoMediaData(
 }
 
 /** Read image headers without DOM so the same constraints also run in the worker. */
-function imageDimensions(bytes: Uint8Array, mime: string): [number, number] {
+export function imageDimensions(bytes: Uint8Array, mime: string): [number, number] {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (mime === 'image/png' && bytes.length >= 24)
     return [view.getUint32(16), view.getUint32(20)];

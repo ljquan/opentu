@@ -10,6 +10,7 @@ import { allowsTuziVideoWithoutPrompt, getTuziVideoModelConfig, normalizeTuziVid
  */
 
 import { geminiSettings, type ModelRef } from './settings-manager';
+import { FLUX_31_MODEL_ID } from '../constants/flux-31-image';
 import { NANO_BANANA_3_MODEL_ID } from '../constants/nano-banana';
 import { SEEDREAM_FLASH_MODEL_ID } from '../constants/seedream-flash';
 import {
@@ -455,7 +456,7 @@ export function parseAIInput(
     const modelConfig = getModelConfig(modelId);
     if (modelConfig?.type === 'image' && modelConfig.imageDefaults) {
       // 图片模型使用默认尺寸
-      if (modelId === NANO_BANANA_3_MODEL_ID) {
+      if (modelId === FLUX_31_MODEL_ID || modelId === NANO_BANANA_3_MODEL_ID) {
         size = 'auto';
       } else {
         size = modelId === SEEDREAM_FLASH_MODEL_ID ? '1K' : '1x1';

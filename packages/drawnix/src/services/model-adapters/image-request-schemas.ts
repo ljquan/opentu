@@ -1,3 +1,5 @@
+import { FLUX_31_EDIT_SCHEMA, FLUX_31_MODEL_ID } from '../../constants/flux-31-image';
+
 export const OFFICIAL_GPT_IMAGE_EDIT_REQUEST_SCHEMA =
   'openai.image.gpt-edit-form';
 
@@ -74,6 +76,10 @@ export const GPT_IMAGE_EDIT_REQUEST_SCHEMAS = [
   OFFICIAL_GPT_IMAGE_EDIT_REQUEST_SCHEMA,
   TUZI_GPT_IMAGE_EDIT_REQUEST_SCHEMA,
 ] as const;
+
+export function preferredImageEditSchema(modelId?: string | null) {
+  return modelId === FLUX_31_MODEL_ID ? FLUX_31_EDIT_SCHEMA : GPT_IMAGE_EDIT_REQUEST_SCHEMAS;
+}
 
 export function isGPTImageEditRequestSchema(
   value?: string | readonly string[] | null

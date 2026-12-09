@@ -1,3 +1,4 @@
+import { FLUX_31_MODEL_ID, FLUX_31_RATIO_SIZES, FLUX_31_RESOLUTIONS, FLUX_31_OUTPUT_FORMATS, FLUX_31_RESPONSE_FORMATS } from './flux-31-image';
 import { NANO_BANANA_3_IMAGE_SIZES, NANO_BANANA_3_MODEL_ID } from './nano-banana';
 import { WAN_IMAGE_MODEL_IDS, isWanImageModel } from './wan-image';
 /**
@@ -701,6 +702,17 @@ export const IMAGE_MODEL_MORE_OPTIONS: ModelConfig[] = [
     shortLabel: 'flux-2-pro',
     shortCode: 'f2p',
     description: 'Flux 2 Pro 高质量图片生成',
+    type: 'image',
+    vendor: ModelVendor.FLUX,
+    supportsTools: false,
+    imageDefaults: IMAGE_DEFAULT_PARAMS,
+  },
+  {
+    id: FLUX_31_MODEL_ID,
+    label: 'FLUX 3.1 Image',
+    shortLabel: 'FLUX 3.1',
+    shortCode: 'f31i',
+    description: 'FLUX 3.1 文生图与多参考图编辑',
     type: 'image',
     vendor: ModelVendor.FLUX,
     supportsTools: false,
@@ -2372,6 +2384,7 @@ const GEMINI_NANO_BANANA_21_MODEL_ID = 'gemini-nano-banana-2.1';
 const GEMINI_IMAGE_MODEL_IDS = IMAGE_MODELS.filter(
   (m) =>
     m.id !== FLUX_3_IMAGE_MODEL_ID &&
+    m.id !== FLUX_31_MODEL_ID &&
     !GPT_IMAGE_MODEL_IDS.includes(m.id) &&
     !SEEDREAM_IMAGE_MODEL_IDS.includes(m.id) &&
     !MJ_IMAGE_MODEL_IDS.includes(m.id)
@@ -4022,6 +4035,36 @@ export function getParamsByModelType(modelType: ModelType): ParamConfig[] {
  * 根据模型 ID 获取兼容的参数列表
  */
 export function getCompatibleParams(modelId: string): ParamConfig[] {
+  if (modelId === FLUX_31_MODEL_ID) {
+    return [
+      {
+        id: 'size', label: '图片比例', shortLabel: '比例', valueType: 'enum',
+        options: FLUX_31_RATIO_SIZES.map(value => ({ value, label: value === 'auto' ? '自动' : value.replace('x', ':') })),
+        defaultValue: 'auto', compatibleModels: [modelId], modelType: 'image',
+      },
+      {
+        id: 'resolution', label: '图片分辨率', shortLabel: '分辨率', valueType: 'enum',
+        options: FLUX_31_RESOLUTIONS.map(value => ({ value, label: value === 'auto' ? '自动' : value.toUpperCase() })),
+        defaultValue: 'auto', compatibleModels: [modelId], modelType: 'image',
+      },
+      {
+        id: 'output_format', label: '图片格式', shortLabel: '格式', valueType: 'enum',
+        options: [{ value: 'auto', label: '默认' }, ...FLUX_31_OUTPUT_FORMATS.map(value => ({ value, label: value.toUpperCase() }))],
+        defaultValue: 'auto', compatibleModels: [modelId], modelType: 'image',
+      },
+      {
+        id: 'safety_tolerance', label: '审核容忍度', shortLabel: '审核', valueType: 'enum',
+        description: '0 最严格，官方默认值为 2。', advanced: true,
+        options: [{ value: 'auto', label: '默认' }, ...['0', '1', '2', '3', '4'].map(value => ({ value, label: value }))],
+        defaultValue: 'auto', compatibleModels: [modelId], modelType: 'image',
+      },
+      {
+        id: 'response_format', label: '接口返回方式', shortLabel: '返回', valueType: 'enum', advanced: true,
+        options: [{ value: 'auto', label: '默认' }, ...FLUX_31_RESPONSE_FORMATS.map(value => ({ value, label: value === 'url' ? '图片链接' : 'Base64' }))],
+        defaultValue: 'auto', compatibleModels: [modelId], modelType: 'image',
+      },
+    ];
+  }
   if (isWanImageModel(modelId)) return getWanImageParams(modelId);
   if (modelId === SEEDREAM_FLASH_MODEL_ID) {
     return ALL_PARAMS.filter(

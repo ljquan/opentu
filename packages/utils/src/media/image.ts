@@ -7,6 +7,7 @@
  * - 去白边/透明边
  */
 
+import { readBlobAsArrayBuffer } from '../blob';
 import type {
   CompressionStrategy,
   CompressionResult,
@@ -337,6 +338,38 @@ function createCanvasSurface(width: number, height: number): CanvasSurface {
         );
       }),
   };
+}
+
+/** Raster signatures used by image generation and original-file downloads. */
+export function sniffRasterMimeType(header: Uint8Array): string | undefined {
+  if (header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff) return 'image/jpeg';
+  const signature = String.fromCharCode(...header.subarray(0, 12));
+  if (signature.startsWith('\x89PNG\r\n\x1a\n')) return 'image/png';
+  if (signature.startsWith('RIFF') && signature.slice(8) === 'WEBP') return 'image/webp';
+  return undefined;
+}
+
+/** Preserve matching bytes and re-encode mismatches at the decoded image's native size. */
+export async function prepareRasterImageBlob(blob: Blob, format?: 'png' | 'jpeg'): Promise<Blob> {
+  const mime = sniffRasterMimeType(new Uint8Array(await readBlobAsArrayBuffer(blob.slice(0, 12))));
+  if (!mime) throw new Error('无法识别图片文件内容，需要 PNG、JPEG 或 WebP 图片');
+  const source = blob.type === mime ? blob : blob.slice(0, blob.size, mime);
+  if (!format || mime === `image/${format}`) return source;
+
+  const loaded = await loadCanvasSourceFromBlob(source);
+  try {
+    const { ctx, toBlob } = createCanvasSurface(loaded.width, loaded.height);
+    if (format === 'jpeg') {
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, loaded.width, loaded.height);
+    }
+    ctx.drawImage(loaded.source, 0, 0);
+    const encoded = await toBlob(`image/${format}`, format === 'jpeg' ? 0.95 : undefined);
+    if (!encoded.size || encoded.type !== `image/${format}`) throw new Error(`无法编码为 ${format.toUpperCase()}`);
+    return encoded;
+  } finally {
+    loaded.cleanup();
+  }
 }
 
 function resolveCanvasOutputType(
