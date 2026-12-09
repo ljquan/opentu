@@ -1,6 +1,20 @@
 {
   "versions": [
     {
+      "version": "1.2.22",
+      "date": "2026-12-09",
+      "changes": {
+        "features": [],
+        "fixes": [],
+        "improvements": [
+          "接入兔子 FLUX 3.1 生图与蒙版编辑，修复 PNG 下载格式 (#356)",
+          "接入 Gemini Nano Banana 3 并修复画布强刷后生成数量变化 (#355)"
+        ]
+      },
+      "type": "patch",
+      "highlights": "构建修复与稳定性改进"
+    },
+    {
       "version": "1.2.21",
       "date": "2026-12-03",
       "changes": {
@@ -743,19 +757,6 @@
       },
       "type": "patch",
       "highlights": "修复 PPT 讲解视频模型路由与生图复用"
-    },
-    {
-      "version": "1.1.1",
-      "date": "2026-08-26",
-      "changes": {
-        "features": [],
-        "fixes": [],
-        "improvements": [
-          "功能：新增可恢复的 PPT 讲解视频工作流 (#231)"
-        ]
-      },
-      "type": "patch",
-      "highlights": "构建修复与稳定性改进"
     }
   ]
 }

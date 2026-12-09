@@ -1,10 +1,9 @@
 {
-  "version": "1.2.21",
-  "buildTime": "2026-12-03T09:51:38.435Z",
+  "version": "1.2.22",
+  "buildTime": "2026-12-09T10:31:18.017Z",
   "gitCommit": "unknown",
   "changelog": [
-    "adapt Wan 2.7 images and verify Vidu Q4 generation (#352)",
-    "修复 Seedance 2.5 小尺寸参考图上传和视频下载中断 (#354)",
-    "支持设置 Seedream 5.5 分层输出分辨率 (#353)"
+    "接入 Gemini Nano Banana 3 并修复画布强刷后生成数量变化 (#355)",
+    "接入兔子 FLUX 3.1 生图与蒙版编辑，修复 PNG 下载格式 (#356)"
   ]
 }

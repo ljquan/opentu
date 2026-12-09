@@ -1,3 +1,14 @@
+## 1.2.22 (2026-12-09)
+
+### 🔧 Chores
+
+- 接入兔子 FLUX 3.1 生图与蒙版编辑，修复 PNG 下载格式 (#356) ([0fc31f55](https://github.com/ljquan/opentu/commit/0fc31f55))
+- 接入 Gemini Nano Banana 3 并修复画布强刷后生成数量变化 (#355) ([5709b9bd](https://github.com/ljquan/opentu/commit/5709b9bd))
+
+### ❤️  Thank You
+
+- Liang <13642533686@163.com>
+
 ## 1.2.21 (2026-12-03)
 
 ### 🚀 Features
