@@ -2486,7 +2486,7 @@ describe('provider routing', () => {
     );
   });
 
-  it('routes Nano Banana 2.1 on Tuzi to the exact Google generateContent path', () => {
+  it.each(['gemini-nano-banana-2.1', 'gemini-nano-banana-3'])('routes %s on Tuzi through native image generation', (modelId) => {
     const profile = {
       id: 'provider-tuzi-nb21',
       name: 'Tuzi',
@@ -2496,8 +2496,8 @@ describe('provider routing', () => {
       authType: 'bearer' as const,
     };
     const model: ModelConfig = {
-      id: 'gemini-nano-banana-2.1',
-      label: 'Nano Banana 2.1',
+      id: modelId,
+      label: modelId,
       type: 'image',
       vendor: ModelVendor.GEMINI,
     };

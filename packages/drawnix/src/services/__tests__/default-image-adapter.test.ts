@@ -133,6 +133,18 @@ describe('default image adapter compatibility', () => {
     expect(result).toMatchObject({url: `data:image/gif;base64,${gif}`,
       urls: [`data:image/gif;base64,${gif}`], format: 'gif'});
   });
+  it('forwards the canvas 8K selection with ordered references to Nano Banana 3', async () => {
+    mocks.generateImage.mockResolvedValue({ data: [{ url: 'https://cdn.example.com/image.png' }] });
+    const model = 'gemini-nano-banana-3';
+    const refs = ['https://cdn.example.com/front.png', 'https://cdn.example.com/back.png'];
+    await geminiImageAdapter.generateImage({ baseUrl: 'https://api.tu-zi.com' }, {
+      model, prompt: 'edit', size: '9x16', referenceImages: refs, params: { imageSize: '8K' },
+    });
+    expect(mocks.generateImage).toHaveBeenCalledWith('edit', expect.objectContaining({
+      model, size: '9x16', image: refs, params: { imageSize: '8K' },
+    }));
+  });
+
   afterEach(() => {
     mocks.generateImage.mockReset();
     mocks.generateWithPolling.mockReset();

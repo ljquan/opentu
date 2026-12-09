@@ -27,6 +27,7 @@ import {
 } from '../../constants/model-config';
 import { geminiSettings, type ModelRef } from '../../utils/settings-manager';
 import { isWanImageModel } from '../../constants/wan-image';
+import { NANO_BANANA_3_MODEL_ID } from '../../constants/nano-banana';
 import { SEEDREAM_FLASH_MODEL_ID } from '../../constants/seedream-flash';
 import { normalizeToClosestImageSize } from '../../services/media-api/utils';
 import { generateTaskId } from '../../utils/task-utils';
@@ -516,7 +517,9 @@ export const imageGenerationTool: MCPTool = {
     // 规范化 size：将不在可用范围内的 size 自动转换为最接近的可用值
     const typedParams: ImageGenerationParams = {
       ...rawParams,
-      size: isWanImageModel(requestedModel)
+      size: requestedModel === NANO_BANANA_3_MODEL_ID
+        ? rawParams.size || 'auto'
+        : isWanImageModel(requestedModel)
         ? rawParams.size || '2K'
         : [FLUX_3_IMAGE_MODEL_ID, SEEDREAM_FLASH_MODEL_ID, SEEDREAM_55_MODEL_ID].includes(requestedModel)
         ? rawParams.size

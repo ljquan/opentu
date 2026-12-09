@@ -36,6 +36,7 @@ import {
   type ProviderAuthStrategy,
 } from '../../services/provider-routing';
 import { IMAGE_GENERATION_TIMEOUT_MS } from '../../constants/TASK_CONSTANTS';
+import { NANO_BANANA_3_MODEL_ID, getNanoBanana3ImageSize, usesNanoBananaImageBinding } from '../../constants/nano-banana';
 import { SEEDREAM_FLASH_MODEL_ID } from '../../constants/seedream-flash';
 import { validateAndEnsureConfig } from './auth';
 import {
@@ -269,10 +270,10 @@ export async function generateImageDirect(
       ? options.image
       : [options.image]
     : undefined;
+  if (usesNanoBananaImageBinding(modelName) && (referenceImages?.length || 0) > 14) {
+    throw new Error(`${modelName} 最多支持 14 张参考图`);
+  }
   if (modelName === 'gemini-nano-banana-2.1') {
-    if ((referenceImages?.length || 0) > 14) {
-      throw new Error('Nano Banana 2.1 最多支持 14 张参考图');
-    }
     if (options.quality && !['1k', '2k', '4k'].includes(options.quality)) {
       throw new Error('Nano Banana 2.1 分辨率必须为 1K、2K 或 4K');
     }
@@ -330,10 +331,9 @@ export async function generateImageDirect(
     const imageQuality = resolveImageQuality(options.quality, modelName);
 
     if (validatedConfig.protocol === 'google.generateContent') {
-      const imageSize = normalizeGoogleImageSize(
-        imageQuality ||
-          (modelName === 'gemini-nano-banana-2.1' ? '1k' : undefined)
-      );
+      const imageSize = modelName === NANO_BANANA_3_MODEL_ID
+        ? getNanoBanana3ImageSize(options.params?.imageSize ?? options.params?.resolution ?? imageQuality)
+        : normalizeGoogleImageSize(imageQuality || (modelName === 'gemini-nano-banana-2.1' ? '1k' : undefined));
       const content = [
         {
           type: 'text' as const,
