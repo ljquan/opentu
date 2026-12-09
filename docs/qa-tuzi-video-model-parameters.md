@@ -75,6 +75,10 @@ git diff --check
 
 证据：`/tmp/opentu-happywan-browser-requests.json`（无认证头）、`/tmp/opentu-happywan-browser-results.png`、`/tmp/opentu-happywan-after-refresh.png`、`/tmp/opentu-happywan-2s.mp4`、`/tmp/opentu-happywan-prime-2s.mov`、两个 `media-info.json` 及 `/tmp/opentu-happywan-native-decode.log`。本轮只启动服务、执行页面/真实抽测并更新文档，没有追加提交、推送或 PR。
 
+## HappyWan PR 前最终验证（2026-12-09）
+
+用户授权提交 PR 后，功能实现提交为 `e1e5d32b`。显式 fetch 并 merge `upstream/develop`，目标仍为 `3a13f069`，返回 Already up to date，无冲突。基础专项 138 项通过；同步后按上方完整 14 文件命令复跑，结果为 414 通过、1 项已确认的 Seedance 基线失败。drawnix/Web 类型、Vite 生产构建、OpenSpec 严格校验和差异检查通过；变更文件 ESLint 为 5 个已复现的原有错误、135 warnings。最终日志为 `/tmp/opentu-happywan-pr-final-tests.log`、`/tmp/opentu-happywan-pr-types.log`、`/tmp/opentu-happywan-pr-web-types.log`、`/tmp/opentu-happywan-pr-build.log`、`/tmp/opentu-happywan-pr-openspec.log`、`/tmp/opentu-happywan-pr-lint.json`。本轮无追加收费请求，PR 明确保留价格展示与 MOV 预览限制。
+
 ## 环境与范围
 
 - macOS，Node v26.8.1，pnpm 10.21.0，Vitest 3.2.4；使用仓库锁文件安装依赖，没有修改依赖或锁文件。
