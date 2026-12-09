@@ -10,6 +10,7 @@ import { allowsTuziVideoWithoutPrompt, getTuziVideoModelConfig, normalizeTuziVid
  */
 
 import { geminiSettings, type ModelRef } from './settings-manager';
+import { FLUX_31_MODEL_ID } from '../constants/flux-31-image';
 import { SEEDREAM_FLASH_MODEL_ID } from '../constants/seedream-flash';
 import {
   getDefaultAudioModel as getSystemDefaultAudioModel,
@@ -454,7 +455,11 @@ export function parseAIInput(
     const modelConfig = getModelConfig(modelId);
     if (modelConfig?.type === 'image' && modelConfig.imageDefaults) {
       // 图片模型使用默认尺寸
-      size = modelId === SEEDREAM_FLASH_MODEL_ID ? '1K' : '1x1';
+      if (modelId === FLUX_31_MODEL_ID) {
+        size = 'auto';
+      } else {
+        size = modelId === SEEDREAM_FLASH_MODEL_ID ? '1K' : '1x1';
+      }
     } else if (modelConfig?.type === 'video' && modelConfig.videoDefaults) {
       const defaults = getEffectiveVideoDefaultParams(
         modelId,

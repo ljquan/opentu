@@ -15,6 +15,23 @@ vi.hoisted(() => {
 });
 
 describe('ai-generation-preferences-service', () => {
+  it('restores FLUX 3.1 framing and resolution in the canvas bar and image tool', async () => {
+    const service = await import('../ai-generation-preferences-service');
+    const model = 'flux-3.1-image';
+    expect(service.sanitizeImageToolExtraParams(model, { size: '1536x1024' }))
+      .toMatchObject({ size: '3x2', resolution: 'auto' });
+    for (const resolution of ['1k', '2k', '4k']) {
+      const selectedParams = { size: '9x16', resolution, output_format: 'jpeg', response_format: 'b64_json', safety_tolerance: '0' };
+      service.saveAIInputPreferences({ generationType: 'image', selectedModel: model,
+        selectedCount: 1, selectedSkillId: '', selectedParams });
+      expect(service.loadAIInputPreferences().selectedParams).toEqual(selectedParams);
+      service.saveAIImageToolPreferences({ currentModel: model, currentSelectionKey: 'tuzi::' + model,
+        extraParams: selectedParams, aspectRatio: '9:16' });
+      expect(service.loadScopedAIImageToolPreferences(model, 'tuzi::' + model))
+        .toMatchObject({ extraParams: selectedParams, aspectRatio: '9:16' });
+    }
+  });
+
   it('defaults Seedream 5.5 to no watermark and persists explicit watermark choices', async () => {
     const service = await import('../ai-generation-preferences-service');
     const modelId = 'doubao-seedream-5-5-261028';

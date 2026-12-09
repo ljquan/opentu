@@ -1,3 +1,5 @@
+import { FLUX_31_MODEL_ID } from '../../constants/flux-31-image';
+import { tuziFlux31ImageAdapter } from './tuzi-flux-31-image-adapter';
 import { registerWanImageAdapter } from './wan-image-adapter';
 import { getTuziVideoModelConfig } from '../../constants/tuzi-video-models';
 import { defaultGeminiClient } from '../../utils/gemini-api';
@@ -60,7 +62,7 @@ const imageModelIds = [...IMAGE_MODEL_VIP_OPTIONS, ...IMAGE_MODEL_MORE_OPTIONS]
       !modelId.startsWith('mj-') &&
       !modelId.startsWith('bfl-flux-') &&
       !modelId.startsWith('flux-kontext-') &&
-      modelId !== 'flux-3-image' &&
+      modelId !== 'flux-3-image' && modelId !== FLUX_31_MODEL_ID &&
       !modelId.includes('seedream') // 所有 Seedream 统一由 seedream-adapter 处理
   );
 
@@ -404,6 +406,7 @@ export function registerDefaultModelAdapters(): void {
   registerGPTImageAdapter();
   registerTuziGPTImageAdapter();
   registerTuziFlux3ImageAdapter();
+  registerModelAdapter(tuziFlux31ImageAdapter);
   registerModelAdapter(geminiImageAdapter);
   registerHappyHorseAdapter();
   registerSeedance2Adapter();

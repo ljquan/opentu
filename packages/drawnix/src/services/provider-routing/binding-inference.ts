@@ -1,3 +1,4 @@
+import { FLUX_31_MODEL_ID, FLUX_31_GENERATION_SCHEMA, FLUX_31_EDIT_SCHEMA, FLUX_31_MAX_REFERENCES } from '../../constants/flux-31-image';
 import { isWanImageModel, WAN_IMAGE_REQUEST_SCHEMA } from '../../constants/wan-image';
 import { getTuziVideoModelConfig } from '../../constants/tuzi-video-models';
 import { getSunoNativeAction, isSunoNativeModel } from '../suno-native';
@@ -952,6 +953,24 @@ export function inferBindingsForProviderModel(
   model: ModelConfig,
   endpointHints?: Record<string, PricingEndpointInfo> | null
 ): ProviderModelBinding[] {
+  if (isTuziProfile(profile) && model.id === FLUX_31_MODEL_ID) {
+    // Marketplace metadata also lists chat and async-video endpoints for this image ID.
+    const imageModel: ModelConfig = { ...model, type: 'image' };
+    const shared = { responseSchema: 'openai.image.data', baseUrlStrategy: 'ensure-v1',
+      confidence: 'high', source: 'template' } as const;
+    return [
+      buildBinding(profile, imageModel, {
+        ...shared, protocol: 'openai.images.generations', requestSchema: FLUX_31_GENERATION_SCHEMA,
+        submitPath: '/images/generations', priority: 631,
+        metadata: { image: { action: 'generation', supportsMask: false } },
+      }),
+      buildBinding(profile, imageModel, {
+        ...shared, protocol: 'openai.images.edits', requestSchema: FLUX_31_EDIT_SCHEMA,
+        submitPath: '/images/edits', priority: 630,
+        metadata: { image: { action: 'edit', maxImageCount: FLUX_31_MAX_REFERENCES, supportsMask: true } },
+      }),
+    ];
+  }
   let bindings: ProviderModelBinding[];
   // Native Suno IDs remain audio even in stale catalogs marked as chat models.
   if (isSunoNativeModel(model.id) || isSunoV2Model(model.id)) model = { ...model, type: 'audio' };

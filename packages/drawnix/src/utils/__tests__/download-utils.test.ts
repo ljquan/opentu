@@ -116,6 +116,32 @@ describe('download-utils', () => {
     }
   );
 
+  it('uses image bytes for old FLUX task downloads with a stale PNG name and MIME type', async () => {
+    const task = createTask({
+      type: TaskType.IMAGE, params: { prompt: 'old image', model: 'flux-3.1-image', params: { output_format: 'jpeg' } },
+      result: { url: '/__aitu_cache__/image/old.png', format: 'png', size: 0 },
+    });
+    const bytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0]);
+    getCachedBlobMock.mockResolvedValue(new Blob([bytes], { type: 'image/png' }));
+    const items = buildTaskDownloadItems(task);
+    expect(items[0].imageOutputFormat).toBe('jpeg');
+    await smartDownload(items);
+    expect(downloadFromBlobMock).toHaveBeenCalledWith(expect.objectContaining({ type: 'image/jpeg', size: 4 }), 'old-image.jpg');
+  });
+
+  it('uses the actual raster format for an old FLUX asset with a remote PNG link', async () => {
+    const url = 'https://cdn.example.com/old.png';
+    const item = buildAssetDownloadItem(createAsset({
+      type: AssetType.IMAGE, url, name: 'old-image', modelName: 'flux-3.1-image',
+    }));
+    const bytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0]);
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true, blob: async () => new Blob([bytes], { type: 'image/png' }),
+    }));
+    await smartDownload([item]);
+    expect(downloadFromBlobMock).toHaveBeenCalledWith(expect.objectContaining({ type: 'image/jpeg' }), 'old-image.jpg');
+  });
+
   it('reports a missing local original instead of downloading the app HTML', async () => {
     getCachedBlobMock.mockResolvedValue(null);
     await expect(downloadMediaFile('/__aitu_cache__/image/missing.gif', 'result', 'gif'))

@@ -568,6 +568,36 @@ describe('useTaskExecutor image recovery', () => {
     unmount();
   });
 
+  it('preserves the verified FLUX format when a recovered PNG link contains JPEG', async () => {
+    const task = createRecoveringTask();
+    mocks.currentTask = { ...task, params: { ...task.params, model: 'flux-3.1-image' } };
+    // JPEG SOF header with a 2 x 1 image, sufficient to read its actual dimensions.
+    const jpeg = new Uint8Array([255, 216, 255, 192, 0, 11, 8, 0, 1, 0, 2, 1, 1, 17, 0, 255, 217]);
+    const blob = new Blob([jpeg], { type: 'image/png' });
+    const fetcher = vi.fn().mockResolvedValue({ ok: true, blob: async () => blob });
+    vi.stubGlobal('fetch', fetcher);
+    mocks.cacheRemoteUrls.mockResolvedValue(['/__aitu_cache__/image/recovered.jpg']);
+    const { useTaskExecutor } = await import('../useTaskExecutor');
+    const { unmount } = renderHook(() => useTaskExecutor());
+    try {
+      act(() => { mocks.taskListener?.({ type: 'taskUpdated', task: mocks.currentTask! }); });
+      await waitFor(() => expect(mocks.recoveryCallbacks).not.toBeNull());
+      const url = 'https://cdn.example/recovered.png';
+      await act(async () => {
+        await mocks.recoveryCallbacks?.onSucceeded({ url, urls: [url] }, new AbortController().signal);
+      });
+      expect(fetcher).toHaveBeenCalledOnce();
+      expect(mocks.cacheRemoteUrls).toHaveBeenCalledWith(
+        [expect.stringMatching(/^data:image\/jpeg;base64,/)], task.id, 'image', 'jpg', expect.anything()
+      );
+      expect(mocks.completeImageAttempt).toHaveBeenCalledWith(task.id, 'submission-1',
+        expect.objectContaining({ format: 'jpg', url: '/__aitu_cache__/image/recovered.jpg' }));
+    } finally {
+      unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('keeps a valid remote URL when recovered-image caching fails', async () => {
     mocks.cacheRemoteUrls.mockRejectedValue(new Error('cache unavailable'));
     const { useTaskExecutor } = await import('../useTaskExecutor');

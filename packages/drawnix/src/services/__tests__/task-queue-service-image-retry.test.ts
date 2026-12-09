@@ -1589,6 +1589,19 @@ describe('task-queue-service image edit retry persistence', () => {
     expect(storedTasks.size).toBe(0);
   });
 
+  it.each([['1536x1024', undefined], ['2x3', '4k']] as const)('restores FLUX 3.1 references and sizing %s / %s on retry', async (size, resolution) => {
+    const { taskQueueService, mocks } = await setupTaskQueueServiceHarness([TaskStatus.FAILED, TaskStatus.COMPLETED]);
+    const params = { prompt: 'edit', model: 'flux-3.1-image', size, ...(resolution ? { params: { resolution, output_format: 'png', safety_tolerance: '0', response_format: 'b64_json' },
+        maskImage: 'data:image/png;base64,mask' } : {}),
+      referenceImages: ['data:image/png;base64,first', 'data:image/png;base64,second'] };
+    const task = taskQueueService.createTask(params, TaskType.IMAGE);
+    await flushAsyncWork();
+    taskQueueService.retryTask(task.id);
+    await flushAsyncWork();
+    expect(mocks.generateImage).toHaveBeenCalledTimes(2);
+    expect(mocks.generateImage.mock.calls[1]?.[0]).toMatchObject(params);
+  });
+
   it('keeps stripped image edit params in IndexedDB so retry can rehydrate them', async () => {
     const { taskQueueService, storedTasks, mocks } =
       await setupTaskQueueServiceHarness([

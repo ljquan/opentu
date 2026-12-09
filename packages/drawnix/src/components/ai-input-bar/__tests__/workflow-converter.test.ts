@@ -12,7 +12,7 @@ import {
   WorkflowDefinition,
   WorkflowStep,
 } from '../workflow-converter';
-import type { ParsedGenerationParams } from '../../../utils/ai-input-parser';
+import { parseAIInput, type ParsedGenerationParams } from '../../../utils/ai-input-parser';
 import type { CanvasAssociationRef } from '../../../types/task.types';
 import { buildBoundTargetGenerationParams } from '../target-bound-taskbar-state';
 import { buildImageTaskAIInputPrefillData, buildImageRerollPrefillData } from '../../../utils/image-task-prefill';
@@ -137,6 +137,18 @@ const canvasAssociations: CanvasAssociationRef[] = [
 describe('workflow-converter', () => {
   beforeAll(() => {
     initializeMCP();
+  });
+
+  it('carries FLUX 3.1 portrait and 4K from the canvas controls into the queued step', () => {
+    const model = 'flux-3.1-image';
+    const selection = { texts: [], images: [], videos: [], graphics: [] };
+    const parsed = parseAIInput('A blue cup', selection, {
+      modelId: model, generationType: 'image', params: { size: '2x3', resolution: '4k' },
+    });
+    const { steps } = convertDirectGenerationToWorkflow(parsed, []);
+    expect(steps[0]).toMatchObject({
+      mcp: 'generate_image', args: { model, size: '2x3', params: { resolution: '4k' } },
+    });
   });
 
   describe('convertDirectGenerationToWorkflow', () => {

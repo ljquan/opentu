@@ -6,6 +6,7 @@
  * All tasks are executed directly in the main thread.
  */
 
+import { getFlux31TaskOutputFormat } from '../constants/flux-31-image';
 import { toImageTaskError } from '../utils/image-error-details';
 
 import { useEffect, useRef } from 'react';
@@ -330,6 +331,7 @@ export function useTaskExecutor(isTaskStorageReady = true): void {
       const requestId = getImageSubmissionRequestId(task);
       const startedAt = task.startedAt ?? task.createdAt;
       let resolvedUrls: string[] | null = null;
+      let resolvedFormat: string | undefined;
       let cacheWarning: CacheWarning | undefined;
       const startResult = imageGenerationRecoveryService.start(task, {
         onSucceeded: async (result, signal) => {
@@ -342,11 +344,19 @@ export function useTaskExecutor(isTaskStorageReady = true): void {
             return;
           }
 
-          const format = inferImageFormat(result.url);
           if (!resolvedUrls) {
+            let sources = result.urls;
+            resolvedFormat = inferImageFormat(result.url);
+            const outputFormat = getFlux31TaskOutputFormat(task.params);
+            if (outputFormat) {
+              const { resolveFlux31ImageResult } = await import('../services/model-adapters/flux-31-image-result');
+              const image = await resolveFlux31ImageResult(result, outputFormat, { signal });
+              sources = image.urls;
+              resolvedFormat = image.format;
+            }
             try {
               resolvedUrls = await waitForPromiseOrAbort(
-                cacheRemoteUrls(result.urls, task.id, 'image', format, {
+                cacheRemoteUrls(sources, task.id, 'image', resolvedFormat, {
                   forceRemoteCache: true,
                   returnLocalCacheUrl: true,
                   cacheKey: requestId,
@@ -365,7 +375,7 @@ export function useTaskExecutor(isTaskStorageReady = true): void {
               if (shouldStopWriteback()) {
                 return;
               }
-              resolvedUrls = result.urls;
+              resolvedUrls = sources;
               cacheWarning ||= createCacheUnavailableWarning();
               console.warn(
                 `[TaskExecutor] Failed to cache recovered image task ${task.id}, using remote URL:`,
@@ -388,7 +398,7 @@ export function useTaskExecutor(isTaskStorageReady = true): void {
             {
               url: resolvedUrls[0] || result.url,
               urls: resolvedUrls.length > 1 ? resolvedUrls : undefined,
-              format,
+              format: resolvedFormat ?? inferImageFormat(result.url),
               size: 0,
               resultKind: 'image',
               ...(cacheWarning ? { cacheWarning } : {}),

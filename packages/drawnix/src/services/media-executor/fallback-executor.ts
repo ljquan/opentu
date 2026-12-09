@@ -78,7 +78,7 @@ import {
   cacheRemoteUrls,
 } from './fallback-utils';
 import { resolveAdapterForInvocation } from '../model-adapters';
-import { GPT_IMAGE_EDIT_REQUEST_SCHEMAS } from '../model-adapters';
+import { preferredImageEditSchema } from '../model-adapters/image-request-schemas';
 import {
   executeImageViaAdapter,
   executeVideoViaAdapter,
@@ -340,7 +340,7 @@ export class FallbackMediaExecutor implements IMediaExecutor {
     const shouldUseEditSchema = isImageEditRequest(params, referenceImages);
     const invocationOptions = {
       preferredRequestSchema: shouldUseEditSchema
-        ? GPT_IMAGE_EDIT_REQUEST_SCHEMAS
+        ? preferredImageEditSchema(modelRef?.modelId || model)
         : undefined,
     };
 

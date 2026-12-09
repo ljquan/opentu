@@ -1,3 +1,4 @@
+import { FLUX_31_MODEL_ID, FLUX_31_LEGACY_SIZES } from '../../constants/flux-31-image';
 import { normalizeWanImageUiParams } from '../../constants/wan-image';
 import { resolveSavedGenerationModel } from '../../utils/restore-generation-model';
 import { VIDU_MIX_MODEL } from '../../constants/vidu-video-models';
@@ -5348,7 +5349,9 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
         ? { ...baseParams } : {};
 
       const sizeParam = restoredParams.find((p) => p.id === 'size');
-      const prevSize = baseParams.size;
+      const prevSize = selectedModel === FLUX_31_MODEL_ID
+        ? FLUX_31_LEGACY_SIZES.get(baseParams.size) ?? baseParams.size
+        : baseParams.size;
       const prevSizeIsValid =
         !prevSize ||
         !sizeParam?.options ||

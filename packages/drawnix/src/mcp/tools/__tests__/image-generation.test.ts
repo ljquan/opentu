@@ -88,6 +88,28 @@ describe('image-generation MCP tool', () => {
     });
   });
 
+  it.each(['async', 'queue'] as const)('preserves FLUX 3.1 model, auto size and references in %s mode', async (mode) => {
+    const model = 'flux-3.1-image';
+    const refs = ['https://example.com/first.png', 'https://example.com/second.png'];
+    mocks.resolveAdapterForInvocation.mockReturnValue({ kind: 'image', generateImage: mocks.generateImage });
+    mocks.generateImage.mockResolvedValue({ url: 'https://example.com/result.png' });
+    for (const [size, resolution] of [[undefined, undefined], ['1024x1536', undefined], ['3x2', '2k'], ['2x3', '4k']] as const) {
+      await imageGenerationTool.execute({ prompt: 'edit', model, size, resolution, referenceImages: refs }, { mode });
+      const payload = mode === 'queue' ? mocks.createQueueTask.mock.calls.at(-1)?.[2].buildTaskPayload()
+        : mocks.generateImage.mock.calls.at(-1)?.[1];
+      expect(payload).toMatchObject({ size: size ?? 'auto' });
+      expect(payload.params?.resolution).toBe(resolution);
+      if (mode === 'async') {
+        expect(payload).toMatchObject({ model, referenceImages: refs, generationMode: 'image_to_image' });
+        expect(mocks.getAdapterContextFromSettings).toHaveBeenCalledWith('image', model,
+          { preferredRequestSchema: 'tuzi.image.flux-3.1-edit-form' });
+      } else {
+        expect(payload.uploadedImages.map((image: { url: string }) => image.url)).toEqual(refs);
+      }
+    }
+    expect(mocks.normalizeSize).not.toHaveBeenCalled();
+  });
+
   describe.each(['wan2.7-image', 'wan2.7-image-pro'])('%s native sizes', (model) => {
     it.each(['async', 'queue'] as const)('preserves sizes and custom controls in %s mode', async (mode) => {
       mocks.resolveAdapterForInvocation.mockReturnValue({ kind: 'image', generateImage: mocks.generateImage });

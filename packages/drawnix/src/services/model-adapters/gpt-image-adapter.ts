@@ -254,7 +254,8 @@ export async function imageInputToBlob(
   value: string,
   filenamePrefix: string,
   fetcher: typeof fetch = fetch,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  modelLabel = 'GPT Image'
 ): Promise<{ blob: Blob; filename: string }> {
   signal?.throwIfAborted();
   const normalized = normalizeImageDataUrl(value, 'image/png');
@@ -274,7 +275,7 @@ export async function imageInputToBlob(
     });
     signal?.throwIfAborted();
     if (!blob) {
-      throw new Error('GPT Image 编辑图片读取失败: 本地图片缓存已失效');
+      throw new Error(`${modelLabel} 编辑图片读取失败: 本地图片缓存已失效`);
     }
     return {
       blob,
@@ -287,7 +288,7 @@ export async function imageInputToBlob(
     : fetcher(normalized));
   if (!response.ok) {
     throw new Error(
-      `GPT Image 编辑图片读取失败: ${response.status} ${response.statusText}`
+      `${modelLabel} 编辑图片读取失败: ${response.status} ${response.statusText}`
     );
   }
 
@@ -479,7 +480,8 @@ function readImageDimensions(
 
 export function parseGPTImageResponse(
   response: unknown,
-  fallbackFormat?: string
+  fallbackFormat?: string,
+  modelLabel = 'GPT Image'
 ): ImageGenerationResult {
   const data = response as {
     data?: Array<Record<string, unknown>>;
@@ -516,7 +518,7 @@ export function parseGPTImageResponse(
     }
   }
 
-  throw new Error('GPT Image API 未返回有效的图片数据');
+  throw new Error(`${modelLabel} API 未返回有效的图片数据`);
 }
 
 export async function resolveGeneratedImageDimensions(
