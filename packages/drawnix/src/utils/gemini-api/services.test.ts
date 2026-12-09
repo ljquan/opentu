@@ -111,6 +111,17 @@ describe('Nano Banana 2.1 generateContent', () => {
     mocks.readProviderResponseText.mockImplementation((response: Response) => response.text());
   });
 
+  it('rejects an invalid Nano Banana 3 tier or too many references before submission', async () => {
+    const name = 'gemini-nano-banana-3';
+    for (const [options, message] of [
+      [{ params: { imageSize: '16K' } }, '分辨率'],
+      [{ image: Array(15).fill('https://example.com/ref.png') }, '14'],
+    ] as const) {
+      await expect(generateImageDirect('edit', options, name, undefined, { ...config, modelName: name })).rejects.toThrow(message);
+    }
+    expect(mocks.callGoogleGenerateContentRaw).not.toHaveBeenCalled();
+  });
+
   it('forwards 14 references, resolution, extreme ratio and Thinking', async () => {
     const images = Array.from({ length: 14 }, (_, i) => `https://example.com/ref-${i}.png`);
     const result = await generateImageDirect('edit', {

@@ -571,6 +571,18 @@ function mergeImageToolAspectRatioParams(
   return size ? { ...params, size } : params;
 }
 
+export function loadCanvasGenerationCount(): number {
+  // The legacy shared count can come from a restored chat session or generation card.
+  const count = readStoredValue<number>(LS_KEYS.CANVAS_GENERATION_COUNT);
+  return count !== null && COUNT_OPTIONS.has(count) ? count : 1;
+}
+
+export function saveCanvasGenerationCount(count: number): void {
+  if (COUNT_OPTIONS.has(count)) {
+    writeStoredValue(LS_KEYS.CANVAS_GENERATION_COUNT, count);
+  }
+}
+
 export function loadAIInputPreferences(): AIInputPreferences {
   const stored =
     readStoredValue<Partial<AIInputPreferencesStored>>(
