@@ -21,4 +21,12 @@ NODE_OPTIONS=--no-experimental-webstorage pnpm exec vitest run --config vitest.c
   src/services/__tests__/task-queue-service-image-retry.test.ts -t 'Nano Banana 3|gemini-nano-banana-3'
 ```
 
+## PR 提交前复测
+
+在独立本地站点打开画布，向旧共享偏好写入数量 5，再执行忽略 HTTP 缓存的刷新。底部输入栏在刷新前后均显示 1 个。从图片模型列表搜索并选中 Nano Banana 3，选择 8K，再次刷新后仍为 Nano Banana 3、自动比例、8K、1 个。手动改选 2 个后，强刷保留 2 个。下图取自本地 Chromium 的参数菜单。
+
+![画布的 Nano Banana 3 分辨率与生成数量](../../../docs/assets/nano-banana-3/canvas-8k-count.png)
+
+与 `origin/develop`（`1a9e958b`）同步后，模型和数量专项 17 项全部通过。相同的 15 个测试文件在功能分支上为 598 项通过、23 项失败，在上游基线上为 581 项通过、23 项失败，两边失败用例逐项相同。Drawnix 生产类型检查、Web 与 Service Worker 构建、首屏资源预算及 OpenSpec 严格校验均通过。
+
 本次没有使用真实供应商密钥或提交计费生成。用户实际收到的图片尺寸、内容及费用需要真实出图验证。使用方式见[图片生成手册](../../../docs/user-manual/content/ai-generation/image-generation.mdx)。
