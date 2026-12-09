@@ -263,8 +263,10 @@ import { isCardElement } from '../../types/card.types';
 import { isAudioNodeElement } from '../../types/audio-node.types';
 import {
   loadAIInputPreferences,
+  loadCanvasGenerationCount,
   loadScopedAIInputModelParams,
   saveAIInputPreferences,
+  saveCanvasGenerationCount,
   saveScopedAIInputModelParams,
 } from '../../services/ai-generation-preferences-service';
 import { applyForcedSunoParams } from '../../utils/suno-model-aliases';
@@ -2684,9 +2686,7 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
       canvasAssociationRefsRef.current = canvasAssociationRefs;
     }, [canvasAssociationRefs]);
     // 当前选中的生成数量
-    const [selectedCount, setSelectedCount] = useState(
-      initialPreferences.selectedCount
-    );
+    const [selectedCount, setSelectedCount] = useState(loadCanvasGenerationCount);
 
     // 下拉菜单的打开状态（用于特殊符号触发）
     const [modelDropdownOpen, setModelDropdownOpen] = useState(false);
@@ -5458,12 +5458,15 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
         clearTriggerSymbol();
 
         setSelectedCount(count);
+        if (!generationNodeEditor.activeRef.current) {
+          saveCanvasGenerationCount(count);
+        }
 
         // 关闭下拉菜单并保持焦点
         setCountDropdownOpen(false);
         setTimeout(() => inputRef.current?.focus(), 0);
       },
-      [clearTriggerSymbol]
+      [clearTriggerSymbol, generationNodeEditor.activeRef]
     );
 
     const handleCreatePptExplainerTask = useCallback(

@@ -1,4 +1,5 @@
 import { FLUX_31_MODEL_ID, FLUX_31_RATIO_SIZES, FLUX_31_RESOLUTIONS, FLUX_31_OUTPUT_FORMATS, FLUX_31_RESPONSE_FORMATS } from './flux-31-image';
+import { NANO_BANANA_3_IMAGE_SIZES, NANO_BANANA_3_MODEL_ID } from './nano-banana';
 import { WAN_IMAGE_MODEL_IDS, isWanImageModel } from './wan-image';
 /**
  * 统一的模型配置文件
@@ -496,6 +497,18 @@ export const IMAGE_MODEL_VIP_OPTIONS: ModelConfig[] = [
  * 更多图片模型
  */
 export const IMAGE_MODEL_MORE_OPTIONS: ModelConfig[] = [
+  {
+    id: NANO_BANANA_3_MODEL_ID,
+    label: 'Gemini Nano Banana 3',
+    shortLabel: 'Nano Banana 3',
+    shortCode: 'nb3',
+    description: '文生图与参考图编辑，支持 1K 至 8K 和最多 14 张参考图',
+    type: 'image',
+    vendor: ModelVendor.GEMINI,
+    supportsTools: false,
+    imageDefaults: IMAGE_DEFAULT_PARAMS,
+    tags: ['new'],
+  },
   {
     id: 'gemini-nano-banana-2.1',
     label: 'gemini-nano-banana-2.1 (nano-banana-2.1)',
@@ -2379,7 +2392,7 @@ const GEMINI_IMAGE_MODEL_IDS = IMAGE_MODELS.filter(
 const GEMINI_IMAGE_MODEL_IDS_EXCLUDING_FLASH31 = GEMINI_IMAGE_MODEL_IDS.filter(
   (id) =>
     !GEMINI_31_FLASH_IMAGE_MODEL_IDS.includes(id) &&
-    id !== GEMINI_NANO_BANANA_21_MODEL_ID
+    id !== GEMINI_NANO_BANANA_21_MODEL_ID && id !== NANO_BANANA_3_MODEL_ID
 );
 
 /** 所有图片模型 ID */
@@ -3691,6 +3704,7 @@ export const IMAGE_PARAMS: ParamConfig[] = [
     compatibleModels: [
       ...GEMINI_31_FLASH_IMAGE_MODEL_IDS,
       GEMINI_NANO_BANANA_21_MODEL_ID,
+      NANO_BANANA_3_MODEL_ID,
     ],
     modelType: 'image',
   },
@@ -3819,6 +3833,15 @@ export const IMAGE_PARAMS: ParamConfig[] = [
       'gemini-3-pro-image-preview',
       GEMINI_NANO_BANANA_21_MODEL_ID,
     ],
+    modelType: 'image',
+  },
+  {
+    id: 'imageSize',
+    label: '分辨率',
+    valueType: 'enum',
+    options: NANO_BANANA_3_IMAGE_SIZES.map((value) => ({ value, label: value })),
+    defaultValue: '1K',
+    compatibleModels: [NANO_BANANA_3_MODEL_ID],
     modelType: 'image',
   },
   {

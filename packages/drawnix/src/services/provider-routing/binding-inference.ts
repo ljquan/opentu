@@ -1,4 +1,5 @@
 import { FLUX_31_MODEL_ID, FLUX_31_GENERATION_SCHEMA, FLUX_31_EDIT_SCHEMA, FLUX_31_MAX_REFERENCES } from '../../constants/flux-31-image';
+import { NANO_BANANA_3_MODEL_ID, usesNanoBananaImageBinding } from '../../constants/nano-banana';
 import { isWanImageModel, WAN_IMAGE_REQUEST_SCHEMA } from '../../constants/wan-image';
 import { getTuziVideoModelConfig } from '../../constants/tuzi-video-models';
 import { getSunoNativeAction, isSunoNativeModel } from '../suno-native';
@@ -413,7 +414,7 @@ function inferImageBindings(
   const isGPTImageCompatibleModel =
     isGptImageModel(model) ||
     (isTuziProfile(profile) && isTuziGPTImageAlias(model.id));
-  const isNanoBanana21 = model.id === 'gemini-nano-banana-2.1';
+  const nativeNanoBanana = usesNanoBananaImageBinding(model.id);
 
   if (isTuziProfile(profile) && isWanImageModel(model.id)) {
     return [buildBinding(profile, model, {
@@ -501,7 +502,7 @@ function inferImageBindings(
 
   if (
     (profile.providerType === 'gemini-compatible' && isGeminiImageModel) ||
-    (isTuziProfile(profile) && isNanoBanana21)
+    (isTuziProfile(profile) && nativeNanoBanana)
   ) {
     bindings.push(
       buildBinding(profile, model, {
@@ -511,7 +512,7 @@ function inferImageBindings(
         submitPath: '/v1beta/models/{model}:generateContent',
         baseUrlStrategy: 'trim-v1',
         priority: 480,
-        ...(isNanoBanana21
+        ...(nativeNanoBanana
           ? { metadata: { image: { maxImageCount: 14 } } }
           : {}),
         confidence: 'high',
@@ -523,7 +524,7 @@ function inferImageBindings(
   if (
     (profile.providerType === 'openai-compatible' ||
       profile.providerType === 'custom') &&
-    !(isTuziProfile(profile) && isNanoBanana21)
+    !(isTuziProfile(profile) && nativeNanoBanana)
   ) {
     const genericPriority =
       profile.providerType === 'openai-compatible' ? 320 : 160;
@@ -907,6 +908,9 @@ function shouldUseDiscoveredEndpointHintForModel(
   profile: ProviderProfileSnapshot,
   model: ModelConfig
 ): boolean {
+  if (isTuziProfile(profile) && model.id === NANO_BANANA_3_MODEL_ID) {
+    return hint.protocol === 'google.generateContent';
+  }
   if (isTuziProfile(profile) && isWanImageModel(model.id)) return false;
   if (model.id === SEEDREAM_FLASH_MODEL_ID) return false;
   if (isSunoNativeModel(model.id)) return false;

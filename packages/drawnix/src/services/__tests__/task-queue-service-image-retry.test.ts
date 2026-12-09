@@ -1602,6 +1602,20 @@ describe('task-queue-service image edit retry persistence', () => {
     expect(mocks.generateImage.mock.calls[1]?.[0]).toMatchObject(params);
   });
 
+  it('rehydrates the Nano Banana 3 model, references and 8K selection on retry', async () => {
+    const { taskQueueService, mocks } = await setupTaskQueueServiceHarness([TaskStatus.FAILED, TaskStatus.COMPLETED]);
+    const params = {
+      prompt: 'edit', model: 'gemini-nano-banana-3', size: '9x16', params: { imageSize: '8K' },
+      referenceImages: ['data:image/png;base64,front', 'data:image/png;base64,back'],
+    };
+    const task = taskQueueService.createTask(params, TaskType.IMAGE);
+    await flushAsyncWork();
+    taskQueueService.retryTask(task.id);
+    await flushAsyncWork();
+    expect(mocks.generateImage).toHaveBeenCalledTimes(2);
+    expect(mocks.generateImage.mock.calls[1]?.[0]).toMatchObject(params);
+  });
+
   it('keeps stripped image edit params in IndexedDB so retry can rehydrate them', async () => {
     const { taskQueueService, storedTasks, mocks } =
       await setupTaskQueueServiceHarness([

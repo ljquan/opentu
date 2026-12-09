@@ -29,6 +29,7 @@ import { geminiSettings, type ModelRef } from '../../utils/settings-manager';
 import { isWanImageModel } from '../../constants/wan-image';
 import { preferredImageEditSchema } from '../../services/model-adapters/image-request-schemas';
 import { FLUX_31_MODEL_ID, FLUX_31_LEGACY_SIZES } from '../../constants/flux-31-image';
+import { NANO_BANANA_3_MODEL_ID } from '../../constants/nano-banana';
 import { SEEDREAM_FLASH_MODEL_ID } from '../../constants/seedream-flash';
 import { normalizeToClosestImageSize } from '../../services/media-api/utils';
 import { generateTaskId } from '../../utils/task-utils';
@@ -515,7 +516,7 @@ export const imageGenerationTool: MCPTool = {
     // 规范化 size：将不在可用范围内的 size 自动转换为最接近的可用值
     const typedParams: ImageGenerationParams = {
       ...rawParams,
-      size: requestedModel === FLUX_31_MODEL_ID
+      size: requestedModel === FLUX_31_MODEL_ID || requestedModel === NANO_BANANA_3_MODEL_ID
         ? rawParams.size || 'auto'
         : isWanImageModel(requestedModel)
         ? rawParams.size || '2K'

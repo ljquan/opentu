@@ -228,7 +228,7 @@ describe('runtime-model-discovery', () => {
     });
   });
 
-  it.each(['gemini-nano-banana-2.1', 'flux-3.1-image'])('%s 保持图片分类并修正已保存的文本类别', async (modelId) => {
+  it.each(['gemini-nano-banana-2.1', 'gemini-nano-banana-3', 'flux-3.1-image'])('%s 保持图片分类并修正已保存的文本类别', async (modelId) => {
     vi.stubGlobal('fetch', vi.fn(async () => ({
       ok: true,
       text: async () => JSON.stringify({ data: [{ id: modelId, category: '文本', supported_endpoint_types: ['google.generateContent'] }] }),

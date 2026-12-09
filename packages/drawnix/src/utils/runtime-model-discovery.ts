@@ -1,4 +1,5 @@
 import { FLUX_31_MODEL_ID } from '../constants/flux-31-image';
+import { NANO_BANANA_3_MODEL_ID, usesNanoBananaImageBinding } from '../constants/nano-banana';
 import { isSunoNativeModel } from '../services/suno-native';
 import {
   isCurrentTuziEndpoint,
@@ -1308,7 +1309,7 @@ function adaptRuntimeModel(model: RemoteModelListItem): ModelConfig | null {
       GPT_IMAGE_2_MODEL_IDS.includes(staticConfig.id) ||
       staticConfig.id === FLUX_31_MODEL_ID ||
       isGPTImage26ModelId(staticConfig.id) ||
-      staticConfig.id === 'gemini-nano-banana-2.1'
+      usesNanoBananaImageBinding(staticConfig.id)
     ) {
       return clonedConfig;
     }
@@ -1486,9 +1487,9 @@ function decorateRuntimeModels(
   const marketplaceMetadata = (Array.isArray(pricingCaches) ? pricingCaches : [])
     .find((cache) => cache.profileId === profileId)?.modelCatalog;
   return models.map((model) => {
-    // Refresh known 2.6 image metadata even when an older catalog classified
+    // Refresh known image metadata even when an older catalog classified
     // the model as text. Explicit manual configurations remain authoritative.
-    if ((isGPTImage26ModelId(model.id) || model.id === FLUX_31_MODEL_ID) && !(model.tags || []).includes('manual')) {
+    if ((isGPTImage26ModelId(model.id) || model.id === FLUX_31_MODEL_ID || model.id === NANO_BANANA_3_MODEL_ID) && !(model.tags || []).includes('manual')) {
       return attachRuntimeSource(
         profileId,
         refreshPersistedModelConfig(model, useRemoteDisplayName)

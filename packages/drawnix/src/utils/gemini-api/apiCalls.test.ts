@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getStaticModelConfig } from '../../constants/model-config';
+import { inferBindingsForProviderModel } from '../../services/provider-routing/binding-inference';
 import {
   callApiRaw,
   callApiWithRetry,
@@ -74,6 +76,42 @@ describe('callGoogleGenerateContentRaw', () => {
         }
       )
     );
+  });
+
+  it.each([
+    { size: 'auto', tier: undefined, expectedSize: '1K' },
+    { size: '1x8', tier: '2K', expectedSize: '2K' },
+    { size: '16x9', tier: '4K', expectedSize: '4K' },
+    { size: '9x16', tier: '8K', expectedSize: '8K' },
+  ])('serializes a complete Nano Banana 3 request at $expectedSize', async ({ size, tier, expectedSize }) => {
+    const { generateImageDirect } = await import('./services');
+    const modelName = 'gemini-nano-banana-3';
+    const profile = { id: 'tuzi', name: 'Tuzi', providerType: 'openai-compatible' as const,
+      apiKey: 'test-key', baseUrl: 'https://api.tu-zi.com/v1', authType: 'bearer' as const };
+    const model = getStaticModelConfig(modelName);
+    if (!model) throw new Error('Missing Nano Banana 3 catalog entry');
+    const [binding] = inferBindingsForProviderModel(profile, model);
+    const config = { ...profile, modelName, protocol: binding.protocol, binding };
+    const refs = tier ? ['AAAA', 'BBBB'].map(data => 'data:image/jpeg;base64,' + data) : [];
+    sendMock.mockResolvedValue(Response.json({ candidates: [{ content: { parts: [
+      { thought: true, inlineData: { mimeType: 'image/png', data: 'THOUGHT' } },
+      { inlineData: { mimeType: 'image/png', data: 'AAAA' } },
+    ] } }] }));
+    const result = await generateImageDirect('draw', {
+      size, params: { imageSize: tier }, image: refs,
+    }, modelName, undefined, config);
+    const [provider, req] = sendMock.mock.calls[0];
+    expect(provider.authType).toBe('bearer');
+    expect(req.path).toBe('/v1beta/models/gemini-nano-banana-3:generateContent');
+    const body = JSON.parse(req.body);
+    expect(body.contents[0].parts).toEqual([{ text: 'draw' }, ...refs.map(url => ({
+      inline_data: { mime_type: 'image/jpeg', data: url.split(',')[1] },
+    }))]);
+    expect(body.generationConfig).toEqual({
+      responseModalities: ['IMAGE'],
+      imageConfig: { imageSize: expectedSize, ...(tier ? { aspectRatio: size.replace('x', ':') } : {}) },
+    });
+    expect(result.data).toEqual([{ b64_json: 'AAAA', url: 'data:image/png;base64,AAAA' }]);
   });
 
   it.each(['2K', '4K'])('serializes %s without dropping the image resolution tier', async (imageSize) => {

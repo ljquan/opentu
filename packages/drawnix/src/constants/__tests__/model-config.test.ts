@@ -24,6 +24,17 @@ describe('model-config image size options', () => {
     ]);
   });
 
+  it('exposes four Nano Banana 3 resolutions and the extended aspect ratios', () => {
+    const id = 'gemini-nano-banana-3';
+    expect(getStaticModelConfig(id)).toMatchObject({ shortCode: 'nb3', type: 'image' });
+    const params = getCompatibleParams(id);
+    expect(params.find(p => p.id === 'imageSize')?.options?.map(o => o.value)).toEqual(['1K', '2K', '4K', '8K']);
+    expect(params.find(p => p.id === 'imageSize')?.defaultValue).toBe('1K');
+    expect(getSizeOptionsForModel(id)).toEqual(getSizeOptionsForModel('gemini-nano-banana-2.1'));
+    expect(params.some(p => p.id === 'thinking')).toBe(false);
+    expect(getCompatibleParams('gemini-nano-banana-2.1').some(p => p.id === 'imageSize')).toBe(false);
+  });
+
   it('exposes Nano Banana 2.1 supported ratios, tiers and isolated Thinking', () => {
     expect(getStaticModelConfig('gemini-nano-banana-2.1')).toMatchObject({
       shortCode: 'nb21', type: 'image', vendor: ModelVendor.GEMINI,

@@ -37,6 +37,8 @@ export const LS_KEYS = {
   AI_VIDEO_AUTO_INSERT: 'aitu_video_auto_insert_canvas',
   /** 底部 AI 输入栏参数偏好 */
   AI_INPUT_PREFERENCES: 'aitu_ai_input_preferences',
+  /** 底部画布输入栏中手动选择的生成数量 */
+  CANVAS_GENERATION_COUNT: 'aitu_canvas_generation_count',
   /** Skip optional lossy compression for reference images. */
   AI_KEEP_ORIGINAL_IMAGE_ENABLED: 'aitu_ai_keep_original_image_enabled',
   /** 发送生图时是否将画布中缺少的参考图加入画布 */
