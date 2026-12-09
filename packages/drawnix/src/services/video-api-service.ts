@@ -84,6 +84,9 @@ export interface VideoSubmitResponse {
 
 // Video query response
 export interface VideoQueryResponse {
+  metadata?: Record<string, unknown>;
+  duration?: number;
+  output_format?: string;
   id: string;
   size: string;
   model: string;

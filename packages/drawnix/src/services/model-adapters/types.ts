@@ -87,6 +87,7 @@ export interface VideoGenerationRequest {
 }
 
 export interface VideoGenerationResult {
+  lastFrameUrl?: string;
   url: string;
   format?: string;
   width?: number;

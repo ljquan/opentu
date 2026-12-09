@@ -1,3 +1,4 @@
+import { getHappyWanResultMetadata, type HappyWanResultMetadata } from '../happywan-video-result';
 /**
  * Fallback Executor 辅助函数
  *
@@ -158,7 +159,7 @@ export async function pollVideoStatus(
   onProgress: (progress: number) => void,
   signal?: AbortSignal,
   isCurrentAttempt: () => boolean = () => true
-): Promise<{ url: string }> {
+): Promise<{ url: string } & HappyWanResultMetadata> {
   const maxAttempts = 120; // 最多轮询 10 分钟
   const interval = 5000; // 5 秒轮询间隔
   const maxConsecutiveErrors = 3; // 连续 HTTP 错误超过此数才放弃
@@ -268,7 +269,7 @@ export async function pollVideoStatus(
       if (!url) {
         throw new Error('No video URL in completed response');
       }
-      return { url };
+      return { url, ...getHappyWanResultMetadata(config.model || data.model, data, config.params, config.baseUrl) };
     }
 
     if (status === 'failed' || status === 'error') {

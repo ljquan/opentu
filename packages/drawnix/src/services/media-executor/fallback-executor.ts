@@ -1,3 +1,4 @@
+import { isHappyWanModel } from '../../constants/happywan-video-models';
 import { readGenerationApiError, toGenerationTaskError } from '../../utils/generation-error-details';
 /**
  * Media Executor (Main Thread)
@@ -928,7 +929,7 @@ export class FallbackMediaExecutor implements IMediaExecutor {
           refUrls,
           {
             ...options,
-            preserveUrl: (url) => !isVirtual(url),
+            preserveUrl: (url) => isHappyWanModel(model) || !isVirtual(url),
           }
         );
       }
@@ -1032,7 +1033,7 @@ export class FallbackMediaExecutor implements IMediaExecutor {
             result.url,
             taskId,
             'video',
-            'mp4',
+            result.format || 'mp4',
             undefined,
             {
               forceRemoteCache: true,
@@ -1050,9 +1051,10 @@ export class FallbackMediaExecutor implements IMediaExecutor {
             taskId,
             {
               url: cachedVidUrl,
-              format: 'mp4',
+              format: result.format || 'mp4',
               size: 0,
-              duration: duration ? parseInt(duration, 10) : undefined,
+              duration: isHappyWanModel(params.model) ? result.duration : duration ? parseInt(duration, 10) : undefined,
+              ...(result.lastFrameUrl ? { lastFrameUrl: result.lastFrameUrl } : {}),
               ...(cacheWarning ? { cacheWarning } : {}),
             },
             undefined,
@@ -1710,7 +1712,7 @@ export class FallbackMediaExecutor implements IMediaExecutor {
         result.url,
         task.id,
         'video',
-        'mp4',
+        result.format || 'mp4',
         undefined,
         {
           forceRemoteCache: true,
@@ -1732,9 +1734,10 @@ export class FallbackMediaExecutor implements IMediaExecutor {
 
       const completionResult: TaskResult = {
         url: cachedVidUrl,
-        format: 'mp4',
+        format: result.format || 'mp4',
         size: 0,
-        duration: duration ? parseInt(duration, 10) : undefined,
+        duration: isHappyWanModel(task.params.model) ? result.duration : duration ? parseInt(duration, 10) : undefined,
+        ...(result.lastFrameUrl ? { lastFrameUrl: result.lastFrameUrl } : {}),
         resultVisibility:
           task.params.resultVisibility === 'internal'
             ? 'internal'

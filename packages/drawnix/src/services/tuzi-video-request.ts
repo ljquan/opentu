@@ -1,3 +1,5 @@
+import { isHappyWanModel } from '../constants/happywan-video-models';
+import { buildHappyWanVideoRequest } from './happywan-video-request';
 import {
   getTuziVideoModelConfig,
   getTuziVideoMediaTypes,
@@ -474,6 +476,7 @@ export async function buildTuziVideoRequest(
 ): Promise<Record<string, unknown> | null> {
   const config = getTuziVideoModelConfig(request.model);
   if (!config) return null;
+  if (isHappyWanModel(request.model)) return buildHappyWanVideoRequest(request, resolve);
   if (config.id === VIDU_MIX_MODEL) return buildViduMixRequest(request, resolve);
   const { model } = request;
   const params = normalizeTuziVideoParams<Record<string, unknown>>(model, {

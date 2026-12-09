@@ -1,3 +1,4 @@
+import { isHappyWanModel, HAPPYWAN_UNSUPPORTED_PARAMS, HAPPYWAN_MEDIA_PARAMS } from '../constants/happywan-video-models';
 import { FLUX_31_MODEL_ID, FLUX_31_LEGACY_SIZES } from '../constants/flux-31-image';
 import { normalizeTuziVideoParams, getTuziVideoModelConfig } from '../constants/tuzi-video-models';
 import { isSunoNativeModel } from './suno-native';
@@ -848,6 +849,12 @@ export function loadScopedAIInputModelParams(
     delete params.video_media;
     delete params.previous_interaction_id;
     if (params.video_task === 'edit' || params.video_task === 'extend') delete params.video_task;
+  }
+  if (isHappyWanModel(modelId)) {
+    for (const key of [...HAPPYWAN_UNSUPPORTED_PARAMS, 'reference_mode', 'video_task', 'previous_interaction_id']) delete params[key];
+    if (!scopedParams) {
+      for (const key of [...HAPPYWAN_MEDIA_PARAMS, 'reference_task_type']) delete params[key];
+    }
   }
   return normalizeTuziVideoParams(modelId, params);
 }

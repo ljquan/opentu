@@ -219,6 +219,14 @@ describe('reference image transport fidelity', () => {
 });
 
 describe('pollVideoStatus', () => {
+  it.each(['happywan', 'happywan-prime'])('recovers %s MOV and tail metadata without another submission', async model => {
+    providerSend.mockResolvedValue(Response.json({ status: 'completed', video_url: 'https://media.example.test/result.mov', duration: 7.5, metadata: { last_frame_url: '/tail.png' } }));
+    const { pollVideoStatus } = await import('./fallback-utils');
+    await expect(pollVideoStatus('existing', { apiKey: 'test', baseUrl: 'https://video.example.test/v1', model }, vi.fn())).resolves.toEqual({ url: 'https://media.example.test/result.mov', format: 'mov', duration: 7.5, lastFrameUrl: 'https://video.example.test/tail.png' });
+    expect(providerSend).toHaveBeenCalledOnce();
+    expect(providerSend.mock.calls[0][1]).toMatchObject({ method: 'GET', path: '/videos/existing' });
+  });
+
   beforeEach(() => {
     providerSend.mockReset();
   });

@@ -25,6 +25,8 @@ export type KnownVideoModel =
   | 'omni-flash-components'
   | 'gemini-omni-1.2-flash'
   | 'wan3.0-video'
+  | 'happywan'
+  | 'happywan-prime'
   | 'kling-4.0'
   | 'happyhorse-1.1-t2v'
   | 'happyhorse-1.1-i2v'
@@ -61,6 +63,7 @@ export type VideoProvider =
   | 'seedance'
   | 'happyhorse'
   | 'wan'
+  | 'happywan'
   | 'vidu';
 
 // Image upload mode

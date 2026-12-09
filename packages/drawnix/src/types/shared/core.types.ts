@@ -293,6 +293,8 @@ export type TaskResultVisibility = 'user' | 'internal';
  * Contains the output from a successfully completed task
  */
 export interface TaskResult {
+  /** Optional last-frame URL returned by HappyWan. */
+  lastFrameUrl?: string;
   /** URL to the generated content */
   url: string;
   /** Multiple URLs when API returns more than one asset */

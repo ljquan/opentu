@@ -1,3 +1,4 @@
+import { getHappyWanResultMetadata } from '../happywan-video-result';
 import { encodeTuziVideoBytes } from '../tuzi-video-media';
 import { getTuziVideoModelConfig } from '../../constants/tuzi-video-models';
 import { buildTuziVideoRequest } from '../tuzi-video-request';
@@ -569,6 +570,7 @@ export async function generateVideo(
     width: result.width,
     height: result.height,
     duration: result.seconds ? parseInt(result.seconds, 10) : undefined,
+    ...getHappyWanResultMetadata(params.model || result.model, result as unknown as Record<string, unknown>, params.params, config.baseUrl),
   };
 }
 
@@ -604,5 +606,6 @@ export async function resumeVideoPolling(
     width: result.width,
     height: result.height,
     duration: result.seconds ? parseInt(result.seconds, 10) : undefined,
+    ...getHappyWanResultMetadata(config.defaultModel || result.model, result as unknown as Record<string, unknown>, config.params, config.baseUrl),
   };
 }

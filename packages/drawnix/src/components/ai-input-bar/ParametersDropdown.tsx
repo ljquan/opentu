@@ -1,3 +1,4 @@
+import { isHappyWanModel } from '../../constants/happywan-video-models';
 import { isWanImageModel } from '../../constants/wan-image';
 import { normalizeTuziVideoParams } from '../../constants/tuzi-video-models';
 import { SunoFileInput } from '../shared/SunoFileInput';
@@ -466,7 +467,7 @@ export const ParametersDropdown: React.FC<ParametersDropdownProps> = ({
                           <div className="parameters-dropdown__section-title">
                             {param.label}
                           </div>
-                          {param.description && (param.advanced || modelId.startsWith('suno/') || param.id === 'gpt_image_26_output') && (
+                          {param.description && (param.advanced || isHappyWanModel(modelId) || modelId.startsWith('suno/') || param.id === 'gpt_image_26_output') && (
                             <div className="parameters-dropdown__section-description">
                               {param.description}
                             </div>
