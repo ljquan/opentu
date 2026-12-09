@@ -1,3 +1,13 @@
+## 1.2.23 (2026-12-09)
+
+### 🚀 Features
+
+- 接入 HappyWan 和 HappyWan Prime 视频模型 (#357) ([15a56ae0](https://github.com/ljquan/opentu/commit/15a56ae0))
+
+### ❤️  Thank You
+
+- Liang <13642533686@163.com>
+
 ## 1.2.22 (2026-12-09)
 
 ### 🔧 Chores
