@@ -114,24 +114,8 @@ class WorkflowStorageReader extends BaseStorageReader<WorkflowCache> {
   /**
    * 使用 getAppDB() 获取数据库连接，确保 store 已创建。
    */
-  protected async getDB(): Promise<IDBDatabase> {
-    if (this.db) {
-      return this.db;
-    }
-
-    if (this.dbPromise) {
-      return this.dbPromise;
-    }
-
-    this.dbPromise = getAppDB().then(db => {
-      this.db = db;
-      return db;
-    }).catch(error => {
-      this.dbPromise = null;
-      throw error;
-    });
-
-    return this.dbPromise;
+  protected getDB(): Promise<IDBDatabase> {
+    return getAppDB();
   }
 
   /**

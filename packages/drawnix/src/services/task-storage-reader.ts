@@ -29,7 +29,7 @@ import {
   type TaskQueueFilters,
 } from '../utils/task-queue-filters';
 
-import { APP_DB_NAME, APP_DB_STORES, getAppDB } from './app-database';
+import { APP_DB_NAME, APP_DB_STORES, closeAppDB, getAppDB } from './app-database';
 
 // 使用主线程专用数据库
 const DB_NAME = APP_DB_NAME;
@@ -454,26 +454,8 @@ class TaskStorageReader extends BaseStorageReader<TaskCache> {
    * BaseStorageReader.openIndexedDB() 不带版本号打开数据库，
    * 如果数据库不存在会创建空数据库（无 store），导致后续读取全部失败。
    */
-  protected async getDB(): Promise<IDBDatabase> {
-    if (this.db) {
-      return this.db;
-    }
-
-    if (this.dbPromise) {
-      return this.dbPromise;
-    }
-
-    this.dbPromise = getAppDB()
-      .then((db) => {
-        this.db = db;
-        return db;
-      })
-      .catch((error) => {
-        this.dbPromise = null;
-        throw error;
-      });
-
-    return this.dbPromise;
+  protected getDB(): Promise<IDBDatabase> {
+    return getAppDB();
   }
 
   /**
@@ -1012,14 +994,11 @@ class TaskStorageReader extends BaseStorageReader<TaskCache> {
   }
 
   /**
-   * 关闭数据库连接
+   * 释放读取缓存并关闭共享连接，其他读写器下次会重连
    */
   close(): void {
-    if (this.db) {
-      this.db.close();
-      this.db = null;
-      this.dbPromise = null;
-    }
+    this.invalidateCache();
+    closeAppDB();
   }
 }
 

@@ -1,4 +1,4 @@
-import { IDBFactory } from 'fake-indexeddb';
+import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { closeAppDB } from '../app-database';
 import type { Workflow } from './types';
@@ -20,6 +20,7 @@ describe('workflow-storage-writer clear barrier', () => {
     closeAppDB();
     workflowStorageWriter.resumeWrites();
     vi.stubGlobal('indexedDB', new IDBFactory());
+    vi.stubGlobal('IDBKeyRange', IDBKeyRange);
   });
 
   afterEach(() => {

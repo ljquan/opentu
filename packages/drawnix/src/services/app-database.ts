@@ -1,228 +1,322 @@
-/**
- * App Database (Main Thread)
- *
- * 主线程专用的 IndexedDB 数据库 "aitu-app"。
- * 不再与 SW 共享 "sw-task-queue" 数据库，消除 IDB 并发竞争。
- *
- * Stores:
- * - tasks: 任务状态和结果
- * - workflows: 工作流状态
- * - config: API 配置
- */
+import {
+  APP_DB_STORES,
+  getAppDB,
+  LEGACY_MIGRATION_PREFIX as PREFIX,
+} from './app-db-connection';
+export {
+  APP_DB_NAME,
+  APP_DB_STORES,
+  closeAppDB,
+  getAppDB,
+} from './app-db-connection';
 
-const DB_NAME = 'aitu-app';
-const DB_VERSION = 1;
+const { TASKS, WORKFLOWS, CONFIG } = APP_DB_STORES;
+export type HistoryStore = typeof TASKS | typeof WORKFLOWS;
+type Store = HistoryStore | typeof CONFIG;
+const PAGE_SIZE = 32;
+type Migration = {
+  key: string;
+  state: 'new' | 'copy' | 'manual' | 'done';
+  revision: number;
+};
+export type HistoryPreview = {
+  store: HistoryStore;
+  ids: string[];
+  revision: number;
+};
 
-// Store 名称常量
-export const APP_DB_STORES = {
-  TASKS: 'tasks',
-  WORKFLOWS: 'workflows',
-  CONFIG: 'config',
-} as const;
+export function isMigrationKey(key: unknown): boolean {
+  return typeof key === 'string' && key.startsWith(PREFIX);
+}
 
-let dbInstance: IDBDatabase | null = null;
-let dbPromise: Promise<IDBDatabase> | null = null;
-let migrationDone = false;
+function deletionKey(store: Store, id: string): string {
+  return PREFIX + store + ':' + id;
+}
 
-/**
- * 获取主线程专用数据库连接
- */
-export async function getAppDB(): Promise<IDBDatabase> {
-  if (dbInstance) {
-    return dbInstance;
-  }
+function deletionRange(store: Store): IDBKeyRange {
+  const base = PREFIX + store;
+  return IDBKeyRange.bound(base + ':', base + ';', false, true);
+}
 
-  if (dbPromise) {
-    return dbPromise;
-  }
+function result<T>(request: IDBRequest<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
 
-  dbPromise = new Promise<IDBDatabase>((resolve, reject) => {
-    const timeout = setTimeout(() => {
-      dbPromise = null;
-      reject(new Error('[AppDB] open timeout'));
-    }, 5000);
+function committed(tx: IDBTransaction): Promise<void> {
+  return new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error || new Error('数据库事务已中止'));
+  });
+}
 
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-
+function openLegacy(): Promise<IDBDatabase | undefined> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('sw-task-queue');
+    let expired = false;
+    const timer = setTimeout(() => {
+      expired = true;
+      reject(new Error('读取旧任务数据库超时'));
+    }, 3000);
+    request.onupgradeneeded = () => {
+      clearTimeout(timer);
+      request.transaction?.abort(); // Never create a legacy database on a new installation.
+      resolve(undefined);
+    };
     request.onerror = () => {
-      clearTimeout(timeout);
-      dbPromise = null;
+      clearTimeout(timer);
       reject(request.error);
     };
-
     request.onsuccess = () => {
-      clearTimeout(timeout);
-      dbInstance = request.result;
-
-      // 监听数据库关闭事件，清理缓存
-      dbInstance.onclose = () => {
-        dbInstance = null;
-        dbPromise = null;
-      };
-
-      resolve(dbInstance);
-    };
-
-    request.onupgradeneeded = () => {
+      clearTimeout(timer);
       const db = request.result;
-
-      // tasks store
-      if (!db.objectStoreNames.contains(APP_DB_STORES.TASKS)) {
-        const tasksStore = db.createObjectStore(APP_DB_STORES.TASKS, {
-          keyPath: 'id',
-        });
-        tasksStore.createIndex('status', 'status', { unique: false });
-        tasksStore.createIndex('type', 'type', { unique: false });
-        tasksStore.createIndex('createdAt', 'createdAt', { unique: false });
-        tasksStore.createIndex('updatedAt', 'updatedAt', { unique: false });
-      }
-
-      // workflows store
-      if (!db.objectStoreNames.contains(APP_DB_STORES.WORKFLOWS)) {
-        const workflowsStore = db.createObjectStore(APP_DB_STORES.WORKFLOWS, {
-          keyPath: 'id',
-        });
-        workflowsStore.createIndex('status', 'status', { unique: false });
-        workflowsStore.createIndex('createdAt', 'createdAt', { unique: false });
-      }
-
-      // config store
-      if (!db.objectStoreNames.contains(APP_DB_STORES.CONFIG)) {
-        db.createObjectStore(APP_DB_STORES.CONFIG, { keyPath: 'key' });
+      if (expired) db.close();
+      else {
+        db.onversionchange = () => db.close();
+        resolve(db);
       }
     };
   });
-
-  return dbPromise;
 }
 
-/**
- * 从旧数据库 "sw-task-queue" 迁移数据到 "aitu-app"（一次性）
- * 在应用启动时调用
- */
-export async function migrateFromLegacyDB(): Promise<void> {
-  if (migrationDone) return;
-  migrationDone = true;
-
-  try {
-    const newDb = await getAppDB();
-
-    // 检查新数据库是否已有数据（避免重复迁移）
-    const hasData = await new Promise<boolean>((resolve) => {
-      try {
-        const tx = newDb.transaction(APP_DB_STORES.TASKS, 'readonly');
-        const countReq = tx.objectStore(APP_DB_STORES.TASKS).count();
-        countReq.onsuccess = () => resolve(countReq.result > 0);
-        countReq.onerror = () => resolve(false);
-      } catch {
-        resolve(false);
-      }
-    });
-
-    if (hasData) {
+// Serialize the first decision with writers, deletions and other tabs.
+async function decide(db: IDBDatabase, store: Store): Promise<Migration> {
+  const tx = db.transaction([CONFIG, store], 'readwrite');
+  const meta = tx.objectStore(CONFIG);
+  const key = PREFIX + store;
+  let decision: Migration | undefined;
+  const read = meta.get(key);
+  read.onsuccess = () => {
+    const previous: Migration | undefined = read.result;
+    if (previous && previous.state !== 'new') {
+      decision = previous;
       return;
     }
-
-    // 尝试打开旧数据库
-    const oldDb = await new Promise<IDBDatabase | null>((resolve) => {
-      const timeout = setTimeout(() => resolve(null), 3000);
-      try {
-        const request = indexedDB.open('sw-task-queue');
-        request.onerror = () => {
-          clearTimeout(timeout);
-          resolve(null);
-        };
-        request.onsuccess = () => {
-          clearTimeout(timeout);
-          resolve(request.result);
-        };
-        request.onblocked = () => {
-          clearTimeout(timeout);
-          resolve(null);
-        };
-        request.onupgradeneeded = () => {
-          // 旧数据库不存在（正在创建），关闭它
-          clearTimeout(timeout);
-          request.transaction?.abort();
-          resolve(null);
-        };
-      } catch {
-        clearTimeout(timeout);
-        resolve(null);
-      }
-    });
-
-    if (!oldDb) {
+    if (store === CONFIG || !previous) {
+      decision = { key, state: store === CONFIG ? 'copy' : 'manual', revision: 0 };
+      meta.put(decision);
       return;
     }
-
-    // 迁移 tasks
-    if (oldDb.objectStoreNames.contains('tasks')) {
-      await migrateStore(oldDb, newDb, 'tasks', APP_DB_STORES.TASKS);
-    }
-
-    // 迁移 workflows
-    if (oldDb.objectStoreNames.contains('workflows')) {
-      await migrateStore(oldDb, newDb, 'workflows', APP_DB_STORES.WORKFLOWS);
-    }
-
-    // 迁移 config
-    if (oldDb.objectStoreNames.contains('config')) {
-      await migrateStore(oldDb, newDb, 'config', APP_DB_STORES.CONFIG);
-    }
-
-    oldDb.close();
-  } catch (error) {
-    console.warn('[AppDB] 数据迁移失败（非致命）:', error);
-  }
+    const count = tx.objectStore(store).count();
+    count.onsuccess = () => {
+      decision = { ...previous, state: count.result ? 'manual' : 'copy' };
+      meta.put(decision);
+    };
+  };
+  await committed(tx);
+  if (!decision) throw new Error('未能读取历史迁移状态');
+  return decision;
 }
 
-/**
- * 迁移单个 store 的数据
- */
-async function migrateStore(
-  oldDb: IDBDatabase,
-  newDb: IDBDatabase,
-  oldStoreName: string,
-  newStoreName: string
+// A deletion before/during the first copy must prevent any pending batch from
+// replaying it. Clearing history (including replace-restore) is definitive.
+export async function removeHistory(
+  db: IDBDatabase,
+  store: HistoryStore,
+  id?: string
 ): Promise<void> {
-  try {
-    // 读取旧数据
-    const records = await new Promise<any[]>((resolve, reject) => {
-      const tx = oldDb.transaction(oldStoreName, 'readonly');
-      const request = tx.objectStore(oldStoreName).getAll();
-      request.onsuccess = () => resolve(request.result || []);
-      request.onerror = () => reject(request.error);
-    });
-
-    if (records.length === 0) return;
-
-    // 写入新数据库
-    const tx = newDb.transaction(newStoreName, 'readwrite');
-    const store = tx.objectStore(newStoreName);
-    for (const record of records) {
-      store.put(record);
+  const tx = db.transaction([store, CONFIG], 'readwrite');
+  const data = tx.objectStore(store);
+  const meta = tx.objectStore(CONFIG);
+  if (id === undefined) data.clear();
+  else data.delete(id);
+  const key = PREFIX + store;
+  const read = meta.get(key);
+  read.onsuccess = () => {
+    const previous: Migration | undefined = read.result;
+    if (previous?.state === 'done') return;
+    if (id === undefined) meta.delete(deletionRange(store));
+    else {
+      const deleted = deletionKey(store, id);
+      meta.put({ key: deleted });
     }
-
-    await new Promise<void>((resolve, reject) => {
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
+    meta.put({
+      key,
+      state: id === undefined ? 'done' : 'manual',
+      revision: (previous?.revision ?? 0) + 1,
     });
-  } catch (error) {
-    console.warn(`[AppDB] 迁移 ${oldStoreName} 失败:`, error);
+  };
+  await committed(tx);
+}
+
+/** Replace restore must not import another browser's migration decisions. */
+export async function clearConfigForRestore(
+  includeSecrets: boolean
+): Promise<void> {
+  const db = await getAppDB();
+  const tx = db.transaction(CONFIG, 'readwrite');
+  const config = tx.objectStore(CONFIG);
+  if (includeSecrets) {
+    const cursor = config.openKeyCursor();
+    cursor.onsuccess = () => {
+      const item = cursor.result;
+      if (!item) return;
+      if (!isMigrationKey(item.key)) config.delete(item.key);
+      item.continue();
+    };
+  } else {
+    config.delete('systemPrompt');
+  }
+  config.put({ key: PREFIX + CONFIG, state: 'done', revision: 0 });
+  await committed(tx);
+}
+
+async function keys(db: IDBDatabase, store: Store): Promise<string[]> {
+  const ids = await result(
+    db.transaction(store).objectStore(store).getAllKeys()
+  );
+  return ids.filter(
+    (id): id is string =>
+      typeof id === 'string' &&
+      !!id &&
+      (store !== CONFIG || !isMigrationKey(id))
+  );
+}
+
+// Never keep a destination transaction open while reading a different database.
+// Recheck the marker and every key inside each write transaction. Concurrent
+// copies and retries can only insert missing keys, never overwrite live data.
+async function copyMissing(
+  old: IDBDatabase,
+  db: IDBDatabase,
+  store: Store,
+  ids: string[],
+  decision: Migration
+): Promise<number> {
+  let added = 0;
+  for (let start = 0; start < ids.length || start === 0; start += PAGE_SIZE) {
+    const page = ids.slice(start, start + PAGE_SIZE);
+    const source = old.transaction(store).objectStore(store);
+    const records = await Promise.all(page.map((id) => result(source.get(id))));
+    const tx = db.transaction([store, CONFIG], 'readwrite');
+    const meta = tx.objectStore(CONFIG);
+    const target = tx.objectStore(store);
+    const check = meta.get(decision.key);
+    let stale = false;
+    let inserted = 0;
+    check.onsuccess = () => {
+      const current: Migration | undefined = check.result;
+      if (
+        current?.state !== decision.state ||
+        current.revision !== decision.revision
+      ) {
+        stale = true;
+        return;
+      }
+      records.forEach((record, index) => {
+        const id = page[index];
+        if (!record || record[store === CONFIG ? 'key' : 'id'] !== id) return;
+        const insert = () => {
+          const exists = target.getKey(id);
+          exists.onsuccess = () => {
+            if (exists.result === undefined) {
+              target.add(record);
+              inserted++;
+            }
+          };
+        };
+        if (store !== CONFIG) {
+          const deleted = meta.getKey(deletionKey(store, id));
+          deleted.onsuccess = () => {
+            if (deleted.result === undefined) insert();
+          };
+        } else insert();
+      });
+      // Queue cleanup after the per-ID deletion checks in this transaction.
+      if (store !== CONFIG && start + PAGE_SIZE >= ids.length)
+        meta.delete(deletionRange(store));
+      if (start + PAGE_SIZE >= ids.length)
+        meta.put({ ...decision, state: 'done' });
+    };
+    await committed(tx);
+    if (stale) break;
+    added += inserted;
+  }
+  return added;
+}
+
+async function migrate(): Promise<void> {
+  const db = await getAppDB();
+  const old = await openLegacy();
+  if (!old) return;
+  try {
+    for (const store of Object.values(APP_DB_STORES)) {
+      if (!old.objectStoreNames.contains(store)) continue;
+      try {
+        const decision = await decide(db, store);
+        if (decision.state === 'copy') {
+          await copyMissing(old, db, store, await keys(old, store), decision);
+        }
+      } catch (error) {
+        console.warn('[AppDB] 旧数据迁移未完成，可重试', store, error);
+      }
+    }
+  } finally {
+    old.close();
   }
 }
 
-/**
- * 关闭数据库连接
- */
-export function closeAppDB(): void {
-  if (dbInstance) {
-    dbInstance.close();
-    dbInstance = null;
-    dbPromise = null;
+let migration: Promise<void> | undefined;
+
+export function migrateFromLegacyDB(): Promise<void> {
+  if (!migration) {
+    migration = migrate()
+      .catch((error) => {
+        // Existing main-thread records must still load if the legacy DB is unavailable.
+        console.warn('[AppDB] 暂时无法迁移旧数据', error);
+      })
+      .finally(() => {
+        migration = undefined;
+      });
+  }
+  return migration;
+}
+
+export async function previewLegacyHistory(): Promise<HistoryPreview[]> {
+  await migrateFromLegacyDB();
+  const db = await getAppDB();
+  const old = await openLegacy();
+  if (!old) return [];
+  try {
+    const previews: HistoryPreview[] = [];
+    for (const store of [TASKS, WORKFLOWS] as const) {
+      if (!old.objectStoreNames.contains(store)) continue;
+      const decision = await decide(db, store);
+      if (decision.state === 'copy')
+        throw new Error('旧历史迁移尚未完成，请重新检查。');
+      if (decision.state !== 'manual') continue;
+      const existing = new Set(await keys(db, store));
+      const deleted = new Set(await result(
+        db.transaction(CONFIG).objectStore(CONFIG).getAllKeys(deletionRange(store))
+      ));
+      const ids = (await keys(old, store)).filter(
+        (id) => !existing.has(id) && !deleted.has(deletionKey(store, id))
+      );
+      if (ids.length)
+        previews.push({ store, ids, revision: decision.revision });
+    }
+    return previews;
+  } finally {
+    old.close();
   }
 }
 
-/** 导出数据库名称常量 */
-export { DB_NAME as APP_DB_NAME };
+export async function restoreLegacyHistory(
+  preview: HistoryPreview
+): Promise<number> {
+  const db = await getAppDB();
+  const old = await openLegacy();
+  if (!old) return 0;
+  try {
+    if (!old.objectStoreNames.contains(preview.store)) return 0;
+    return await copyMissing(old, db, preview.store, preview.ids, {
+      key: PREFIX + preview.store,
+      state: 'manual',
+      revision: preview.revision,
+    });
+  } finally {
+    old.close();
+  }
+}

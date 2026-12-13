@@ -4,7 +4,7 @@ import {
   DRAWNIX_SETTINGS_KEY,
   SENSITIVE_STORAGE_KEYS,
 } from '../../constants/storage';
-import { APP_DB_NAME, APP_DB_STORES } from '../app-database';
+import { APP_DB_NAME, APP_DB_STORES, getAppDB, removeHistory, clearConfigForRestore } from '../app-database';
 import { kvStorageService } from '../kv-storage-service';
 import { settingsManager, type AppSettings } from '../../utils/settings-manager';
 import { tokenService } from '../github-sync/token-service';
@@ -14,8 +14,6 @@ import { characterStorageService } from '../character-storage-service';
 import { characterAvatarCacheService } from '../character-avatar-cache-service';
 import { checksumJson } from './backup-checksum';
 import {
-  clearStore,
-  deleteStoreRecord,
   readStoreRecords,
   StoreRecord,
   writeStoreRecords,
@@ -404,12 +402,8 @@ async function clearEnvironmentData(includeSecretConfig: boolean): Promise<void>
     kvKeys.filter(isAllowedKVKey).map(key => kvStorageService.remove(key))
   );
 
-  await clearStore(APP_DB_NAME, APP_DB_STORES.WORKFLOWS);
-  if (includeSecretConfig) {
-    await clearStore(APP_DB_NAME, APP_DB_STORES.CONFIG);
-  } else {
-    await deleteStoreRecord(APP_DB_NAME, APP_DB_STORES.CONFIG, 'systemPrompt');
-  }
+  await removeHistory(await getAppDB(), APP_DB_STORES.WORKFLOWS);
+  await clearConfigForRestore(includeSecretConfig);
 
   await Promise.all([
     clearLocalForageStore(CHAT_DB_NAME, 'sessions'),

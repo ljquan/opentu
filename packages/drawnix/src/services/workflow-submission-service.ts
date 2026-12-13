@@ -17,6 +17,7 @@ import { filter } from 'rxjs/operators';
 import type { ParsedGenerationParams } from '../utils/ai-input-parser';
 import { swCapabilitiesHandler } from './sw-capabilities';
 import type { DelegatedOperation } from './sw-capabilities';
+import { migrateFromLegacyDB } from './app-database';
 import { workflowStorageReader } from './workflow-storage-reader';
 import {
   WorkflowEngine as MainThreadWorkflowEngine,
@@ -217,6 +218,8 @@ class WorkflowSubmissionService {
    */
   async recoverWorkflows(): Promise<WorkflowDefinition[]> {
     try {
+      await migrateFromLegacyDB();
+      workflowStorageReader.invalidateCache();
       // 优先直接从 IndexedDB 读取，避免 postMessage 通信
       let workflows: WorkflowDefinition[] = [];
 

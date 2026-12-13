@@ -3,6 +3,8 @@
  * Uses cursors and batched writes to avoid large getAll/putAll spikes.
  */
 
+import { APP_DB_NAME, APP_DB_STORES, getAppDB, isMigrationKey } from '../app-database';
+
 export interface StoreRecord<T = unknown> {
   key: IDBValidKey;
   value: T;
@@ -10,8 +12,7 @@ export interface StoreRecord<T = unknown> {
 
 export async function readStoreRecords<T = unknown>(
   dbName: string,
-  storeName: string,
-  batchYieldSize = 200
+  storeName: string
 ): Promise<StoreRecord<T>[]> {
   const db = await openExistingDatabase(dbName);
   if (!db || !db.objectStoreNames.contains(storeName)) {
@@ -25,7 +26,7 @@ export async function readStoreRecords<T = unknown>(
       const tx = db.transaction(storeName, 'readonly');
       const store = tx.objectStore(storeName);
       const request = store.openCursor();
-      let seen = 0;
+      const isConfig = dbName === APP_DB_NAME && storeName === APP_DB_STORES.CONFIG;
 
       request.onsuccess = () => {
         const cursor = request.result;
@@ -33,12 +34,10 @@ export async function readStoreRecords<T = unknown>(
           resolve(records);
           return;
         }
-        records.push({ key: cursor.primaryKey, value: cursor.value as T });
-        seen += 1;
-        if (seen % batchYieldSize === 0) {
-          setTimeout(() => cursor.continue(), 0);
-          return;
+        if (!isConfig || !isMigrationKey(cursor.primaryKey)) {
+          records.push({ key: cursor.primaryKey, value: cursor.value as T });
         }
+        // A timer between requests lets IndexedDB auto-commit the transaction.
         cursor.continue();
       };
 
@@ -59,6 +58,13 @@ export async function writeStoreRecords<T = unknown>(
 ): Promise<number> {
   if (!Array.isArray(records) || records.length === 0) {
     return 0;
+  }
+
+  if (dbName === APP_DB_NAME && storeName === APP_DB_STORES.CONFIG) {
+    records = records.filter(record =>
+      !isMigrationKey(record?.key) &&
+      !isMigrationKey((record?.value as { key?: unknown })?.key)
+    );
   }
 
   let written = 0;
@@ -175,6 +181,8 @@ async function openExistingDatabase(dbName: string): Promise<IDBDatabase | null>
     return null;
   }
 
+  // Ensure schema before opening a short-lived connection owned by the backup.
+  if (dbName === APP_DB_NAME) await getAppDB();
   return new Promise((resolve) => {
     const request = indexedDB.open(dbName);
     request.onerror = () => resolve(null);

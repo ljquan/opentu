@@ -1,10 +1,10 @@
-import { IDBFactory } from 'fake-indexeddb';
+import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   taskStorageWriter,
   type SWTask,
 } from '../media-executor/task-storage-writer';
-import { APP_DB_NAME, APP_DB_STORES } from '../app-database';
+import { APP_DB_NAME, APP_DB_STORES, getAppDB } from '../app-database';
 
 function createImageTask(
   requestId: string,
@@ -59,6 +59,7 @@ describe('task-storage-writer image attempt guards', () => {
     taskStorageWriter.close();
     taskStorageWriter.resumeWrites();
     vi.stubGlobal('indexedDB', new IDBFactory());
+    vi.stubGlobal('IDBKeyRange', IDBKeyRange);
   });
 
   afterEach(() => {
@@ -132,25 +133,15 @@ describe('task-storage-writer image attempt guards', () => {
 
   it('waits for the IndexedDB transaction to commit before resolving a save', async () => {
     taskStorageWriter.close();
-    const openRequest: Record<string, any> = {};
+    const database = await getAppDB();
     const putRequest: Record<string, any> = {};
     const transaction: Record<string, any> = {
       error: null,
       objectStore: () => ({ put: () => putRequest }),
     };
-    const database = {
-      close: vi.fn(),
-      transaction: () => transaction,
-    };
-    vi.stubGlobal('indexedDB', {
-      open: () => {
-        queueMicrotask(() => {
-          openRequest.result = database;
-          openRequest.onsuccess?.();
-        });
-        return openRequest;
-      },
-    });
+    vi.spyOn(database, 'transaction').mockReturnValueOnce(
+      transaction as IDBTransaction
+    );
 
     let settled = false;
     const savePromise = taskStorageWriter

@@ -1,15 +1,7 @@
-/**
- * Task Storage Writer
- *
- * 主线程直接写入 IndexedDB 中的任务数据。
- * 用于 SW 不可用时的降级模式。
- *
- * 注意：正常情况下应通过 SW 写入以确保一致性。
- * 此模块仅用于降级场景。
- */
+/** 主线程任务写入器，与读取器和工作流共用主库连接。 */
 
 import { normalizeImageDataUrl } from '@aitu/utils';
-import { APP_DB_NAME, APP_DB_STORES } from '../app-database';
+import { getAppDB, closeAppDB, APP_DB_STORES, removeHistory } from '../app-database';
 import type {
   ImageRecoveryInfo,
   TaskInvocationRouteSnapshot,
@@ -19,7 +11,6 @@ import type { DocumentBatchTaskMetadata } from '../../types/shared/core.types';
 import type { CacheWarning } from '../../types/cache-warning.types';
 
 // 使用主线程专用数据库
-const DB_NAME = APP_DB_NAME;
 const TASKS_STORE = APP_DB_STORES.TASKS;
 
 // 使用与 SW 端一致的字符串字面量类型
@@ -174,8 +165,6 @@ function sameBatchIdentity(
  * 提供直接写入 IndexedDB 的能力，用于降级模式。
  */
 class TaskStorageWriter {
-  private db: IDBDatabase | null = null;
-  private dbPromise: Promise<IDBDatabase> | null = null;
   private writesPaused = false;
 
   pauseWrites(): void {
@@ -189,42 +178,8 @@ class TaskStorageWriter {
   /**
    * 获取数据库连接
    */
-  private async getDB(): Promise<IDBDatabase> {
-    if (this.db) {
-      return this.db;
-    }
-
-    if (this.dbPromise) {
-      return this.dbPromise;
-    }
-
-    this.dbPromise = new Promise((resolve, reject) => {
-      const request = indexedDB.open(DB_NAME);
-
-      request.onerror = () => {
-        this.dbPromise = null;
-        reject(new Error('Failed to open database'));
-      };
-
-      request.onsuccess = () => {
-        this.db = request.result;
-        this.dbPromise = null;
-        resolve(this.db);
-      };
-
-      request.onupgradeneeded = () => {
-        // 如果数据库不存在，创建必要的 object store
-        const db = request.result;
-        if (!db.objectStoreNames.contains(TASKS_STORE)) {
-          const store = db.createObjectStore(TASKS_STORE, { keyPath: 'id' });
-          store.createIndex('status', 'status', { unique: false });
-          store.createIndex('type', 'type', { unique: false });
-          store.createIndex('createdAt', 'createdAt', { unique: false });
-        }
-      };
-    });
-
-    return this.dbPromise;
+  private getDB(): Promise<IDBDatabase> {
+    return getAppDB();
   }
 
   /**
@@ -815,14 +770,7 @@ class TaskStorageWriter {
       return;
     }
 
-    return new Promise((resolve, reject) => {
-      const transaction = db.transaction(TASKS_STORE, 'readwrite');
-      const store = transaction.objectStore(TASKS_STORE);
-      const request = store.delete(taskId);
-
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => resolve();
-    });
+    await removeHistory(db, TASKS_STORE, taskId);
   }
 
   /**
@@ -941,16 +889,7 @@ class TaskStorageWriter {
    * 清空任务表（用于完整覆盖恢复）
    */
   async clearAllTasks(): Promise<void> {
-    const db = await this.getDB();
-    return new Promise((resolve, reject) => {
-      const transaction = db.transaction(TASKS_STORE, 'readwrite');
-      const store = transaction.objectStore(TASKS_STORE);
-      const request = store.clear();
-
-      request.onerror = () => reject(request.error);
-      transaction.oncomplete = () => resolve();
-      transaction.onerror = () => reject(transaction.error);
-    });
+    await removeHistory(await this.getDB(), TASKS_STORE);
   }
 
   /**
@@ -1022,10 +961,7 @@ class TaskStorageWriter {
    * 关闭数据库连接
    */
   close(): void {
-    if (this.db) {
-      this.db.close();
-      this.db = null;
-    }
+    closeAppDB();
   }
 }
 

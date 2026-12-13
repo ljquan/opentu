@@ -79,6 +79,21 @@
     scrollbar-gutter: stable;
   }
 
+  &__history {
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--td-component-stroke, #eee);
+
+    h3 { margin: 0 0 8px; }
+    p { margin: 8px 0; }
+  }
+
+  &__history-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
   &__description {
     font-size: 14px;
     color: #666;

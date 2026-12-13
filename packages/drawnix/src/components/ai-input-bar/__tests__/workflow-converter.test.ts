@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import 'fake-indexeddb/auto';
 import { beforeAll, describe, it, expect, vi } from 'vitest';
 import {
   convertDirectGenerationToWorkflow,
@@ -29,46 +30,6 @@ vi.hoisted(() => {
       setItem: (key: string, value: string) => storage.set(key, value),
       removeItem: (key: string) => storage.delete(key),
       clear: () => storage.clear(),
-    },
-    configurable: true,
-  });
-
-  const createObjectStore = () => ({
-    createIndex: () => undefined,
-    count: () => ({ onsuccess: null, onerror: null, result: 0 }),
-    get: () => ({ onsuccess: null, onerror: null, result: undefined }),
-    getAll: () => ({ onsuccess: null, onerror: null, result: [] }),
-    getAllKeys: () => ({ onsuccess: null, onerror: null, result: [] }),
-    put: () => ({ onsuccess: null, onerror: null }),
-  });
-  const createDatabase = () => ({
-    objectStoreNames: { contains: () => true },
-    createObjectStore: () => createObjectStore(),
-    transaction: () => ({
-      objectStore: () => createObjectStore(),
-    }),
-    close: () => undefined,
-    onclose: null,
-  });
-
-  Object.defineProperty(globalThis, 'indexedDB', {
-    value: {
-      open: () => {
-        const request = {
-          result: createDatabase(),
-          error: null,
-          onsuccess: null,
-          onerror: null,
-          onupgradeneeded: null,
-          onblocked: null,
-          transaction: null,
-        };
-        queueMicrotask(() => {
-          request.onupgradeneeded?.({ target: request });
-          request.onsuccess?.(new Event('success'));
-        });
-        return request;
-      },
     },
     configurable: true,
   });

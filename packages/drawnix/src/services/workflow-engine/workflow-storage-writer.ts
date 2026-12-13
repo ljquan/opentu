@@ -6,7 +6,7 @@
  */
 
 import type { Workflow } from './types';
-import { getAppDB, APP_DB_STORES } from '../app-database';
+import { getAppDB, APP_DB_STORES, removeHistory } from '../app-database';
 
 const WORKFLOWS_STORE = APP_DB_STORES.WORKFLOWS;
 
@@ -113,33 +113,11 @@ class WorkflowStorageWriter {
       return;
     }
 
-    return new Promise((resolve, reject) => {
-      const transaction = db.transaction(WORKFLOWS_STORE, 'readwrite');
-      const store = transaction.objectStore(WORKFLOWS_STORE);
-      const request = store.delete(workflowId);
-
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => resolve();
-    });
+    await removeHistory(db, WORKFLOWS_STORE, workflowId);
   }
 
   async clearAllWorkflows(): Promise<void> {
-    const db = await this.getDB();
-    if (!db.objectStoreNames.contains(WORKFLOWS_STORE)) {
-      return;
-    }
-
-    await new Promise<void>((resolve, reject) => {
-      const transaction = db.transaction(WORKFLOWS_STORE, 'readwrite');
-      transaction.objectStore(WORKFLOWS_STORE).clear();
-      transaction.oncomplete = () => resolve();
-      transaction.onerror = () =>
-        reject(transaction.error || new Error('Workflow storage clear failed'));
-      transaction.onabort = () =>
-        reject(
-          transaction.error || new Error('Workflow storage clear aborted')
-        );
-    });
+    await removeHistory(await this.getDB(), WORKFLOWS_STORE);
   }
 
   /**
