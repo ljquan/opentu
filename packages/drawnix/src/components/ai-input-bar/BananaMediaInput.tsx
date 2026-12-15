@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { FileText, Paperclip, Video, X } from 'lucide-react';
 import {
   BANANA_MEDIA_BYTES,
   readBananaAttachments,
@@ -9,10 +10,17 @@ import { unifiedCacheService } from '../../services/unified-cache-service';
 interface Props {
   value?: string;
   gateway: boolean;
+  disabled?: boolean;
   onChange: (value: string) => void;
 }
 
-export function BananaMediaInput({ value, gateway, onChange }: Props) {
+export function BananaMediaInput({
+  value,
+  gateway,
+  disabled,
+  onChange,
+}: Props) {
+  const fileInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const active = useRef(true);
@@ -27,7 +35,7 @@ export function BananaMediaInput({ value, gateway, onChange }: Props) {
     items = readBananaAttachments(value);
   } catch {
     return (
-      <button type="button" onClick={() => onChange('')}>
+      <button type="button" disabled={disabled} onClick={() => onChange('')}>
         清除无效的参考文件记录
       </button>
     );
@@ -82,8 +90,15 @@ export function BananaMediaInput({ value, gateway, onChange }: Props) {
     }
   }
   return (
-    <fieldset disabled={busy} onKeyDown={(event) => event.stopPropagation()}>
+    <fieldset
+      className="banana-media"
+      aria-label="参考素材"
+      disabled={disabled || busy}
+      onKeyDown={(event) => event.stopPropagation()}
+    >
       <input
+        ref={fileInput}
+        hidden
         aria-label={gateway ? '添加视频或 PDF' : '添加视频'}
         type="file"
         multiple
@@ -95,45 +110,63 @@ export function BananaMediaInput({ value, gateway, onChange }: Props) {
         }}
       />
       {items.map((item, index) => (
-        <div key={item.url + index}>
-          <span>{item.name}</span>
+        <div className="banana-media__item" key={item.url + index}>
+          {item.url.endsWith('.pdf') ? (
+            <FileText size={16} aria-hidden="true" />
+          ) : (
+            <Video size={16} aria-hidden="true" />
+          )}
+          <span className="banana-media__name" title={item.name}>
+            {item.name}
+          </span>
           <button
             type="button"
             aria-label={'移除 ' + item.name}
             onClick={() => update(items.filter((_, i) => i !== index))}
           >
-            移除
+            <X size={14} aria-hidden="true" />
           </button>
-          {gateway &&
-            !item.url.endsWith('.pdf') &&
-            (
-              [
-                ['startOffset', '开始秒数'],
-                ['endOffset', '结束秒数'],
-                ['fps', '每秒帧数'],
-              ] as const
-            ).map(([key, label]) => (
-              <label key={key}>
-                {label}
-                <input
-                  type="number"
-                  min="0"
-                  step="any"
-                  value={item[key] || ''}
-                  onChange={(event) =>
-                    update(
-                      items.map((entry, i) =>
-                        i === index
-                          ? { ...entry, [key]: event.target.value }
-                          : entry
+          {gateway && !item.url.endsWith('.pdf') && (
+            <details>
+              <summary>片段设置</summary>
+              {(
+                [
+                  ['startOffset', '开始秒数'],
+                  ['endOffset', '结束秒数'],
+                  ['fps', '每秒帧数'],
+                ] as const
+              ).map(([key, label]) => (
+                <label key={key}>
+                  {label}
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    value={item[key] || ''}
+                    onChange={(event) =>
+                      update(
+                        items.map((entry, i) =>
+                          i === index
+                            ? { ...entry, [key]: event.target.value }
+                            : entry
+                        )
                       )
-                    )
-                  }
-                />
-              </label>
-            ))}
+                    }
+                  />
+                </label>
+              ))}
+            </details>
+          )}
         </div>
       ))}
+      <button
+        type="button"
+        className="banana-media__add"
+        onClick={() => fileInput.current?.click()}
+      >
+        <Paperclip size={14} aria-hidden="true" />
+        {gateway ? '参考视频 / PDF' : '参考视频'}
+      </button>
       {error && <div role="alert">{error}</div>}
     </fieldset>
   );

@@ -19,7 +19,7 @@ export async function mergeBananaCanvasVideos(
     if (item.type !== 'video') continue;
     const blob = await unifiedCacheService.getCachedBlob(item.url);
     if (!blob?.type.startsWith('video/'))
-      throw new Error('无法读取参考视频，请从参数菜单添加本地文件');
+      throw new Error('无法读取参考视频，请在提示词输入框中重新添加本地文件');
     if (blob.size > BANANA_MEDIA_BYTES) throw new Error('参考视频超过 50 MB');
     const cached = await unifiedCacheService.cacheLocalMediaByContent(
       blob,

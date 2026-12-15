@@ -1,5 +1,6 @@
 import { mergeBananaCanvasVideos } from './nano-banana-canvas-media';
 import { getBananaControls } from './nano-banana-controls';
+import { BananaMediaInput } from './BananaMediaInput';
 import { NANO_BANANA_3_MODEL_ID, isNanoBananaUpscale } from '../../constants/nano-banana';
 import { isHappyWanModel } from '../../constants/happywan-video-models';
 import { getHappyWanAudioMime, readHappyWanAudioDuration } from './happywan-media-input';
@@ -8974,6 +8975,15 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
         )}
         {generationNodeEditor.activeId && generationNodeEditor.missingReferences && <div className="ai-input-bar__bound-status ai-input-bar__bound-status--failed" role="alert">{generationNodeEditor.missingReferences} 的来源已删除，请移除或重新连接后生成</div>}
         {selectedContentPreview}
+        {compatibleParams.some(param => param.id === 'bananaMedia') && (
+          <BananaMediaInput
+            key={getSelectionKey(selectedModel, selectedModelRef)}
+            gateway={compatibleParams.some(param => param.id === 'bananaSearch')}
+            value={selectedParams.bananaMedia}
+            disabled={isSubmitting}
+            onChange={value => handleParamSelect('bananaMedia', value, { keepOpen: true })}
+          />
+        )}
         {generationNodeEditor.activeId && generationType === 'video' && (
           <div className="ai-input-bar__generation-roles">
             {generationDraftValue.references.map((ref, index) => (

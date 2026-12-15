@@ -134,6 +134,56 @@ $ai-input-small-expanded-max-height: $ai-input-small-line-height * 6 +
     }
   }
 
+  .banana-media {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 12px;
+    color: var(--td-text-color-secondary, #666);
+
+    &__item, &__add {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      min-height: 28px;
+      max-width: 100%;
+      padding: 2px 6px;
+      box-sizing: border-box;
+      border: 1px solid var(--td-component-stroke, #ddd);
+      border-radius: 6px;
+      background: var(--td-bg-color-container, #fff);
+      color: inherit;
+    }
+
+    &__add, summary, button { cursor: pointer; }
+    &__add { border-style: dashed; }
+    &__name {
+      max-width: 16ch;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &__item button {
+      display: inline-flex;
+      padding: 3px;
+      background: transparent;
+      border: 0;
+      color: inherit;
+    }
+
+    label { display: block; margin-top: 4px; }
+    input[type='number'] { width: 6ch; margin-left: 4px; }
+    [role='alert'] { color: var(--td-error-color, #c33); }
+  }
+
   // Selected content preview - first row in container
   &__content-preview {
     pointer-events: auto;

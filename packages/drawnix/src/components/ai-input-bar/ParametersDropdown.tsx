@@ -1,4 +1,3 @@
-import { BananaMediaInput } from './BananaMediaInput';
 import { NANO_BANANA_3_MODEL_ID } from '../../constants/nano-banana';
 import { isHappyWanModel } from '../../constants/happywan-video-models';
 import { isWanImageModel } from '../../constants/wan-image';
@@ -174,7 +173,7 @@ export const ParametersDropdown: React.FC<ParametersDropdownProps> = ({
         ? { ...param, options: param.options?.filter(option => option.value !== 'TRANSPARENT') } : param)
       .map(param => upscale && param.id === 'imageSize'
         ? { ...param, options: param.options?.filter(option => option.value !== '1K') } : param)
-      .filter((param) => param.control !== 'video-media')
+      .filter((param) => param.control !== 'video-media' && param.id !== 'bananaMedia')
       .filter((param) => modelId !== 'wan3.0-video' || param.id !== 'reference_mode')
       .filter(
         (param) => !isGPTImage26ModelId(modelId) || isGPTImage26ParamVisible(param.id, selectedParams)
@@ -218,7 +217,6 @@ export const ParametersDropdown: React.FC<ParametersDropdownProps> = ({
     compatibleParams.forEach((param) => {
       const value = selectedParams[param.id];
       if (value) {
-        if (param.id === 'bananaMedia') return;
         if (param.id === 'size') {
           summaryParts.push(value);
         } else if (param.id === 'aspect_ratio') {
@@ -498,9 +496,6 @@ export const ParametersDropdown: React.FC<ParametersDropdownProps> = ({
                               disabled={disabled}
                               language={language}
                             />
-                          ) : param.id === 'bananaMedia' ? (
-                            <BananaMediaInput value={currentValue} gateway={allParams.some(p => p.id === 'bananaSearch')}
-                              onChange={value => handleFieldInput(param.id, value)} />
                           ) : param.control === 'file' ? (
                             <SunoFileInput label={param.label} value={currentValue} onChange={(value) => handleFieldInput(param.id, value)} />
                           ) : param.control === 'textarea' ? (

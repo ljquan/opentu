@@ -37,6 +37,7 @@ import {
 import { GenerationTypeDropdown } from '../ai-input-bar/GenerationTypeDropdown';
 import { ModelDropdown } from '../ai-input-bar/ModelDropdown';
 import { ParametersDropdown } from '../ai-input-bar/ParametersDropdown';
+import { BananaMediaInput } from '../ai-input-bar/BananaMediaInput';
 import { CountDropdown } from '../ai-input-bar/CountDropdown';
 import { AIInputComposerShell } from '../ai-input-bar/AIInputComposerShell';
 import { MediaLibraryModal } from '../media-library/MediaLibraryModal';
@@ -563,8 +564,9 @@ export const EnhancedChatInput = forwardRef<
     const renderComposerPreview = () => {
       const selectedPreview = renderSelectedContent();
       const implicitPreview = renderImplicitReferenceContent();
+      const hasBananaMedia = generationControls.compatibleParams.some(param => param.id === 'bananaMedia');
 
-      if (!selectedPreview && !implicitPreview) {
+      if (!selectedPreview && !implicitPreview && !hasBananaMedia) {
         return null;
       }
 
@@ -572,6 +574,15 @@ export const EnhancedChatInput = forwardRef<
         <>
           {selectedPreview}
           {implicitPreview}
+          {hasBananaMedia && (
+            <BananaMediaInput
+              key={generationControls.selectedSelectionKey}
+              gateway={generationControls.compatibleParams.some(param => param.id === 'bananaSearch')}
+              value={generationControls.selectedParams.bananaMedia}
+              disabled={disabled}
+              onChange={value => generationControls.handleParamSelect('bananaMedia', value)}
+            />
+          )}
         </>
       );
     };

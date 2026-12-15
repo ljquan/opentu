@@ -10,6 +10,7 @@ import {
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getBananaControls } from './nano-banana-controls';
 import { ParametersDropdown } from './ParametersDropdown';
+import { BananaMediaInput } from './BananaMediaInput';
 import { NANO_BANANA_3_MODEL_ID } from '../../constants/nano-banana';
 
 const { write, read, cacheVideo } = vi.hoisted(() => ({ write: vi.fn(), read: vi.fn(), cacheVideo: vi.fn() }));
@@ -81,21 +82,37 @@ describe('Nano Banana 3 composer', () => {
     render(<Menu profileId="tuzi" />);
     expect(screen.getByText('SVG 分层')).toBeTruthy();
     expect(screen.queryByText('联网搜索')).toBeNull();
-    expect(screen.getByLabelText('添加视频').getAttribute('accept')).toBe(
-      'video/*'
-    );
+    expect(screen.queryByText('参考视频')).toBeNull();
+    expect(screen.queryByLabelText('添加视频')).toBeNull();
+  });
+  it('shows restored Tuzi videos and opens the video picker without opening parameters', () => {
+    const saved = JSON.stringify([{ url: '/__aitu_cache__/banana-media/v.video', name: '已有.mp4' }]);
+    render(<BananaMediaInput gateway={false} value={saved} onChange={vi.fn()} />);
+    expect(screen.getByText('已有.mp4')).toBeTruthy();
+    const picker = screen.getByLabelText('添加视频');
+    expect(picker.getAttribute('accept')).toBe('video/*');
+    const click = vi.spyOn(picker, 'click');
+    fireEvent.click(screen.getByRole('button', { name: '参考视频' }));
+    expect(click).toHaveBeenCalledOnce();
+    expect(screen.queryByText('片段设置')).toBeNull();
   });
   it('stores a cache reference, edits per-video timing, removes the file and reports write failures', async () => {
     write.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
-    render(<Menu profileId="gateway" />);
+    function Attachments() {
+      const [value, setValue] = React.useState('');
+      return <BananaMediaInput gateway value={value} onChange={setValue} />;
+    }
+    render(<Attachments />);
     const file = new File(['movie'], 'clip.mp4', { type: 'video/mp4' });
     const input = screen.getByLabelText('添加视频或 PDF');
+    expect(input.getAttribute('accept')).toBe('video/*,application/pdf');
     fireEvent.change(input, { target: { files: [file] } });
     await screen.findByText('clip.mp4');
     expect(write).toHaveBeenCalledWith(
       expect.stringMatching(/^\/__aitu_cache__\/banana-media\//),
       file
     );
+    fireEvent.click(screen.getByText('片段设置'));
     const start = screen.getByLabelText('开始秒数') as HTMLInputElement;
     fireEvent.change(start, { target: { value: '1.5' } });
     expect(start.value).toBe('1.5');
