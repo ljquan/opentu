@@ -1,8 +1,8 @@
 {
-  "version": "1.2.23",
-  "buildTime": "2026-12-09T13:16:40.727Z",
+  "version": "1.2.24",
+  "buildTime": "2026-12-15T11:18:26.194Z",
   "gitCommit": "unknown",
   "changelog": [
-    "接入 HappyWan 和 HappyWan Prime 视频模型 (#357)"
+    "补齐 Nano Banana 3 原生图片参数、素材输入和图层回填 (#359)"
   ]
 }

@@ -1,3 +1,13 @@
+## 1.2.24 (2026-12-15)
+
+### 🚀 Features
+
+- 补齐 Nano Banana 3 原生图片参数、素材输入和图层回填 (#359) ([0da3402a](https://github.com/ljquan/opentu/commit/0da3402a))
+
+### ❤️  Thank You
+
+- Liang <13642533686@163.com>
+
 ## 1.2.23 (2026-12-09)
 
 ### 🚀 Features
