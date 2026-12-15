@@ -1,0 +1,41 @@
+# Nano Banana 3 验收记录
+
+2026-12-15 在 macOS 本地验证，提交 PR 时的基线为 `485876c1`。使用锁文件依赖、Vitest、jsdom 和隔离的真实浏览器会话。模拟请求检查原生 JSON；另向 Tuzi `default` 分组做了 1 次实际透明背景生成。
+
+| 验收项 | 实际结果 |
+| --- | --- |
+| 路由与旧任务 | 两个 AI Gateway 域名和 Tuzi 的已配置分组均通过原生绑定测试。旧发现记录可以在原分组解析为原生请求。扩展任务的分组缺失时在 POST 前失败。普通请求仍为 1K，自动比例省略，2.1 保留原来的思考设置。 |
+| 原生参数 | 验证背景、三种搜索范围、原生思考配置与放大。两渠道的空提示放大只传原图与目标档位。AI Gateway 的全景 2K 原图通过 8K 放大预检，对应 1K 原图被拦截。 |
+| 文件与重试 | 视频与 PDF 以原始 MIME 和 Base64 字节提交，视频片段配置跟随对应 part。画布视频与已有附件混排时保留顺序。参数只保存缓存引用，重试再次读取文件。测试覆盖缺失缓存、缓存写入失败、超过 14 项、超过 50 MB、无效时间和不支持的渠道组合。 |
+| 图层与蒙版 | 混合链接和内联结果保留顺序与 JPEG/PNG 类型。文字链接、音频和思考图片被排除。画布有替换目标时，多张结果作为独立图片插入。Tuzi 蒙版保留底图与蒙版角色；SVG 文本经过项目已有的 SVG 校验，带脚本或缺少成品的回包触发错误。 |
+| 自动化 | 13 个文件中的 38 个 Nano Banana 3 专项用例通过。另一次运行完整执行了 15 个相关文件，597 个用例全部通过。两次统计有重叠。 |
+| 静态检查与构建 | Drawnix、Web 生产类型检查通过，Web、Service Worker、用户手册构建通过。测试工程全量类型检查仍报告 440 条诊断，与基线逐项核对未见本次新增。OpenSpec 严格校验和 Git 差异空白检查通过。 |
+
+## 真实透明背景请求
+
+实际在本地画布向 `https://api.tu-zi.com/v1beta/models/gemini-nano-banana-3:generateContent` 提交一次，模型 `gemini-nano-banana-3`，分组 `default`，`imageSize: 1K`，`background: TRANSPARENT`。提示词要求单个橙子和绿叶，主体之外完全透明。接口 HTTP 200，OpenTu 任务状态 `completed` 且 `insertedToCanvas=true`。
+
+返回 PNG 与画布缓存文件 SHA-256 均为 `f0a6e0399b2507056bc4e033e9046f8f1101c8d903817c90e4a77732695b03ee`。图像尺寸 1024×1024，RGBA alpha 范围 0–255，639645 个像素 alpha=0，7837 个像素为半透明，其余像素不透明。Tuzi 消费日志记录 1 张输出，费用 `$0.171428`，请求到回包耗时 16.1 秒。
+
+同一 Tuzi 消费日志也将该请求标记为 `response_conversion_failed` 和 `res_img_format=no_image`，但客户端收到 PNG 并成功插入画布。画布缓存与响应文件的哈希和像素检查记录了实际交付结果。
+
+## 复核命令
+
+从仓库根目录执行。在已安装依赖的 macOS 环境下，测试运行使用 `NODE_OPTIONS=--no-experimental-webstorage`。
+
+```sh
+pnpm exec vitest run --config packages/drawnix/vite.config.ts \
+  packages/drawnix/src/{utils/gemini-api/{apiCalls,services},services/__tests__/{provider-routing,default-image-adapter,ai-generation-preferences-service,task-queue-service-image-retry},utils/__tests__/{ai-input-parser,runtime-model-discovery},mcp/tools/{generation-context-queue,__tests__/image-generation},hooks/__tests__/useAutoInsertToCanvas,constants/__tests__/model-config}.test.ts \
+  packages/drawnix/src/components/ai-input-bar/BananaMediaInput.test.tsx \
+  -t 'Nano Banana 3|gemini-nano-banana-3'
+pnpm exec tsc --noEmit -p packages/drawnix/tsconfig.lib.json
+pnpm exec tsc --noEmit -p apps/web/tsconfig.app.json
+pnpm exec vite build --config apps/web/vite.config.ts
+pnpm exec vite build --config apps/web/vite.sw.config.ts
+pnpm manual:build
+npx --offline --yes @fission-ai/openspec validate extend-nano-banana-3-image-controls --strict
+```
+
+另一次 Tuzi 空提示放大实测提交了 1 张 1024×1024 PNG，消费日志记录上游生成了 1 张 2048×2048 JPEG。本地测试脚本当时遗漏了带查询参数的响应，未能核实该次画布回填。
+
+在隔离的浏览器会话中，刷新后曾回到默认分组并显示 1K；重新选择原测试分组恢复了已保存的 2K 放大设置。多分组刷新后的自动选择仍有这一已知限制。AI Gateway 的扩展能力、Tuzi 蒙版和 SVG 分层只做了模拟验证。线上部署状态未验证。[图片生成使用说明](../../../docs/user-manual/content/ai-generation/image-generation.mdx)

@@ -29,7 +29,7 @@ import { geminiSettings, type ModelRef } from '../../utils/settings-manager';
 import { isWanImageModel } from '../../constants/wan-image';
 import { preferredImageEditSchema } from '../../services/model-adapters/image-request-schemas';
 import { FLUX_31_MODEL_ID, FLUX_31_LEGACY_SIZES } from '../../constants/flux-31-image';
-import { NANO_BANANA_3_MODEL_ID } from '../../constants/nano-banana';
+import { NANO_BANANA_3_MODEL_ID, assertBananaNativeRoute, isNanoBananaUpscale } from '../../constants/nano-banana';
 import { SEEDREAM_FLASH_MODEL_ID } from '../../constants/seedream-flash';
 import { normalizeToClosestImageSize } from '../../services/media-api/utils';
 import { generateTaskId } from '../../utils/task-utils';
@@ -197,7 +197,7 @@ async function executeAsync(
 ): Promise<MCPResult> {
   const { prompt, size, referenceImages, modelRef } = params;
 
-  const promptError = validatePrompt(prompt);
+  const promptError = isNanoBananaUpscale(modelRef?.modelId || params.model, params.params) ? null : validatePrompt(prompt);
   if (promptError) return promptError;
 
   try {
@@ -229,6 +229,7 @@ async function executeAsync(
         preferredRequestSchema,
       }
     );
+    assertBananaNativeRoute(requestedModel, adapterContext.binding, params.params, params.maskImage, modelRef?.profileId);
     const result = await adapter.generateImage(
       {
         ...adapterContext,
@@ -516,6 +517,7 @@ export const imageGenerationTool: MCPTool = {
     // 规范化 size：将不在可用范围内的 size 自动转换为最接近的可用值
     const typedParams: ImageGenerationParams = {
       ...rawParams,
+      ...(isNanoBananaUpscale(requestedModel, rawParams.params) ? { model: requestedModel, prompt: rawParams.prompt ?? '' } : {}),
       size: requestedModel === FLUX_31_MODEL_ID || requestedModel === NANO_BANANA_3_MODEL_ID
         ? rawParams.size || 'auto'
         : isWanImageModel(requestedModel)

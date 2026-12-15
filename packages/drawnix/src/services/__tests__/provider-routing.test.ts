@@ -2486,6 +2486,24 @@ describe('provider routing', () => {
     );
   });
 
+  it.each(['https://cwcw.space/v1', 'https://gwgw.space', 'https://api.tu-zi.com/v1'])(
+    'keeps a previously discovered Nano Banana 3 async route in its selected group at %s', baseUrl => {
+      const modelId = 'gemini-nano-banana-3';
+      const profiles: ProviderProfileSnapshot[] = ['default', 'group-b'].map(id => ({
+        id, baseUrl, name: id, providerType: 'openai-compatible', authType: 'bearer', apiKey: 'test',
+        preferAsyncImageEndpoint: true,
+      }));
+      const bindings = profiles.map(profile => ({
+        ...inferBindingsForProviderModel(profile, { id: modelId, label: modelId, type: 'image', vendor: ModelVendor.GEMINI })[0],
+        protocol: 'openai.async.media' as const, submitPath: '/videos', requestSchema: 'openai.async.image.form',
+      }));
+      const planner = new InvocationPlanner(createRepositories({ profiles, bindings }));
+      for (const profile of profiles) {
+        const plan = planner.plan({ operation: 'image', modelRef: { profileId: profile.id, modelId } });
+        expect(plan.binding).toMatchObject({ profileId: profile.id, protocol: 'google.generateContent',
+          submitPath: '/v1beta/models/{model}:generateContent', baseUrlStrategy: 'trim-v1' });
+      }
+    });
   it.each(['gemini-nano-banana-2.1', 'gemini-nano-banana-3'])('routes %s on Tuzi through native image generation', (modelId) => {
     const profile = {
       id: 'provider-tuzi-nb21',

@@ -4,7 +4,7 @@ import { tuziFlux31ImageAdapter } from './tuzi-flux-31-image-adapter';
 import { NANO_BANANA_3_MODEL_ID } from '../../constants/nano-banana';
 import { registerWanImageAdapter } from './wan-image-adapter';
 import { getTuziVideoModelConfig } from '../../constants/tuzi-video-models';
-import { defaultGeminiClient } from '../../utils/gemini-api';
+import { defaultGeminiClient, generateImageDirect } from '../../utils/gemini-api';
 import { asyncImageAPIService } from '../async-image-api-service';
 import {
   audioAPIService,
@@ -84,8 +84,9 @@ function isGptImageModel(model: string): boolean {
 
 const extractImageUrl = (
   response: any,
-  prompt: string
-): { url: string; urls?: string[]; format: string; raw?: unknown } => {
+  prompt: string,
+  model: string
+): { url: string; urls?: string[]; formats?: string[]; format: string; raw?: unknown } => {
   if (
     response?.data &&
     Array.isArray(response.data) &&
@@ -101,11 +102,17 @@ const extractImageUrl = (
             : undefined)
       )
       .filter(Boolean) as string[];
-    const format = getFileExtension(urls[0]) || 'png';
+    const formats = model === NANO_BANANA_3_MODEL_ID && response.data.some((item: { mime_type?: string }) => item?.mime_type)
+      ? response.data.filter((item: { url?: string; b64_json?: string }) => item?.url || item?.b64_json)
+          .map((item: { mime_type?: string }, i: number) =>
+            (item.mime_type && getFileExtension('', item.mime_type)) || getFileExtension(urls[i]))
+      : undefined;
+    const format = formats?.[0] || getFileExtension(urls[0]) || 'png';
     if (imageData.url) {
       return {
         url: normalizeImageDataUrl(imageData.url),
         urls,
+        ...(formats ? { formats } : {}),
         format: format === 'bin' ? 'png' : format,
         raw: response,
       };
@@ -115,6 +122,7 @@ const extractImageUrl = (
       return {
         url: normalizedUrl,
         urls,
+        ...(formats ? { formats } : {}),
         format: format === 'bin' ? 'png' : format,
         raw: response,
       };
@@ -244,7 +252,7 @@ export const geminiImageAdapter: ImageModelAdapter = {
       omitDefaultResponseFormat: isGptImageModel(model),
       quality,
       ...(model === NANO_BANANA_3_MODEL_ID
-        ? { params: { imageSize: request.params?.imageSize ?? request.params?.resolution } }
+        ? { params: request.params, maskImage: request.maskImage }
         : {}),
       ...(model === 'gemini-nano-banana-2.1'
         ? { thinking: thinking as 'minimal' | 'medium' | 'high' | undefined }
@@ -264,17 +272,23 @@ export const geminiImageAdapter: ImageModelAdapter = {
       imageOptions.response_format = responseFormat;
     }
 
-    const result = await defaultGeminiClient.generateImage(
-      request.prompt,
-      imageOptions
-    );
+    const result = model === NANO_BANANA_3_MODEL_ID && context.binding?.protocol === 'google.generateContent'
+      ? await generateImageDirect(
+          request.prompt,
+          { ...imageOptions, fetcher: context.fetcher },
+          model,
+          request.modelRef,
+          { ...context, apiKey: context.apiKey || context.provider?.apiKey || '',
+            modelName: model, protocol: context.binding.protocol }
+        )
+      : await defaultGeminiClient.generateImage(request.prompt, imageOptions);
 
     return isGPTImage26ModelId(model)
       ? resolveGeneratedImageDimensions(
           validateGPTImage26Output(request, parseGPTImageResponse(result)),
           context.signal
         )
-      : extractImageUrl(result, request.prompt);
+      : extractImageUrl(result, request.prompt, model);
   },
 };
 

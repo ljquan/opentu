@@ -1,3 +1,4 @@
+import { assertBananaNativeRoute } from '../../constants/nano-banana';
 import { isHappyWanModel } from '../../constants/happywan-video-models';
 import { readGenerationApiError, toGenerationTaskError } from '../../utils/generation-error-details';
 /**
@@ -375,6 +376,7 @@ export class FallbackMediaExecutor implements IMediaExecutor {
       modelRef || modelName,
       invocationOptions
     );
+    assertBananaNativeRoute(modelName, imagePlan?.binding, params.params, params.maskImage, modelRef?.profileId);
     if (
       imagePlan?.binding.protocol === 'openai.async.media' ||
       imagePlan?.binding.requestSchema === 'openai.async.image.form'

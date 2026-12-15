@@ -1,3 +1,4 @@
+import { buildBananaRequest } from './nano-banana-request';
 /**
  * Gemini API 服务函数
  */
@@ -36,7 +37,7 @@ import {
   type ProviderAuthStrategy,
 } from '../../services/provider-routing';
 import { IMAGE_GENERATION_TIMEOUT_MS } from '../../constants/TASK_CONSTANTS';
-import { NANO_BANANA_3_MODEL_ID, getNanoBanana3ImageSize, usesNanoBananaImageBinding } from '../../constants/nano-banana';
+import { assertBananaNativeRoute, NANO_BANANA_3_MODEL_ID, usesNanoBananaImageBinding } from '../../constants/nano-banana';
 import { SEEDREAM_FLASH_MODEL_ID } from '../../constants/seedream-flash';
 import { validateAndEnsureConfig } from './auth';
 import {
@@ -207,6 +208,7 @@ export async function generateImageWithGemini(
     thinking?: 'minimal' | 'medium' | 'high';
     count?: number;
     params?: Record<string, unknown>;
+    maskImage?: string;
     model?: string; // 支持指定模型
     modelRef?: ModelRef | null;
     requestId?: string;
@@ -245,6 +247,7 @@ export async function generateImageDirect(
     thinking?: 'minimal' | 'medium' | 'high';
     count?: number;
     params?: Record<string, unknown>;
+    maskImage?: string;
     model?: string;
     modelRef?: ModelRef | null;
     requestId?: string;
@@ -330,11 +333,16 @@ export async function generateImageDirect(
     }
     const imageQuality = resolveImageQuality(options.quality, modelName);
 
+    assertBananaNativeRoute(modelName, validatedConfig.binding || {
+      protocol: validatedConfig.protocol, profileId: validatedConfig.provider?.profileId,
+    }, options.params, options.maskImage, options.modelRef?.profileId);
     if (validatedConfig.protocol === 'google.generateContent') {
-      const imageSize = modelName === NANO_BANANA_3_MODEL_ID
-        ? getNanoBanana3ImageSize(options.params?.imageSize ?? options.params?.resolution ?? imageQuality)
-        : normalizeGoogleImageSize(imageQuality || (modelName === 'gemini-nano-banana-2.1' ? '1k' : undefined));
-      const content = [
+      const banana = modelName === NANO_BANANA_3_MODEL_ID
+        ? await buildBananaRequest(validatedConfig.provider?.baseUrl || validatedConfig.baseUrl, prompt,
+            referenceImages || [], normalizeAspectRatio(options.size), { ...options.params, resolution: options.params?.resolution ?? imageQuality }, options.maskImage)
+        : undefined;
+      const imageSize = normalizeGoogleImageSize(imageQuality || (modelName === 'gemini-nano-banana-2.1' ? '1k' : undefined));
+      const content = banana?.content ?? [
         {
           type: 'text' as const,
           text: prompt,
@@ -364,7 +372,8 @@ export async function generateImageDirect(
             ? { onSubmissionAttempt: options.onSubmissionAttempt }
             : {}),
           onResponse: options.onResponse,
-          generationConfig: {
+          ...(banana ? { bananaOutput: banana.svg ? 'svg' as const : 'raster' as const, tools: banana.tools, camelCaseInline: banana.camelCaseInline } : {}),
+          generationConfig: banana?.generationConfig ?? {
             responseModalities: ['IMAGE'],
             ...(modelName === 'gemini-nano-banana-2.1'
               ? { thinkingConfig: { thinkingLevel: options.thinking || 'medium' } }
@@ -380,7 +389,7 @@ export async function generateImageDirect(
       );
 
       const duration = Date.now() - startTime;
-      const normalizedResult = normalizeGoogleImageResult(
+      const normalizedResult = response.images ? { data: response.images } : normalizeGoogleImageResult(
         response.choices[0]?.message?.content || ''
       );
 

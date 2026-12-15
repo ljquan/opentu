@@ -1,3 +1,5 @@
+import type { ModelRef } from '../../../utils/settings-types';
+import { isNanoBananaUpscale } from '../../../constants/nano-banana';
 import { allowsTuziVideoWithoutPrompt } from '../../../constants/tuzi-video-models';
 /**
  * 队列任务创建工具
@@ -22,7 +24,7 @@ export type PromptLineageMeta = NonNullable<GenerationParams['promptMeta']>;
 export interface BaseGenerationParams {
   prompt: string;
   model?: string;
-  modelRef?: unknown;
+  modelRef?: ModelRef | null;
   workflowId?: string;
   count?: number;
   batchId?: string;
@@ -115,7 +117,9 @@ export function createQueueTask(
   options: MCPExecuteOptions,
   config: QueueTaskConfig
 ): MCPTaskResult {
-  const promptError = config.resultType === 'video' && allowsTuziVideoWithoutPrompt(params.model, params.params, params.referenceImages) ? null : validatePrompt(params.prompt);
+  const optionalPrompt = (config.resultType === 'video' && allowsTuziVideoWithoutPrompt(params.model, params.params, params.referenceImages)) ||
+    (config.resultType === 'image' && isNanoBananaUpscale(params.modelRef?.modelId || params.model, params.params));
+  const promptError = optionalPrompt ? null : validatePrompt(params.prompt);
   if (promptError)
     return { ...promptError, taskId: undefined, task: undefined };
 

@@ -104,6 +104,18 @@ describe('ai-input-parser', () => {
   });
 
   describe('parseAIInput', () => {
+    it('keeps the Nano Banana 3 upscale prompt empty from canvas parsing through workflow conversion', async () => {
+      const { convertDirectGenerationToWorkflow } = await import('../../components/ai-input-bar/workflow-converter');
+      const modelId = 'gemini-nano-banana-3';
+      const modelRef = { modelId, profileId: 'tuzi-group-b' };
+      const params = { bananaOperation: 'UPSCALE', imageSize: '4K', size: 'auto' };
+      const selection = createSelection([], 1);
+      const parsed = parseAIInput('', selection, { modelId, modelRef, generationType: 'image', params });
+      expect(parsed.prompt).toBe('');
+      expect(convertDirectGenerationToWorkflow(parsed, selection.images).steps[0].args).toMatchObject({
+        prompt: '', modelRef, size: 'auto', referenceImages: selection.images, params: { bananaOperation: 'UPSCALE', imageSize: '4K' },
+      });
+    });
     it('preserves Nano Banana 3 automatic framing and canvas resolution selection', () => {
       const modelId = 'gemini-nano-banana-3';
       const result = parseAIInput('画一杯茶', createSelection([], 0), {

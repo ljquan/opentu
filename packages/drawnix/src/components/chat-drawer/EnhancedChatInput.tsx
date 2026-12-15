@@ -683,7 +683,7 @@ export const EnhancedChatInput = forwardRef<
                 {isGenerationMode &&
                   generationControls.compatibleParams.length > 0 && (
                     <ParametersDropdown
-                      key={generationControls.selectedModel}
+                      key={generationControls.selectedSelectionKey}
                       selectedParams={generationControls.selectedParams}
                       onParamChange={generationControls.handleParamSelect}
                       compatibleParams={generationControls.compatibleParams}

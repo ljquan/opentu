@@ -888,7 +888,7 @@ export async function cacheRemoteUrls(
   urls: string[],
   taskId: string,
   mediaType: 'image' | 'video' | 'audio',
-  format: string,
+  format: string | string[],
   options?: Parameters<typeof cacheRemoteUrl>[5]
 ): Promise<string[]> {
   if (options?.forceRemoteCache) {
@@ -899,7 +899,7 @@ export async function cacheRemoteUrls(
           url,
           taskId,
           mediaType,
-          format,
+          Array.isArray(format) ? format[index] : format,
           urls.length > 1 ? index : undefined,
           options
         )
@@ -914,7 +914,7 @@ export async function cacheRemoteUrls(
         url,
         taskId,
         mediaType,
-        format,
+        Array.isArray(format) ? format[i] : format,
         urls.length > 1 ? i : undefined,
         options
       )

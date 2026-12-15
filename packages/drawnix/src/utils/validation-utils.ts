@@ -1,3 +1,4 @@
+import { isNanoBananaUpscale } from '../constants/nano-banana';
 import { isHappyWanModel } from '../constants/happywan-video-models';
 import { allowsTuziVideoWithoutPrompt } from '../constants/tuzi-video-models';
 /**
@@ -42,9 +43,11 @@ export function validateGenerationParams(
   
   // Validate required fields
   const optionalVideoPrompt = type === TaskType.VIDEO && allowsTuziVideoWithoutPrompt(params.model, params.params as Record<string, unknown>, params.referenceImages || params.uploadedImages);
-  if ((params.prompt != null && typeof params.prompt !== 'string') || (!optionalVideoPrompt && !params.prompt)) {
+  const optionalPrompt = optionalVideoPrompt || (type === TaskType.IMAGE &&
+    isNanoBananaUpscale(params.modelRef?.modelId || params.model, params.params as Record<string, unknown>));
+  if ((params.prompt != null && typeof params.prompt !== 'string') || (!optionalPrompt && !params.prompt)) {
     errors.push('Prompt is required and must be a string');
-  } else if (!optionalVideoPrompt && params.prompt.trim().length === 0) {
+  } else if (!optionalPrompt && params.prompt.trim().length === 0) {
     errors.push('Prompt cannot be empty');
   }
   

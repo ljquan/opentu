@@ -114,6 +114,164 @@ describe('callGoogleGenerateContentRaw', () => {
     expect(result.data).toEqual([{ b64_json: 'AAAA', url: 'data:image/png;base64,AAAA' }]);
   });
 
+  describe('Nano Banana 3 native controls', () => {
+    const modelName = 'gemini-nano-banana-3';
+    const image = 'data:image/jpeg;base64,AAAA';
+    const gateway = 'https://cwcw.space/v1';
+    const tuzi = 'https://api.tu-zi.com/v1';
+    async function submit(baseUrl: string, params: Record<string, unknown>, options: {
+      image?: string[]; maskImage?: string; size?: string; prompt?: string;
+    } = {}) {
+      const { generateImageDirect } = await import('./services');
+      const profile = { id: 'custom-group', name: 'QA', providerType: 'openai-compatible' as const,
+        apiKey: 'test-key', baseUrl, authType: 'bearer' as const };
+      const [binding] = inferBindingsForProviderModel(profile, getStaticModelConfig(modelName)!);
+      return generateImageDirect(options.prompt ?? 'draw', { params, ...options }, modelName, undefined,
+        { ...profile, modelName, binding, protocol: binding.protocol });
+    }
+    function respond(parts: unknown[]) {
+      sendMock.mockImplementation(async () => Response.json({ candidates: [{ content: { parts } }] }));
+    }
+    function body() { return JSON.parse(sendMock.mock.lastCall![1].body); }
+    it.each([
+      ['web', {}], ['image', { searchTypes: { imageSearch: {} } }],
+      ['web_image', { searchTypes: { webSearch: {}, imageSearch: {} } }],
+    ])('serializes %s search at the top level on the selected group', async (search, googleSearch) => {
+      respond([{ inlineData: { mimeType: 'image/png', data: 'AAAA' } }]);
+      await submit('https://gwgw.space/v1', { bananaSearch: search, bananaThinking: 'MINIMAL', bananaBackground: 'TRANSPARENT' });
+      expect(sendMock.mock.lastCall![0].baseUrl).toBe('https://gwgw.space/v1');
+      expect(body()).toMatchObject({ tools: [{ googleSearch }], generationConfig: {
+        imageConfig: { background: 'TRANSPARENT', imageSize: '1K' }, thinkingConfig: { thinkingLevel: 'MINIMAL' } } });
+      expect(body().generationConfig).not.toHaveProperty('tools');
+    });
+    it.each([gateway, tuzi])('sends only the original image and target for promptless upscale on %s', async base => {
+      respond([{ inlineData: { mimeType: 'image/jpeg', data: 'AAAA' } }]);
+      await submit(base, { bananaOperation: 'UPSCALE' }, { image: [image], size: 'auto', prompt: '' });
+      expect(body().generationConfig.imageConfig).toEqual({ task: 'UPSCALE', imageSize: '2K' });
+      expect(body().contents[0].parts).toEqual([{ inlineData: { mimeType: 'image/jpeg', data: 'AAAA' } }]);
+    });
+    it('checks original pixels for 8K upscale including a panoramic 2K source', async () => {
+      class FakeImage {
+        naturalWidth = 2816;
+        naturalHeight = 352;
+        onload?: () => void;
+        set src(_: string) { this.onload?.(); }
+      }
+      vi.stubGlobal('Image', FakeImage);
+      try {
+        await expect(submit(gateway, { bananaOperation: 'UPSCALE', imageSize: '8K' }, { image: [image] })).rejects.toThrow('2K');
+        expect(sendMock).not.toHaveBeenCalled();
+        vi.stubGlobal('Image', class extends FakeImage { naturalWidth = 5632; naturalHeight = 704; });
+        respond([{ inlineData: { mimeType: 'image/jpeg', data: 'AAAA' } }]);
+        await submit(gateway, { bananaOperation: 'UPSCALE', imageSize: '8K' }, { image: [image] });
+        expect(body().generationConfig.imageConfig).toEqual({ imageSize: '8K', task: 'UPSCALE' });
+      } finally { vi.unstubAllGlobals(); }
+    });
+    it('keeps interleaved links and inline layers, MIME and order and ignores prose and thoughts', async () => {
+      const url = 'https://cdn.example/background';
+      respond([{ text: 'source https://example.org/credits' }, { thought: true, inlineData: { data: 'THOUGHT' } },
+        { fileData: { fileUri: url, mimeType: 'image/jpeg' } }, { inlineData: { mimeType: 'image/png', data: 'AAAA' } },
+        { fileData: { fileUri: 'https://cdn.example/last', mimeType: 'image/png' } },
+        { inlineData: { mimeType: 'audio/mpeg', data: 'AAAA' } }]);
+      const result = await submit(gateway, { bananaOperation: 'RASTER_LAYERS' }, { image: [image], prompt: '分出招牌' });
+      expect(body().generationConfig.imageConfig).toEqual({ imageSize: '1K' });
+      expect(body().contents[0].parts[0].text).toContain('分出招牌');
+      expect(result.data).toEqual([{ url, mime_type: 'image/jpeg' }, { url: 'data:image/png;base64,AAAA', b64_json: 'AAAA' },
+        { url: 'https://cdn.example/last', mime_type: 'image/png' }]);
+    });
+    it('delivers every layer and its file type through the selected native adapter', async () => {
+      const { geminiImageAdapter } = await import('../../services/model-adapters/default-adapters');
+      const profile = { id: 'gw-edit', name: 'GW', providerType: 'openai-compatible' as const,
+        baseUrl: gateway, authType: 'bearer' as const, apiKey: 'test' };
+      const [binding] = inferBindingsForProviderModel(profile, getStaticModelConfig(modelName)!);
+      const first = 'https://cdn.example/layer?id=0';
+      respond([{ fileData: { fileUri: first, mimeType: 'image/jpeg' } }, { inlineData: { mimeType: 'image/png', data: 'AAAA' } }]);
+      const output = await geminiImageAdapter.generateImage({ ...profile, binding,
+        provider: { ...profile, profileId: profile.id, profileName: profile.name } }, {
+        model: modelName, modelRef: { profileId: profile.id, modelId: modelName }, size: 'auto',
+        prompt: '分出招牌', referenceImages: [image], params: { bananaOperation: 'RASTER_LAYERS', imageSize: '2K' },
+      });
+      expect(sendMock.mock.lastCall![0]).toMatchObject({ profileId: 'gw-edit', baseUrl: gateway });
+      expect(body().generationConfig.imageConfig).toEqual({ imageSize: '2K' });
+      expect(output).toMatchObject({ url: first, urls: [first, 'data:image/png;base64,AAAA'], formats: ['jpg', 'png'], format: 'jpg' });
+    });
+    it('blocks replay when the previously selected group would be replaced', async () => {
+      const { generateImageDirect } = await import('./services');
+      await expect(generateImageDirect('draw', { modelRef: { profileId: 'missing-group', modelId: modelName },
+        params: { bananaBackground: 'OPAQUE' } }, modelName, undefined, {
+        baseUrl: tuzi, apiKey: 'test', protocol: 'google.generateContent', modelName,
+      })).rejects.toThrow('原供应商分组不可用');
+      expect(sendMock).not.toHaveBeenCalled();
+    });
+    it('uses Tuzi image metadata for the original and mask', async () => {
+      respond([{ inlineData: { mimeType: 'image/png', data: 'AAAA' } }]);
+      await submit(tuzi, { bananaBackground: 'OPAQUE' }, { image: [image], maskImage: 'data:image/png;base64,BBBB' });
+      expect(body().contents[0].parts.slice(1)).toEqual([
+        { inlineData: { mimeType: 'image/jpeg', data: 'AAAA' }, imageMetadata: { referenceType: 'BASE_IMAGE' } },
+        { inlineData: { mimeType: 'image/png', data: 'BBBB' }, imageMetadata: { referenceType: 'MASK' } },
+      ]);
+    });
+    it('delivers validated SVG text and rejects unsafe or empty output', async () => {
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg"><g><text>图层</text></g></svg>';
+      respond([{ thought: true, text: 'draft' }, { text: '```svg\n' + svg + '\n```' }]);
+      const request = () => submit(tuzi, { bananaOperation: 'SVG_LAYERING' }, { image: [image] });
+      const result = await request();
+      expect(body().generationConfig).toEqual({ responseModalities: ['TEXT', 'IMAGE'], imageConfig: { task: 'SVG_LAYERING', imageSize: '1K' } });
+      expect(Buffer.from(result.data[0].url.split(',')[1], 'base64').toString()).toBe(svg);
+      respond([{ text: svg.replace('<g>', '<script/> <g>') }]);
+      await expect(request()).rejects.toThrow('script');
+      respond([{ text: 'https://example.org/credits' }]);
+      await expect(submit(gateway, {})).rejects.toThrow('未返回最终图片');
+    });
+    it('loads mixed cached media again on retry, keeping order, actual MIME and per-video timestamps', async () => {
+      const files = [
+        { url: '/__aitu_cache__/banana-media/v', name: 'a.mov', afterImages: 0, startOffset: '0', endOffset: '2.5', fps: '1' },
+        { url: '/__aitu_cache__/banana-media/p', name: 'b.pdf' },
+      ];
+      getCachedBlobMock.mockImplementation(async (url: string) => url === files[0].url
+        ? new Blob(['vid'], { type: 'video/quicktime' }) : new Blob(['pdf'], { type: 'application/pdf' }));
+      respond([{ inlineData: { mimeType: 'image/png', data: 'AAAA' } }]);
+      for (let attempt = 0; attempt < 2; attempt++) {
+        await submit(gateway, { bananaMedia: JSON.stringify(files) }, { image: [image] });
+        expect(body().contents[0].parts.slice(1)).toEqual([
+          { inlineData: { mimeType: 'video/quicktime', data: btoa('vid') }, videoMetadata: { startOffset: '0s', endOffset: '2.5s', fps: 1 } },
+          { inlineData: { mimeType: 'image/jpeg', data: 'AAAA' } },
+          { inlineData: { mimeType: 'application/pdf', data: btoa('pdf') } },
+        ]);
+      }
+      expect(getCachedBlobMock).toHaveBeenCalledTimes(4);
+      for (const item of files) expect(getCachedBlobMock).toHaveBeenCalledWith(item.url, { allowNetwork: false });
+      await submit(tuzi, { bananaMedia: [{ url: files[0].url, name: 'a.mov' }] });
+      expect(body().contents[0].parts[1]).toEqual({ inlineData: { mimeType: 'video/quicktime', data: btoa('vid') } });
+    });
+    it('rejects unsupported channels, invalid controls and incompatible sources before any POST', async () => {
+      const file = { url: '/__aitu_cache__/banana-media/v', name: 'video' };
+      const cases = [
+        submit(tuzi, { bananaThinking: 'HIGH' }), submit(tuzi, { bananaSearch: 'image' }),
+        submit(gateway, { bananaOperation: 'SVG_LAYERING' }, { image: [image] }),
+        submit(gateway, {}, { image: [image], maskImage: image }),
+        submit(gateway, { bananaThinking: 'LOW' }), submit(gateway, { bananaSearch: 'invalid' }),
+        submit(gateway, { bananaOperation: 'UPSCALE' }), submit(gateway, { bananaOperation: 'UPSCALE' }, { image: [image, image] }),
+        submit(gateway, { bananaOperation: 'UPSCALE', imageSize: '1K' }, { image: [image] }),
+        submit(gateway, { bananaOperation: 'UPSCALE' }, { image: [image], size: '16x9' }),
+        submit(gateway, { bananaMedia: [file] }, { image: Array(14).fill(image) }),
+      ];
+      expect((await Promise.allSettled(cases)).every(r => r.status === 'rejected')).toBe(true);
+      getCachedBlobMock.mockResolvedValue(null);
+      await expect(submit(gateway, { bananaMedia: [file] })).rejects.toThrow('找不到');
+      getCachedBlobMock.mockResolvedValue(new Blob(['a'], { type: 'audio/mpeg' }));
+      await expect(submit(gateway, { bananaMedia: [file] })).rejects.toThrow('类型');
+      getCachedBlobMock.mockResolvedValue(new Blob(['a'], { type: 'application/pdf' }));
+      await expect(submit(tuzi, { bananaMedia: [file] })).rejects.toThrow('类型');
+      getCachedBlobMock.mockResolvedValue(new Blob(['a'], { type: 'video/mp4' }));
+      await expect(submit(tuzi, { bananaMedia: [{ ...file, fps: '2' }] })).rejects.toThrow('片段');
+      await expect(submit(gateway, { bananaMedia: [{ ...file, endOffset: '2', startOffset: '3' }] })).rejects.toThrow('结束');
+      getCachedBlobMock.mockResolvedValueOnce(new Blob(['a'], { type: 'video/mp4' })).mockResolvedValueOnce({ size: 50 * 1024 * 1024, type: 'application/pdf' });
+      await expect(submit(gateway, { bananaMedia: [file, file] })).rejects.toThrow('50 MB');
+      expect(sendMock).not.toHaveBeenCalled();
+    });
+  });
+
   it.each(['2K', '4K'])('serializes %s without dropping the image resolution tier', async (imageSize) => {
     const modelName = `gemini-3.1-flash-image-preview-${imageSize.toLowerCase()}`;
     await callGoogleGenerateContentRaw({

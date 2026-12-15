@@ -1,3 +1,6 @@
+import { mergeBananaCanvasVideos } from './nano-banana-canvas-media';
+import { getBananaControls } from './nano-banana-controls';
+import { NANO_BANANA_3_MODEL_ID, isNanoBananaUpscale } from '../../constants/nano-banana';
 import { isHappyWanModel } from '../../constants/happywan-video-models';
 import { getHappyWanAudioMime, readHappyWanAudioDuration } from './happywan-media-input';
 import { FLUX_31_MODEL_ID, FLUX_31_LEGACY_SIZES } from '../../constants/flux-31-image';
@@ -3047,7 +3050,7 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
           selectedParams
         );
       }
-      const params = getCompatibleParams(selectedModel);
+      const params = selectedModel === NANO_BANANA_3_MODEL_ID ? getBananaControls(selectedModelRef) : getCompatibleParams(selectedModel);
       if (generationType !== 'audio') {
         return params;
       }
@@ -4558,7 +4561,7 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
 
             let processedBlob: Blob = file;
 
-            if (!keepOriginal && !happywan && selectedModel !== SEEDREAM_FLASH_MODEL_ID && file.size > 10 * 1024 * 1024) {
+            if (!keepOriginal && !happywan && selectedModel !== NANO_BANANA_3_MODEL_ID && selectedModel !== SEEDREAM_FLASH_MODEL_ID && file.size > 10 * 1024 * 1024) {
               const { compressImageBlob, getCompressionStrategy } =
                 await import('@aitu/utils');
               const strategy = getCompressionStrategy(
@@ -4726,7 +4729,7 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
           selectedModel
         );
         if (matchedSize) {
-          setSelectedParams((prev) => ({ ...prev, size: matchedSize }));
+          setSelectedParams(prev => isNanoBananaUpscale(selectedModel, prev) ? prev : { ...prev, size: matchedSize });
         }
       },
       [selectedModel]
@@ -5886,6 +5889,8 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
         trackSubmitStatus('start');
 
         try {
+          const bananaVideoInput = effectiveGenerationType === 'image' && effectiveSelectedModel === NANO_BANANA_3_MODEL_ID &&
+            getBananaControls(effectiveSelectedModelRef || null).some(param => param.id === 'bananaMedia');
           if (submittedCanvasAssociations.length > 0) {
             const submissionBoardId = submittedDraftBoardId?.trim();
             if (!submittedBoard || !submissionBoardId) {
@@ -5954,6 +5959,7 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
             const capabilityErrors = validateCanvasAssociationCapability({
               generationType: effectiveGenerationType,
               modelId: effectiveSelectedModel,
+              bananaVideoInput,
               content: capabilityContent,
               textImageInput:
                 isTextFlow && hasVisualContent
@@ -6002,10 +6008,11 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
             await validateRestoredImageReferences(effectiveContent.filter((item) => item.type === 'image'));
             if (abortIfSubmittedBoardChanged('restored_references_ready')) return;
           }
-          if (effectiveContent.some((item) => item.type === 'video')) {
+          if (effectiveContent.some((item) => item.type === 'video' || (bananaVideoInput && item.type === 'audio'))) {
             const errors = validateCanvasAssociationCapability({
               generationType: effectiveGenerationType,
               modelId: effectiveSelectedModel,
+              bananaVideoInput,
               content: effectiveContent,
             });
             if (errors.length > 0) {
@@ -6274,7 +6281,15 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
           }
 
           // 收集所有参考媒体（图片 + 图形 + 视频）
-          const referenceImages = [...selection.images, ...selection.graphics];
+          const referenceImages = effectiveSelectedModel === NANO_BANANA_3_MODEL_ID
+            ? effectiveContent.filter(item => (item.type === 'image' || item.type === 'graphics') && item.url).map(item => item.url!)
+            : [...selection.images, ...selection.graphics];
+          if (bananaVideoInput && selection.videos.length) {
+            parsedParams.extraParams = {
+              ...parsedParams.extraParams,
+              bananaMedia: await mergeBananaCanvasVideos(effectiveContent, effectiveSelectedParams.bananaMedia),
+            };
+          }
           let imageSourceIds: string[] = [];
           if (parsedParams.generationType === 'image' && !replacementBoundImageTarget) {
             if (!submittedBoard || !submittedDraftBoardId) throw new Error('画布尚未就绪，请稍后发送');
@@ -9338,7 +9353,7 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
                 )}
                 {generationType !== 'agent' && compatibleParams.length > 0 && (
                   <ParametersDropdown
-                    key={selectedModel} // 强制在模型切换时重新挂载以刷新可配置参数
+                    key={getSelectionKey(selectedModel, selectedModelRef)}
                     selectedParams={selectedParams}
                     onParamChange={handleParamSelect}
                     referenceImageCount={wanReferenceCount}

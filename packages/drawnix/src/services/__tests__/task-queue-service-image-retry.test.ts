@@ -1605,7 +1605,9 @@ describe('task-queue-service image edit retry persistence', () => {
   it('rehydrates the Nano Banana 3 model, references and 8K selection on retry', async () => {
     const { taskQueueService, mocks } = await setupTaskQueueServiceHarness([TaskStatus.FAILED, TaskStatus.COMPLETED]);
     const params = {
-      prompt: 'edit', model: 'gemini-nano-banana-3', size: '9x16', params: { imageSize: '8K' },
+      prompt: 'edit', model: 'gemini-nano-banana-3', size: '9x16', modelRef: { profileId: 'gateway-group', modelId: 'gemini-nano-banana-3' },
+      params: { imageSize: '8K', bananaBackground: 'AUTO', bananaSearch: 'image', bananaThinking: 'HIGH',
+        bananaMedia: JSON.stringify([{ url: '/__aitu_cache__/banana-media/test.pdf', name: 'report.pdf' }]) },
       referenceImages: ['data:image/png;base64,front', 'data:image/png;base64,back'],
     };
     const task = taskQueueService.createTask(params, TaskType.IMAGE);

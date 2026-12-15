@@ -1,3 +1,4 @@
+import { assertBananaNativeRoute, NANO_BANANA_3_MODEL_ID } from '../constants/nano-banana';
 import { SubmissionPersistenceError } from './submission-persistence';
 /**
  * Generation API Service
@@ -390,6 +391,9 @@ class GenerationAPIService {
   private async extractReferenceImages(
     params: GenerationParams
   ): Promise<string[]> {
+    const banana = (params.modelRef?.modelId || params.model) === NANO_BANANA_3_MODEL_ID;
+    // Queue tasks store the same original inputs in both representations.
+    if (banana && Array.isArray(params.referenceImages) && params.referenceImages.length) return params.referenceImages;
     const referenceImages: string[] = [];
 
     const uploadedImages = (params as any).uploadedImages as
@@ -398,7 +402,7 @@ class GenerationAPIService {
     if (Array.isArray(uploadedImages)) {
       for (const img of uploadedImages) {
         if (img?.url) {
-          if (img.type === 'url' && !isHappyWanModel(params.model)) {
+          if (img.type === 'url' && !banana && !isHappyWanModel(params.model)) {
             const imageData = await unifiedCacheService.getImageForAI(img.url);
             referenceImages.push(imageData.value);
           } else {
@@ -466,6 +470,8 @@ class GenerationAPIService {
         requestedModelRef || requestedModel,
         invocationOptions
       );
+      assertBananaNativeRoute(requestedModelRef?.modelId || requestedModel, adapterContext.binding,
+        params.params as Record<string, unknown>, readStringParam(params, ['maskImage', 'mask_image']), requestedModelRef?.profileId);
       logImageAdapterSelection(taskId, adapter, requestedModel, adapterContext);
       const submissionRequestId = getImageSubmissionRequestId({
         id: taskId,
@@ -565,7 +571,7 @@ class GenerationAPIService {
         originalUrls,
         taskId,
         'image',
-        result.format || 'png',
+        result.formats || result.format || 'png',
         {
           signal,
           forceRemoteCache: true,

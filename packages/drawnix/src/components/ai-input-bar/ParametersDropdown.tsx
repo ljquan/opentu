@@ -1,3 +1,5 @@
+import { BananaMediaInput } from './BananaMediaInput';
+import { NANO_BANANA_3_MODEL_ID } from '../../constants/nano-banana';
 import { isHappyWanModel } from '../../constants/happywan-video-models';
 import { isWanImageModel } from '../../constants/wan-image';
 import { normalizeTuziVideoParams } from '../../constants/tuzi-video-models';
@@ -165,7 +167,13 @@ export const ParametersDropdown: React.FC<ParametersDropdownProps> = ({
     const modelParams = isWanImageModel(modelId)
       ? getEffectiveWanImageParams(modelId, selectedParams, referenceImageCount)
       : compatibleParamsProp ?? getCompatibleParams(modelId);
+    const upscale = modelId === NANO_BANANA_3_MODEL_ID && selectedParams.bananaOperation === 'UPSCALE';
     const params = modelParams
+      .filter(param => !upscale || param.id !== 'size')
+      .map(param => selectedParams.bananaOperation === 'RASTER_LAYERS' && param.id === 'bananaBackground'
+        ? { ...param, options: param.options?.filter(option => option.value !== 'TRANSPARENT') } : param)
+      .map(param => upscale && param.id === 'imageSize'
+        ? { ...param, options: param.options?.filter(option => option.value !== '1K') } : param)
       .filter((param) => param.control !== 'video-media')
       .filter((param) => modelId !== 'wan3.0-video' || param.id !== 'reference_mode')
       .filter(
@@ -210,6 +218,7 @@ export const ParametersDropdown: React.FC<ParametersDropdownProps> = ({
     compatibleParams.forEach((param) => {
       const value = selectedParams[param.id];
       if (value) {
+        if (param.id === 'bananaMedia') return;
         if (param.id === 'size') {
           summaryParts.push(value);
         } else if (param.id === 'aspect_ratio') {
@@ -254,6 +263,15 @@ export const ParametersDropdown: React.FC<ParametersDropdownProps> = ({
   );
 
   const selectParamValue = useCallback((paramId: string, value: string) => {
+    if (modelId === NANO_BANANA_3_MODEL_ID && paramId === 'bananaOperation') {
+      if (value === 'UPSCALE') {
+        onParamChange('size', 'auto', { keepOpen: true });
+        if (!selectedParams.imageSize || selectedParams.imageSize === '1K') onParamChange('imageSize', '2K', { keepOpen: true });
+      }
+      if (value === 'RASTER_LAYERS' && selectedParams.bananaBackground === 'TRANSPARENT') {
+        onParamChange('bananaBackground', '', { keepOpen: true });
+      }
+    }
     // Carry the other half of a legacy combined size into the parent's draft.
     if (paramId === 'size' || paramId === 'ratio') {
       const other = paramId === 'size' ? 'ratio' : 'size';
@@ -262,7 +280,7 @@ export const ParametersDropdown: React.FC<ParametersDropdownProps> = ({
       }
     }
     onParamChange(paramId, value);
-  }, [onParamChange, savedParams, selectedParams]);
+  }, [modelId, onParamChange, savedParams, selectedParams]);
 
   const handleOpenKey = useCallback(
     (key: string) => {
@@ -451,7 +469,8 @@ export const ParametersDropdown: React.FC<ParametersDropdownProps> = ({
                       const firstAdvanced =
                         param.advanced &&
                         !compatibleParams[paramIndex - 1]?.advanced;
-                      const currentValue = selectedParams[param.id];
+                      const currentValue = selectedParams[param.id] ??
+                        (modelId === NANO_BANANA_3_MODEL_ID && param.options?.[0]?.value === '' ? '' : undefined);
                       const isParamHighlighted =
                         paramIndex === highlightedParamIndex;
                       return (
@@ -479,6 +498,9 @@ export const ParametersDropdown: React.FC<ParametersDropdownProps> = ({
                               disabled={disabled}
                               language={language}
                             />
+                          ) : param.id === 'bananaMedia' ? (
+                            <BananaMediaInput value={currentValue} gateway={allParams.some(p => p.id === 'bananaSearch')}
+                              onChange={value => handleFieldInput(param.id, value)} />
                           ) : param.control === 'file' ? (
                             <SunoFileInput label={param.label} value={currentValue} onChange={(value) => handleFieldInput(param.id, value)} />
                           ) : param.control === 'textarea' ? (
