@@ -1,3 +1,4 @@
+import { BananaMediaInput } from '../ai-input-bar/BananaMediaInput';
 import { NANO_BANANA_3_MODEL_ID, isNanoBananaUpscale, hasBananaControls } from '../../constants/nano-banana';
 import { getBananaControls } from '../ai-input-bar/nano-banana-controls';
 import React, {
@@ -1154,6 +1155,16 @@ const AIImageGeneration = ({
               pasteScopeRef={promptPasteScopeRef}
               preserveOriginal={currentModel === SEEDREAM_FLASH_MODEL_ID || currentModel === NANO_BANANA_3_MODEL_ID}
             />
+
+            {compatibleParams.some(param => param.id === 'bananaMedia') && (
+              <BananaMediaInput
+                key={getSelectionKey(currentModel, currentModelRef)}
+                gateway={compatibleParams.some(param => param.id === 'bananaSearch')}
+                value={mjSelectedParams.bananaMedia}
+                disabled={isGenerating}
+                onChange={value => handleMJParamChange('bananaMedia', value)}
+              />
+            )}
 
             <PromptInput
               prompt={prompt}

@@ -6,6 +6,7 @@ import {
   type BananaAttachment,
 } from '../../constants/nano-banana';
 import { unifiedCacheService } from '../../services/unified-cache-service';
+import './banana-media-input.scss';
 
 interface Props {
   value?: string;

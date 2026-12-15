@@ -18,6 +18,15 @@ vi.mock('../../../hooks/use-runtime-models', () => ({
   useSelectableModels: (type: string) =>
     store.models.filter((model) => model.type === type),
 }));
+vi.mock('../../../services/provider-routing', () => ({
+  resolveInvocationPlanFromRoute: (_type: string, ref: { profileId: string }) => ({
+    provider: {
+      profileId: ref.profileId,
+      baseUrl: ref.profileId === 'gateway' ? 'https://gwgw.space' : 'https://api.tu-zi.com',
+    },
+    binding: { protocol: 'google.generateContent' },
+  }),
+}));
 vi.mock('../../../utils/settings-manager', () => ({
   createModelRef: (profileId: string | null, modelId: string) =>
     modelId ? { profileId, modelId } : null,
@@ -259,6 +268,18 @@ describe('chat drawer generation state synchronization', () => {
     expect(persist.mock.calls[0][1].selectedModelRef.profileId).toBe(
       'second-provider'
     );
+  });
+
+  it('updates Nano Banana 3 controls when switching groups for the same model', () => {
+    const model = 'gemini-nano-banana-3';
+    store.models = [runtimeModel(model, 'gateway'), runtimeModel(model, 'tuzi')];
+    const { result } = renderWithSession({ ...legacyState(), selectedModel: model,
+      selectedModelRef: { modelId: model, profileId: 'gateway' } });
+    const ids = () => result.current.controls.compatibleParams.map(param => param.id);
+    expect(ids()).toContain('bananaSearch');
+    act(() => result.current.controls.handleModelConfigSelect(store.models[1]));
+    expect(ids()).not.toContain('bananaSearch');
+    expect(ids()).toContain('bananaMedia');
   });
 
   it('recovers a removed model without repeatedly restoring the stale selection', () => {
