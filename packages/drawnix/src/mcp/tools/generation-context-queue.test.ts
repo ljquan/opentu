@@ -101,6 +101,19 @@ describe('generation queue context passthrough', () => {
     createdTasks.length = 0;
   });
 
+  it('accepts an empty prompt only for the Nano Banana 3 upscale image task', async () => {
+    const { createImageTask } = await import('./image-generation');
+    const { validateGenerationParams } = await import('../../utils/validation-utils');
+    const model = 'gemini-nano-banana-3';
+    const input = { model, modelRef: { modelId: model, profileId: 'gw-b' }, prompt: '', size: 'auto',
+      referenceImages: ['data:image/png;base64,AAAA'], params: { bananaOperation: 'UPSCALE', imageSize: '4K' } };
+    const result = await createImageTask(input);
+    expect(result.success).toBe(true);
+    expect(createdTasks[0].params).toMatchObject(input);
+    expect(validateGenerationParams(createdTasks[0].params, TaskType.IMAGE).valid).toBe(true);
+    expect((await createImageTask({ ...input, params: {} })).success).toBe(false);
+  });
+
   it('keeps lightweight refs on image queue tasks', async () => {
     const { createImageTask } = await import('./image-generation');
 

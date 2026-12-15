@@ -1,3 +1,4 @@
+import { getBananaProvider } from './nano-banana-provider';
 import { isHappyWanModel } from '../../constants/happywan-video-models';
 import { FLUX_31_MODEL_ID, FLUX_31_GENERATION_SCHEMA, FLUX_31_EDIT_SCHEMA, FLUX_31_MAX_REFERENCES } from '../../constants/flux-31-image';
 import { NANO_BANANA_3_MODEL_ID, usesNanoBananaImageBinding } from '../../constants/nano-banana';
@@ -416,6 +417,8 @@ function inferImageBindings(
     isGptImageModel(model) ||
     (isTuziProfile(profile) && isTuziGPTImageAlias(model.id));
   const nativeNanoBanana = usesNanoBananaImageBinding(model.id);
+  const useNanoBananaNativeRoute = (isTuziProfile(profile) && nativeNanoBanana) ||
+    (model.id === NANO_BANANA_3_MODEL_ID && getBananaProvider(profile.baseUrl) === 'gateway');
 
   if (isTuziProfile(profile) && isWanImageModel(model.id)) {
     return [buildBinding(profile, model, {
@@ -503,7 +506,7 @@ function inferImageBindings(
 
   if (
     (profile.providerType === 'gemini-compatible' && isGeminiImageModel) ||
-    (isTuziProfile(profile) && nativeNanoBanana)
+    useNanoBananaNativeRoute
   ) {
     bindings.push(
       buildBinding(profile, model, {
@@ -525,7 +528,7 @@ function inferImageBindings(
   if (
     (profile.providerType === 'openai-compatible' ||
       profile.providerType === 'custom') &&
-    !(isTuziProfile(profile) && nativeNanoBanana)
+    !useNanoBananaNativeRoute
   ) {
     const genericPriority =
       profile.providerType === 'openai-compatible' ? 320 : 160;
@@ -909,7 +912,7 @@ function shouldUseDiscoveredEndpointHintForModel(
   profile: ProviderProfileSnapshot,
   model: ModelConfig
 ): boolean {
-  if (isTuziProfile(profile) && model.id === NANO_BANANA_3_MODEL_ID) {
+  if (model.id === NANO_BANANA_3_MODEL_ID && getBananaProvider(profile.baseUrl)) {
     return hint.protocol === 'google.generateContent';
   }
   if (isTuziProfile(profile) && isWanImageModel(model.id)) return false;

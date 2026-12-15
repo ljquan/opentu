@@ -1,3 +1,4 @@
+import { NANO_BANANA_3_MODEL_ID } from '../../constants/nano-banana';
 import { isHappyWanModel } from '../../constants/happywan-video-models';
 import { preferredImageEditSchema } from '../model-adapters/image-request-schemas';
 import { FLUX_31_MODEL_ID, FLUX_31_EDIT_SCHEMA } from '../../constants/flux-31-image';
@@ -205,7 +206,7 @@ export async function executeImageViaAdapter(
           ...options,
           preserveUrl: (imgUrl) =>
             // These adapters read the original files themselves.
-            requestModel === SEEDREAM_FLASH_MODEL_ID || requestModel === FLUX_31_MODEL_ID || isWanImageModel(requestModel) ||
+            requestModel === SEEDREAM_FLASH_MODEL_ID || requestModel === FLUX_31_MODEL_ID || requestModel === NANO_BANANA_3_MODEL_ID || isWanImageModel(requestModel) ||
             // Mask coordinates require the original image dimensions.
             (adapter.id === 'tuzi-gpt-image-adapter' &&
               !!(params.maskImage?.trim() ||
@@ -294,7 +295,7 @@ export async function executeImageViaAdapter(
     const fmt = result.format || 'png';
     const allUrls = result.urls?.length ? result.urls : [result.url];
     let cacheWarning: CacheWarning | undefined;
-    const cachedUrls = await cacheRemoteUrls(allUrls, taskId, 'image', fmt, {
+    const cachedUrls = await cacheRemoteUrls(allUrls, taskId, 'image', result.formats || fmt, {
       forceRemoteCache: true,
       returnLocalCacheUrl: true,
       cacheKey: submissionRequestId,
@@ -316,7 +317,7 @@ export async function executeImageViaAdapter(
           ? undefined
           : recoveryUrl || buildImageRecoveryUrl(adapterContext.baseUrl, submissionRequestId),
       status: 'succeeded',
-      urls: requestModel === FLUX_31_MODEL_ID ? cachedUrls : allUrls,
+      urls: requestModel === FLUX_31_MODEL_ID || requestModel === NANO_BANANA_3_MODEL_ID ? cachedUrls : allUrls,
       checkedAt: Date.now(),
     });
 

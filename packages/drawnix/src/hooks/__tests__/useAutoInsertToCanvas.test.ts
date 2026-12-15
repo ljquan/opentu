@@ -2127,10 +2127,14 @@ describe('useAutoInsertToCanvas', () => {
     }
   );
 
-  it('binds every result from one multi-image task to that task', async () => {
+  it.each([
+    {},
+    { model: 'gemini-nano-banana-3', replaceElementId: 'source', boundTargetFollowControlled: true },
+  ])('binds every result from one multi-image task to that task, including Nano Banana 3 with a target (%j)', async (params) => {
     const task = createCompletedImageTask({
       id: 'task-multi-image',
       params: {
+        ...params,
         prompt: '同一任务多图',
         size: '1:1',
         autoInsertToCanvas: true,

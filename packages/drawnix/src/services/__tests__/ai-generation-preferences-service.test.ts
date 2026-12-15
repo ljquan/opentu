@@ -402,6 +402,20 @@ describe('ai-generation-preferences-service', () => {
     ).toMatchObject({ sunoAction: 'lyrics' });
   });
 
+  it('restores Nano Banana 3 search and local file references only for the saved group', async () => {
+    const { loadScopedAIImageToolPreferences, saveAIImageToolPreferences, loadScopedAIInputModelParams } =
+      await import('../ai-generation-preferences-service');
+    const model = 'gemini-nano-banana-3';
+    const file = JSON.stringify([{ url: '/__aitu_cache__/banana-media/my.pdf', name: 'slides.pdf' }]);
+    const controls = { bananaMedia: file, bananaSearch: 'web_image', bananaThinking: 'HIGH', bananaBackground: 'AUTO' };
+    saveAIImageToolPreferences({ currentModel: model, currentSelectionKey: 'gateway::' + model, aspectRatio: 'auto', extraParams: controls });
+    expect(loadScopedAIImageToolPreferences(model, 'gateway::' + model).extraParams).toMatchObject(controls);
+    expect(loadScopedAIInputModelParams('image', model, 'gateway::' + model)).toMatchObject(controls);
+    expect(loadScopedAIImageToolPreferences(model, 'fresh::' + model).extraParams).not.toHaveProperty('bananaMedia');
+    expect(loadScopedAIInputModelParams('image', model, 'fresh::' + model, controls)).not.toHaveProperty('bananaSearch');
+    saveAIImageToolPreferences({ currentModel: model, currentSelectionKey: 'gateway::' + model, aspectRatio: 'auto', extraParams: {} });
+    expect(loadScopedAIInputModelParams('image', model, 'gateway::' + model)).not.toHaveProperty('bananaMedia');
+  });
   it('restores a provider-scoped Nano Banana 3 edit with its 8K tier', async () => {
     const { loadScopedAIImageToolPreferences, saveAIImageToolPreferences } = await import('../ai-generation-preferences-service');
     const currentModel = 'gemini-nano-banana-3';

@@ -91,6 +91,7 @@ export interface CanvasAssociationCapabilityInput {
     supported: boolean;
     maxCount: number;
   };
+  bananaVideoInput?: boolean;
   videoImageInput?: {
     maxCount: number;
   };
@@ -656,6 +657,7 @@ export function validateCanvasAssociationCapability({
   content,
   textImageInput,
   videoImageInput,
+  bananaVideoInput,
 }: CanvasAssociationCapabilityInput): string[] {
   const videoCount = content.filter((item) => item.type === 'video').length;
   const audioCount = content.filter((item) => item.type === 'audio').length;
@@ -670,7 +672,7 @@ export function validateCanvasAssociationCapability({
   const errors: string[] = [];
 
   if (generationType === 'image') {
-    if (videoCount > 0) errors.push('当前图片模型不支持视频联想引用');
+    if (videoCount > 0 && !bananaVideoInput) errors.push('当前图片模型不支持视频联想引用');
     if (audioCount > 0) errors.push('当前图片模型不支持音频联想引用');
   } else if (generationType === 'video') {
     const seedance2Capabilities = getSeedance2Capabilities(modelId);

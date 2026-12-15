@@ -57,6 +57,7 @@ export class GeminiClient {
     options: {
       size?: string;
       image?: string | string[];
+      maskImage?: string;
       response_format?: 'url' | 'b64_json';
       omitDefaultResponseFormat?: boolean;
       quality?: '1k' | '2k' | '4k';

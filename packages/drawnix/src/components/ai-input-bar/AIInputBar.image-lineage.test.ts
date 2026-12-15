@@ -1,3 +1,4 @@
+import { NANO_BANANA_3_MODEL_ID } from '../../constants/nano-banana';
 import { isGenerationNode } from '../../services/generation-node';
 import { getGenerationSlotPositions } from '../../services/generation-node-lifecycle';
 import { readFileSync } from 'node:fs';
@@ -53,7 +54,7 @@ function visit(node: ts.Node) {
     replacementDeclaration = `let ${node.getText(tree)};`;
   if (ts.isVariableDeclaration(node) && node.name.getText(tree) === 'referenceSources')
     referencePreparation = `const ${node.getText(tree)};`;
-  if (ts.isVariableDeclaration(node) && node.name.getText(tree) === 'referenceImages' && node.initializer?.getText(tree) === '[...selection.images, ...selection.graphics]')
+  if (ts.isVariableDeclaration(node) && node.name.getText(tree) === 'referenceImages' && node.initializer)
     requestReferences = `const ${node.getText(tree)};`;
   if (ts.isVariableDeclaration(node) && node.name.getText(tree) === 'plannedAnchorPositions')
     plannedPositions = `const ${node.getText(tree)};`;
@@ -77,7 +78,7 @@ exports.params = function(activeBoundImageTarget, effectiveSelectedCount, boundI
   ${replacementDeclaration}
   return imageBoundTargetGenerationParams;
 };
-exports.prepare = async function(submittedBoard, imageItems, enabled) {
+exports.prepare = async function(submittedBoard, imageItems, enabled, effectiveSelectedModel, effectiveContent) {
   const submittedDraftBoardId = 'board';
   const graphicsItems = [];
   const resolvedCanvasAssociations = [];
@@ -113,7 +114,7 @@ exports.plan = function(board, imageSourceIds, enabled, requestedCount, modelId,
 
 const callbacks = {} as {
   plan: (board: ReturnType<typeof createBoard>, sources: string[], enabled: boolean, count: number, modelId?: string, output?: string, draft?: ReturnType<typeof createBoard>['children'][number]) => [number, number][];
-  prepare: (board: ReturnType<typeof createBoard>, images: GenerationReferenceImage[], enabled: boolean) => Promise<{ imageSourceIds: string[]; referenceImages: string[] }>;
+  prepare: (board: ReturnType<typeof createBoard>, images: GenerationReferenceImage[], enabled: boolean, model?: string, content?: { type: string; url?: string }[]) => Promise<{ imageSourceIds: string[]; referenceImages: string[] }>;
   selected: (processed: Awaited<ReturnType<typeof processSelectedContentForAI>>, elements: ReturnType<typeof createBoard>['children']) => GenerationReferenceImage[];
   params: (
     target: Record<string, unknown>,
@@ -129,6 +130,7 @@ const callbacks = {} as {
 };
 runInNewContext(compiled, {
   exports: callbacks,
+  NANO_BANANA_3_MODEL_ID,
   createCanvasAssociationLines,
   snapshotCanvasAssociationRefs,
   buildBoundTargetGenerationParams,
@@ -206,6 +208,15 @@ describe('main image generation lineage wiring', () => {
     expect(current.children).toEqual([]);
     expect(prepared.imageSourceIds).toEqual([]);
     expect(prepared.referenceImages).toEqual([url]);
+  });
+
+  it('keeps Nano Banana 3 graphics and images in submission order alongside video', async () => {
+    const prepared = await callbacks.prepare(createBoard([]), [{ url: '/image' }], false, NANO_BANANA_3_MODEL_ID, [
+      { type: 'graphics', url: '/drawing' },
+      { type: 'video', url: '/clip' },
+      { type: 'image', url: '/image' },
+    ]);
+    expect(prepared.referenceImages).toEqual(['/drawing', '/image']);
   });
 
   it('keeps both source IDs from real selection extraction through submission and placeholder lines when URLs match', async () => {

@@ -34,6 +34,8 @@ export type GeminiMessagePart =
     }
   | {
       type: 'image_url';
+      referenceType?: 'BASE_IMAGE' | 'MASK';
+      require2KSource?: boolean;
       image_url?: {
         url: string;
       };
@@ -41,6 +43,7 @@ export type GeminiMessagePart =
   | {
       /** base64 内联数据（视频/音频/PDF 等） */
       type: 'inline_data';
+      videoMetadata?: Record<string, string | number>;
       mimeType: string;
       data: string;
     }
@@ -64,6 +67,7 @@ export interface VideoGenerationOptions {
 }
 
 export interface GeminiResponse {
+  images?: Array<{ url: string; b64_json?: string; mime_type?: string }>;
   choices: Array<{
     message: {
       role: string;

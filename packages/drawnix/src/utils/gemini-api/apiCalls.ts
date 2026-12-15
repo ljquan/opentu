@@ -1,3 +1,5 @@
+import { blobToBase64, loadImage } from '@aitu/utils';
+import { parseSvgDocument } from '../svg-source';
 import { readGenerationApiError } from '../generation-error-details';
 /**
  * Gemini API 调用函数
@@ -263,7 +265,7 @@ async function toGoogleInlineData(url: string): Promise<GoogleInlineData> {
   return normalizeGoogleImageData(parseDataUrl(dataUrl));
 }
 
-async function buildGoogleParts(messages: GeminiMessage[]): Promise<{
+async function buildGoogleParts(messages: GeminiMessage[], camelCaseInline = false): Promise<{
   contents: Array<{
     role: 'user' | 'model';
     parts: Array<Record<string, unknown>>;
@@ -276,6 +278,9 @@ async function buildGoogleParts(messages: GeminiMessage[]): Promise<{
   }> = [];
   const systemTexts: string[] = [];
   let imageIndex = 0;
+  const inlinePart = (data: GoogleInlineData) => camelCaseInline
+    ? { inlineData: { mimeType: data.mime_type, data: data.data } }
+    : { inline_data: data };
 
   for (const message of messages) {
     const parts: Array<Record<string, unknown>> = [];
@@ -286,8 +291,17 @@ async function buildGoogleParts(messages: GeminiMessage[]): Promise<{
       } else if (part.type === 'image_url' && part.image_url?.url) {
         imageIndex += 1;
         try {
+          const inline = await toGoogleInlineData(part.image_url.url);
+          if (part.require2KSource) {
+            const source = await loadImage(`data:${inline.mime_type};base64,${inline.data}`);
+            // The smallest documented 2K tier is the 1:8 frame (704 × 5632).
+            if (source.naturalWidth * source.naturalHeight < 704 * 5632) {
+              throw new Error('放大到 8K 需要至少 2K 档的原图');
+            }
+          }
           parts.push({
-            inline_data: await toGoogleInlineData(part.image_url.url),
+            ...inlinePart(inline),
+            ...(part.referenceType ? { imageMetadata: { referenceType: part.referenceType } } : {}),
           });
         } catch (error) {
           throw new Error(
@@ -296,7 +310,8 @@ async function buildGoogleParts(messages: GeminiMessage[]): Promise<{
         }
       } else if (part.type === 'inline_data' && part.data) {
         parts.push({
-          inline_data: { mime_type: part.mimeType, data: part.data },
+          ...inlinePart({ mime_type: part.mimeType, data: part.data }),
+          ...(part.videoMetadata ? { videoMetadata: part.videoMetadata } : {}),
         });
       } else if (part.type === 'file_uri' && part.fileUri) {
         parts.push({
@@ -420,7 +435,7 @@ export function normalizeGoogleImageResponse(response: Record<string, any>): {
         const fileData = part.file_data || part.fileData;
         const fileUri = fileData?.file_uri || fileData?.fileUri;
         if (typeof fileUri === 'string') {
-          return { url: fileUri };
+          return { url: fileUri, mime_type: fileData.mime_type || fileData.mimeType };
         }
 
         return null;
@@ -432,6 +447,34 @@ export function normalizeGoogleImageResponse(response: Record<string, any>): {
     data,
     raw: response,
   };
+}
+
+async function readBananaOutput(response: Record<string, any>, mode: 'raster' | 'svg') {
+  const images: NonNullable<GeminiResponse['images']> = [];
+  if (mode === 'raster') {
+    for (const item of normalizeGoogleImageResponse(response).data) {
+      if (item.mime_type && !item.mime_type.startsWith('image/')) continue;
+      if (item.b64_json) {
+        images.push({ url: `data:${item.mime_type};base64,${item.b64_json}`, b64_json: item.b64_json });
+      } else if (item.url && /^https?:\/\//i.test(item.url)) {
+        images.push({ url: item.url, mime_type: item.mime_type });
+      }
+    }
+  } else {
+    for (const candidate of response.candidates || []) {
+      const parts = candidate?.content?.parts || [];
+      const text = parts.filter((part: Record<string, any>) => !part.thought && typeof part.text === 'string')
+        .map((part: Record<string, any>) => part.text).join('').trim();
+      if (!text) continue;
+      const fence = text.match(/```(?:xml|svg)?\s*([\s\S]*?)\s*```/i);
+      const doc = parseSvgDocument(fence?.[1] || text);
+      const markup = new XMLSerializer().serializeToString(doc.documentElement);
+      const data = await blobToBase64(new Blob([markup], { type: 'image/svg+xml' }));
+      images.push({ url: 'data:image/svg+xml;base64,' + data });
+    }
+  }
+  if (!images.length) throw new Error(mode === 'svg' ? '模型未返回 SVG' : '模型未返回最终图片');
+  return images;
 }
 
 async function callManualHttpTextRaw(
@@ -539,6 +582,9 @@ export async function callGoogleGenerateContentRaw(
     onChunk?: (content: string) => void;
     signal?: AbortSignal;
     generationConfig?: Record<string, unknown>;
+    tools?: unknown[];
+    bananaOutput?: 'raster' | 'svg';
+    camelCaseInline?: boolean;
     requestId?: string;
     onSubmissionAttempt?: () => void | Promise<void>;
     onResponse?: (response: Response) => void | Promise<void>;
@@ -547,9 +593,10 @@ export async function callGoogleGenerateContentRaw(
   const startTime = Date.now();
   const model = config.modelName || 'gemini-2.0-flash';
   const endpoint = buildGoogleEndpoint(config, model, options.stream);
-  const payload = await buildGoogleParts(messages);
+  const payload = await buildGoogleParts(messages, options.camelCaseInline);
   const requestBody: Record<string, unknown> = {
     contents: payload.contents,
+    ...(options.tools ? { tools: options.tools } : {}),
   };
 
   if (payload.systemInstruction) {
@@ -616,10 +663,9 @@ export async function callGoogleGenerateContentRaw(
         response
       );
       const modalities = options.generationConfig?.responseModalities;
-      const normalized = normalizeGoogleResponse(
-        result,
-        Array.isArray(modalities) && modalities.includes('IMAGE')
-      );
+      const normalized = options.bananaOutput
+        ? { choices: [], images: await readBananaOutput(result, options.bananaOutput) }
+        : normalizeGoogleResponse(result, Array.isArray(modalities) && modalities.includes('IMAGE'));
       const duration = Date.now() - startTime;
       analytics.trackAPICallSuccess({
         endpoint,

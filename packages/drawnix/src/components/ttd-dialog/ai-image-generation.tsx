@@ -1,3 +1,6 @@
+import { BananaMediaInput } from '../ai-input-bar/BananaMediaInput';
+import { NANO_BANANA_3_MODEL_ID, isNanoBananaUpscale, hasBananaControls } from '../../constants/nano-banana';
+import { getBananaControls } from '../ai-input-bar/nano-banana-controls';
 import React, {
   useState,
   useEffect,
@@ -327,9 +330,10 @@ const AIImageGeneration = ({
   }, []);
 
   const isMJModel = currentModel.startsWith('mj');
-  const hasCompatibleParams = React.useMemo(() => {
-    return getCompatibleParams(currentModel).length > 0;
-  }, [currentModel]);
+  const compatibleParams = React.useMemo(() => currentModel === NANO_BANANA_3_MODEL_ID
+    ? getBananaControls(currentModelRef) : getCompatibleParams(currentModel), [currentModel, currentModelRef]);
+  const hasCompatibleParams = compatibleParams.length > 0;
+  const promptOptional = isNanoBananaUpscale(currentModel, mjSelectedParams) && uploadedImages.length === 1;
 
   // Track if we're in manual edit mode (from handleEditTask) to prevent props from overwriting
   const [isManualEdit, setIsManualEdit] = useState(false);
@@ -361,6 +365,15 @@ const AIImageGeneration = ({
   }, [currentModel, currentModelRef, initialAspectRatio, isManualEdit]);
 
   const handleMJParamChange = useCallback((paramId: string, value: string) => {
+    if (currentModel === NANO_BANANA_3_MODEL_ID) {
+      if (paramId === 'size') setAspectRatio(getAspectRatioFromParams({ size: value }));
+      setMjSelectedParams(prev => {
+        const next = { ...prev, [paramId]: value };
+        if (!value) delete next[paramId];
+        return next;
+      });
+      return;
+    }
     if (!value || value === 'default') {
       if (paramId === 'size') {
         setAspectRatio(DEFAULT_ASPECT_RATIO);
@@ -744,7 +757,7 @@ const AIImageGeneration = ({
     if (generatingLockRef.current) return;
     generatingLockRef.current = true;
     try {
-      if (!prompt || !prompt.trim()) {
+      if (!promptOptional && !prompt?.trim()) {
         setError(
           language === 'zh'
             ? '请输入图像描述'
@@ -768,6 +781,10 @@ const AIImageGeneration = ({
         submissionSelection.selectionKey
       ) {
         applyCurrentModelSelection(submissionSelection);
+        if (currentModel === NANO_BANANA_3_MODEL_ID && hasBananaControls(mjSelectedParams)) {
+          setError('供应商已变更，请核对当前渠道的参数后生成');
+          return;
+        }
       }
 
       // 先检查 API Key，没有则弹窗获取（只弹一次，避免批量生成时多次弹窗）
@@ -1109,6 +1126,8 @@ const AIImageGeneration = ({
             {hasCompatibleParams && (
               <div className="model-params-row">
                 <ParametersDropdown
+                  key={getSelectionKey(currentModel, currentModelRef)}
+                  compatibleParams={compatibleParams}
                   selectedParams={mjSelectedParams}
                   onParamChange={handleMJParamChange}
                   modelId={currentModel}
@@ -1134,8 +1153,18 @@ const AIImageGeneration = ({
               }
               onError={setError}
               pasteScopeRef={promptPasteScopeRef}
-              preserveOriginal={currentModel === SEEDREAM_FLASH_MODEL_ID}
+              preserveOriginal={currentModel === SEEDREAM_FLASH_MODEL_ID || currentModel === NANO_BANANA_3_MODEL_ID}
             />
+
+            {compatibleParams.some(param => param.id === 'bananaMedia') && (
+              <BananaMediaInput
+                key={getSelectionKey(currentModel, currentModelRef)}
+                gateway={compatibleParams.some(param => param.id === 'bananaSearch')}
+                value={mjSelectedParams.bananaMedia}
+                disabled={isGenerating}
+                onChange={value => handleMJParamChange('bananaMedia', value)}
+              />
+            )}
 
             <PromptInput
               prompt={prompt}
@@ -1163,7 +1192,7 @@ const AIImageGeneration = ({
             type="image"
             isGenerating={isGenerating}
             hasGenerated={false}
-            canGenerate={!!(prompt && prompt.trim())}
+            canGenerate={promptOptional || !!prompt?.trim()}
             onGenerate={handleGenerate}
             onReset={handleReset}
             leftContent={

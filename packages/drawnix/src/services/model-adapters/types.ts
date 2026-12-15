@@ -68,6 +68,7 @@ export interface ImageGenerationRequest {
 
 export interface ImageGenerationResult {
   url: string;
+  formats?: string[];
   urls?: string[];
   thumbnails?: string[];
   format?: string;

@@ -1,3 +1,5 @@
+import { NANO_BANANA_3_MODEL_ID } from '../../constants/nano-banana';
+import { getBananaProvider } from './nano-banana-provider';
 import { isWanImageModel, WAN_IMAGE_REQUEST_SCHEMA } from '../../constants/wan-image';
 import { isTuziCompatibleBaseUrl } from './tuzi-api-endpoints';
 import {
@@ -164,6 +166,14 @@ export class InvocationPlanner {
     const bindings = this.repositories
       .getModelBindings(targetModelRef, request.operation)
       .map((binding): ProviderModelBinding => {
+        // Migrate previously discovered OpenAI routes in-place within the selected group.
+        if (binding.modelId === NANO_BANANA_3_MODEL_ID && binding.operation === 'image' &&
+            binding.source !== 'manual' && ['openai.images.generations', 'openai.images.edits', 'openai.async.media'].includes(binding.protocol) &&
+            getBananaProvider(profile.baseUrl)) {
+          return { ...binding, protocol: 'google.generateContent', requestSchema: 'google.generate-content.image-inline',
+            responseSchema: 'google.generate-content.parts', submitPath: '/v1beta/models/{model}:generateContent',
+            baseUrlStrategy: 'trim-v1', pollPathTemplate: undefined, metadata: { image: { maxImageCount: 14 } } };
+        }
         if (isWanImageModel(binding.modelId) && binding.operation === 'image' && isTuziCompatibleBaseUrl(profile.baseUrl) &&
             ['openai.images.generations', 'openai.images.edits', 'openai.async.media'].includes(binding.protocol)) {
           return { ...binding, protocol: 'openai.images.generations', requestSchema: WAN_IMAGE_REQUEST_SCHEMA,

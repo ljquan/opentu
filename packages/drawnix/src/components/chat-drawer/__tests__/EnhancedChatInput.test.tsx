@@ -106,6 +106,29 @@ afterEach(() => {
 });
 
 describe('EnhancedChatInput placeholder', () => {
+  it('shows a restored reference video beside the prompt and submits the same attachment', async () => {
+    const video = JSON.stringify([{ name: 'clip.mp4', url: '/__aitu_cache__/banana-media/v.video' }]);
+    const controls = generationControlsMock.controls;
+    const original = { ...controls };
+    Object.assign(controls, {
+      generationType: 'image',
+      selectedModel: 'gemini-nano-banana-3',
+      compatibleParams: [{ id: 'bananaMedia' }],
+      selectedParams: { bananaMedia: video },
+    });
+    try {
+      render(<EnhancedChatInput selectedContent={[]} onSend={() => undefined} />);
+      const prompt = screen.getByRole('textbox');
+      expect(prompt.closest('.ai-input-composer-shell__input-area')?.contains(screen.getByText('clip.mp4'))).toBe(true);
+      fireEvent.change(prompt, { target: { value: '按视频内容生成一张图' } });
+      fireEvent.click(screen.getByTestId('drawer-ai-send-btn'));
+      await waitFor(() => expect(submitGenerationFromDrawerMock).toHaveBeenCalledWith(
+        expect.objectContaining({ selectedParams: { bananaMedia: video } })
+      ));
+    } finally {
+      Object.assign(controls, original);
+    }
+  });
   it('renders through the shared drawer composer shell', () => {
     render(
       <EnhancedChatInput

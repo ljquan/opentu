@@ -1,3 +1,5 @@
+import { getBananaControls } from '../ai-input-bar/nano-banana-controls';
+import { NANO_BANANA_3_MODEL_ID } from '../../constants/nano-banana';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { normalizeGPTImage25ResolutionParams } from '../../services/model-adapters/image-size-quality-resolver';
 import {
@@ -229,7 +231,7 @@ export function useChatDrawerGenerationControls(
       );
     }
 
-    const params = getCompatibleParams(selectedModel);
+    const params = selectedModel === NANO_BANANA_3_MODEL_ID ? getBananaControls(selectedModelRef) : getCompatibleParams(selectedModel);
     if (generationType !== 'audio') {
       return params;
     }

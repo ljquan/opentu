@@ -1,3 +1,4 @@
+import { NANO_BANANA_3_MODEL_ID, getBananaExtraControls, readBananaAttachments } from '../constants/nano-banana';
 import { isHappyWanModel, HAPPYWAN_UNSUPPORTED_PARAMS, HAPPYWAN_MEDIA_PARAMS } from '../constants/happywan-video-models';
 import { FLUX_31_MODEL_ID, FLUX_31_LEGACY_SIZES } from '../constants/flux-31-image';
 import { normalizeTuziVideoParams, getTuziVideoModelConfig } from '../constants/tuzi-video-models';
@@ -213,6 +214,7 @@ function sanitizeSelectedParams(
   options?: { excludeParamIds?: string[]; keepDefaultSize?: boolean }
 ): PersistedParams {
   let compatibleParams = getCompatibleParams(modelId);
+  if (modelId === NANO_BANANA_3_MODEL_ID) compatibleParams = [...compatibleParams, ...getBananaExtraControls('all')];
   if (isSunoNativeModel(modelId)) {
     try { compatibleParams = getSunoNativeParams(modelId, asRecord(rawParams)); } catch { /* Discard removed actions. */ }
   }
@@ -244,6 +246,13 @@ function sanitizeSelectedParams(
   }
 
   compatibleParams.forEach((param) => {
+    if (param.id === 'bananaMedia' && !excludeParamIds.has(param.id)) {
+      try {
+        const files = readBananaAttachments(persistedParams[param.id]);
+        if (files.length) nextParams[param.id] = JSON.stringify(files);
+      } catch { /* Invalid local references cannot be restored. */ }
+      return;
+    }
     if (excludeParamIds.has(param.id) || param.id === 'size' || param.control === 'file') return;
 
     const persistedValue = param.id === 'gpt_image_26_output'
@@ -290,7 +299,7 @@ function loadAIInputImageParams(
     return asRecord(scopedParams);
   }
 
-  if (stored.generationType === 'image' && stored.selectedModel === modelId) {
+  if (stored.generationType === 'image' && stored.selectedModel === modelId && !(modelId === NANO_BANANA_3_MODEL_ID && selectionKey)) {
     return asRecord(stored.selectedParams);
   }
 
@@ -314,7 +323,7 @@ function saveAIInputImageParams(
   const scopedParams = asRecord(
     stored.scopedPreferences?.image?.[preferenceKey]
   );
-  const mergedParams = sanitizeSelectedParams(modelId, {
+  const mergedParams = sanitizeSelectedParams(modelId, modelId === NANO_BANANA_3_MODEL_ID ? extraParams : {
     ...currentParams,
     ...scopedParams,
     ...extraParams,
@@ -844,6 +853,9 @@ export function loadScopedAIInputModelParams(
   const scopedParams =
     stored.scopedPreferences?.[generationType]?.[preferenceKey];
   const params = asRecord(scopedParams ?? fallbackParams);
+  if (!scopedParams && modelId === NANO_BANANA_3_MODEL_ID) {
+    for (const key of ['bananaOperation', 'bananaThinking', 'bananaSearch', 'bananaBackground', 'bananaMedia']) delete params[key];
+  }
   if (!scopedParams && getTuziVideoModelConfig(modelId)) {
     // References and continuation identities belong to the original model/profile.
     delete params.video_media;
@@ -900,7 +912,7 @@ export function loadScopedAIImageToolPreferences(
   const storedAspectRatio = scoped?.aspectRatio ?? stored.aspectRatio;
   const rawExtraParams = mergeImageToolAspectRatioParams(
     modelId,
-    inputParams ?? scoped?.extraParams ?? stored.extraParams,
+    inputParams ?? scoped?.extraParams ?? (modelId === NANO_BANANA_3_MODEL_ID && selectionKey !== stored.currentSelectionKey ? {} : stored.extraParams),
     storedAspectRatio
   );
   const extraParams = sanitizeImageToolExtraParams(modelId, rawExtraParams);
