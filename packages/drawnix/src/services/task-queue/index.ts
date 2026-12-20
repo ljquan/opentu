@@ -16,6 +16,6 @@ export { taskQueueService as legacyTaskQueueService } from '../task-queue-servic
 /**
  * Get the task queue service instance
  */
-export function getTaskQueueService() {
+export function getTaskQueueService(): typeof _service {
   return _service;
 }
