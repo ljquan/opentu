@@ -466,13 +466,15 @@ export async function executeVideoViaAdapter(
             ) {
               return;
             }
+            const route = createTaskInvocationRouteSnapshot(
+              'video',
+              params.modelRef || params.model
+            );
+            options?.onVideoSubmitted?.(videoId, route, apiRequestId);
             await taskStorageWriter.updateRemoteId(
               taskId,
               videoId,
-              createTaskInvocationRouteSnapshot(
-                'video',
-                params.modelRef || params.model
-              ),
+              route,
               undefined,
               { ...createStorageWriteGuard(options), apiRequestId }
             );

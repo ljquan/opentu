@@ -28,6 +28,18 @@ describe('Kling independent size and ratio controls', () => {
     expect(screen.queryByText('水印')).toBeNull();
   });
 
+  it('allows explicit public first and last frames in the advanced controls', () => {
+    const onParamChange = vi.fn();
+    render(<ParametersDropdown isOpen modelId="kling-4.5-preview"
+      selectedParams={{}} onParamChange={onParamChange} />);
+    fireEvent.click(screen.getByLabelText('高级功能'));
+    for (const [label, key] of [['首帧 URL', 'first_frame'], ['尾帧 URL', 'last_frame']]) {
+      const value = 'https://img.example.org/frame.png';
+      fireEvent.change(screen.getByPlaceholderText(label), { target: { value } });
+      expect(onParamChange.mock.calls.at(-1)?.slice(0, 2)).toEqual([key, value]);
+    }
+  });
+
   it('preserves the other selection when changing resolution or ratio', () => {
     function Controls() {
       const [params, setParams] = useState({ size: '720p', ratio: '21:9' });

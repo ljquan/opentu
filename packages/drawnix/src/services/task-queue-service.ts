@@ -894,6 +894,7 @@ class TaskQueueService {
     this.taskAbortControllers.set(task.id, abortController);
     const { signal } = abortController;
     let shouldNotifyRecoveryAfterExecution = false;
+    let acceptedVideoForRecovery: Task | undefined;
 
     try {
       if (
@@ -1217,6 +1218,20 @@ class TaskQueueService {
       const executionOptions = {
         signal,
         isCurrentAttempt: isCurrentExecutionAttempt,
+        onVideoSubmitted: (
+          remoteId: string,
+          invocationRoute: NonNullable<Task['invocationRoute']>,
+          apiRequestId?: string
+        ) => {
+          if (!isCurrentExecutionAttempt() || !remoteId ||
+              (invocationRoute.modelId || task.params.model) !== KLING_45_MODEL) return;
+          // A cancel or error can persist the in-memory task before the next
+          // storage read. Never let it overwrite an accepted job with an empty ID.
+          this.updateTaskStatus(task.id, TaskStatus.PROCESSING, {
+            remoteId, apiRequestId, invocationRoute,
+            executionPhase: TaskExecutionPhase.POLLING,
+          }, { persist: false });
+        },
         onSubmissionAttempt: async (
           invocationRoute?: Task['invocationRoute']
         ) => {
@@ -1265,7 +1280,11 @@ class TaskQueueService {
               progress: progress.progress,
               updatedAt: Date.now(),
               ...(progress.phase && {
-                executionPhase: progress.phase as Task['executionPhase'],
+                executionPhase:
+                  progress.phase === 'submitting' && localTask.remoteId &&
+                  localTask.params.model === KLING_45_MODEL
+                    ? TaskExecutionPhase.POLLING
+                    : progress.phase as Task['executionPhase'],
               }),
             };
             this.tasks.set(task.id, updatedTask);
@@ -1628,7 +1647,12 @@ class TaskQueueService {
           };
           this.tasks.set(task.id, acceptedTask);
           this.persistTask(acceptedTask);
-          this.emitEvent('taskUpdated', acceptedTask);
+          if (task.type === TaskType.VIDEO &&
+              (task.invocationRoute?.modelId || task.params.model) === KLING_45_MODEL) {
+            acceptedVideoForRecovery = acceptedTask;
+          } else {
+            this.emitEvent('taskUpdated', acceptedTask);
+          }
           return;
         }
         if (task.type === TaskType.IMAGE && submissionRequestId) {
@@ -1669,6 +1693,10 @@ class TaskQueueService {
       await this.repersistCancelledTask(task.id, submissionRequestId);
       if (this.executingTasks.get(task.id) === abortController) {
         this.executingTasks.delete(task.id);
+      }
+      // Startup recovery skips tasks still owned by a live adapter.
+      if (acceptedVideoForRecovery && this.tasks.get(task.id) === acceptedVideoForRecovery) {
+        this.emitEvent('taskUpdated', acceptedVideoForRecovery);
       }
       if (shouldNotifyRecoveryAfterExecution) {
         const recoveryTask = this.tasks.get(task.id);

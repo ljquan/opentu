@@ -978,6 +978,7 @@ export class FallbackMediaExecutor implements IMediaExecutor {
       });
 
       // 保存 remoteId，用于页面刷新后恢复轮询
+      options?.onVideoSubmitted?.(videoId, invocationRoute, apiRequestId);
       await taskStorageWriter.updateRemoteId(
         taskId,
         videoId,
