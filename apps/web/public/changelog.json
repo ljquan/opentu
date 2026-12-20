@@ -1,6 +1,19 @@
 {
   "versions": [
     {
+      "version": "1.2.25",
+      "date": "2026-12-20",
+      "changes": {
+        "features": [
+          "接入 Kling 4.5 Preview，支持首尾帧、样片转正与任务恢复 (#361)"
+        ],
+        "fixes": [],
+        "improvements": []
+      },
+      "type": "patch",
+      "highlights": "接入 Kling 4.5 Preview，支持首尾帧、样片转正与任务恢复 (#361)"
+    },
+    {
       "version": "1.2.24",
       "date": "2026-12-15",
       "changes": {
@@ -731,31 +744,6 @@
       },
       "type": "patch",
       "highlights": "support dragging images into reference inputs (#251)"
-    },
-    {
-      "version": "1.1.5",
-      "date": "2026-09-03",
-      "changes": {
-        "features": [
-          "使用系统令牌连接 Tuzi 账户",
-          "add Tuzi account workspace and managed keys",
-          "add Tuzi URL token integration mode"
-        ],
-        "fixes": [
-          "URL 入口等待 Tuzi 模型同步完成",
-          "默认启用 Tuzi 集成",
-          "centralize shared database lifecycle"
-        ],
-        "improvements": [
-          "修复：统一供应商设置页面跳转行为",
-          "新增 Tuzi 账户管理",
-          "Revert \"feat: add Tuzi URL token integration mode\"",
-          "Revert \"feat: add Tuzi account workspace and managed keys\"",
-          "Revert \"fix(storage): centralize shared database lifecycle\""
-        ]
-      },
-      "type": "patch",
-      "highlights": "使用系统令牌连接 Tuzi 账户"
     }
   ]
 }

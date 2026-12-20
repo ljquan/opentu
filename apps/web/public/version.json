@@ -1,8 +1,8 @@
 {
-  "version": "1.2.24",
-  "buildTime": "2026-12-15T11:18:26.194Z",
+  "version": "1.2.25",
+  "buildTime": "2026-12-20T09:47:25.401Z",
   "gitCommit": "unknown",
   "changelog": [
-    "补齐 Nano Banana 3 原生图片参数、素材输入和图层回填 (#359)"
+    "接入 Kling 4.5 Preview，支持首尾帧、样片转正与任务恢复 (#361)"
   ]
 }

@@ -1,3 +1,13 @@
+## 1.2.25 (2026-12-20)
+
+### 🚀 Features
+
+- 接入 Kling 4.5 Preview，支持首尾帧、样片转正与任务恢复 (#361) ([edd9bcba](https://github.com/ljquan/opentu/commit/edd9bcba))
+
+### ❤️  Thank You
+
+- 李泓震 <3029956183@qq.com>
+
 ## 1.2.24 (2026-12-15)
 
 ### 🚀 Features
