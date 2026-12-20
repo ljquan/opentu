@@ -46,7 +46,10 @@ import { useDrawnix, DialogType } from '../../../hooks/use-drawnix';
 import { useSharedTaskState } from '../../../hooks/useTaskQueue';
 import { TaskStatus, type KnowledgeContextRef } from '../../../types/task.types';
 import { taskQueueService } from '../../../services/task-queue';
+import { KLING_45_MODEL } from '../../../constants/tuzi-video-models';
 import {
+  type Kling45BatchFrames,
+  prepareKling45Batch,
   buildBatchVideoReferenceImages,
   getNonRetryableBatchVideoFailureReason,
   waitForBatchVideoTask,
@@ -1315,11 +1318,12 @@ export const GeneratePage: React.FC<GeneratePageProps> = ({
     index: number,
     currentShots: VideoShot[],
     currentCharacters: VideoCharacter[],
-    resolvedLastFrameUrl?: string
+    resolvedLastFrameUrl?: string,
+    prepared?: Kling45BatchFrames
   ) => {
     const currentShot = currentShots.find((item) => item.id === shot.id) || currentShots[index] || shot;
-    const firstFrameUrl = currentShot.generated_first_frame_url;
-    const lastFrameUrl = resolvedLastFrameUrl || currentShot.generated_last_frame_url;
+    const firstFrameUrl = prepared ? prepared.firstFrameUrl : currentShot.generated_first_frame_url;
+    const lastFrameUrl = prepared ? prepared.lastFrameUrl : resolvedLastFrameUrl || currentShot.generated_last_frame_url;
     const characterReferenceUrls = (currentShot.character_ids || [])
       .map((charId) => currentCharacters.find((char) => char.id === charId)?.referenceImageUrl)
       .filter((url): url is string => !!url);
@@ -1342,7 +1346,7 @@ export const GeneratePage: React.FC<GeneratePageProps> = ({
 
     const shotBatchId = `mv_${record.id}_shot${shot.id}_video`;
     const videoExtraParams = {
-      ...splitVideoParams.extraParams,
+      ...(prepared?.extraParams ?? splitVideoParams.extraParams),
       ...(videoModelConfig.provider === 'seedance'
         ? { aspect_ratio: selectedVideoAspectRatio }
         : {}),
@@ -1444,9 +1448,19 @@ export const GeneratePage: React.FC<GeneratePageProps> = ({
     });
 
     try {
+      let klingFrames: Map<string, Kling45BatchFrames> | undefined;
+      if (videoModel === KLING_45_MODEL) {
+        try {
+          klingFrames = prepareKling45Batch(latestShotsRef.current, splitVideoParams.extraParams);
+        } catch (error) {
+          MessagePlugin.error(error instanceof Error ? error.message : '请检查公网首尾帧地址');
+          return;
+        }
+      }
+
       // ── Step 0: 为缺少参考图的角色生成参考图 ──
       const currentCharacters = latestRecordRef.current.characters || [];
-      const charsNeedingRef = currentCharacters.filter(c => !c.referenceImageUrl);
+      const charsNeedingRef = klingFrames ? [] : currentCharacters.filter(c => !c.referenceImageUrl);
       if (charsNeedingRef.length > 0 && !batchStopRef.current) {
         const characterRefResults = await Promise.all(charsNeedingRef.map(async (char) => {
           if (batchStopRef.current) return null;
@@ -1601,7 +1615,7 @@ export const GeneratePage: React.FC<GeneratePageProps> = ({
         return promise;
       };
 
-      for (let index = 0; index < batchShots.length; index += 1) {
+      for (let index = 0; !klingFrames && index < batchShots.length; index += 1) {
         const shot = batchShots[index];
         const nextShot = batchShots[index + 1];
         void ensureFirstFrame(shot).catch((error) => {
@@ -1656,26 +1670,31 @@ export const GeneratePage: React.FC<GeneratePageProps> = ({
           return;
         }
 
-        const firstFrameUrl = await ensureFirstFrame(shot);
-        if (firstFrameUrl) {
-          shot = { ...shot, generated_first_frame_url: firstFrameUrl };
-        }
+        const prepared = klingFrames?.get(shot.id);
+        if (klingFrames && !prepared) return;
+        let resolvedLastFrameUrl: string | undefined;
+        if (!prepared) {
+          const firstFrameUrl = await ensureFirstFrame(shot);
+          if (firstFrameUrl) {
+            shot = { ...shot, generated_first_frame_url: firstFrameUrl };
+          }
 
-        shot = latestShotsRef.current.find((item) => item.id === shot.id) || shot;
-        if (!shot.generated_first_frame_url) {
-          markShotDone(index);
-          return;
-        }
+          shot = latestShotsRef.current.find((item) => item.id === shot.id) || shot;
+          if (!shot.generated_first_frame_url) {
+            markShotDone(index);
+            return;
+          }
 
-        let resolvedLastFrameUrl = shot.generated_last_frame_url;
-        if (!resolvedLastFrameUrl) {
-          if (shot.last_frame_prompt?.trim()) {
-            resolvedLastFrameUrl = (await ensureOwnLastFrame(shot)) || undefined;
-          } else {
-            const nextShot = batchShots[index + 1];
-            resolvedLastFrameUrl = nextShot
-              ? (await ensureFirstFrame(nextShot)) || undefined
-              : undefined;
+          resolvedLastFrameUrl = shot.generated_last_frame_url;
+          if (!resolvedLastFrameUrl) {
+            if (shot.last_frame_prompt?.trim()) {
+              resolvedLastFrameUrl = (await ensureOwnLastFrame(shot)) || undefined;
+            } else {
+              const nextShot = batchShots[index + 1];
+              resolvedLastFrameUrl = nextShot
+                ? (await ensureFirstFrame(nextShot)) || undefined
+                : undefined;
+            }
           }
         }
 
@@ -1695,7 +1714,8 @@ export const GeneratePage: React.FC<GeneratePageProps> = ({
               index,
               snapshotShots,
               snapshotCharacters,
-              resolvedLastFrameUrl
+              resolvedLastFrameUrl,
+              prepared
             );
           }
 
@@ -1716,7 +1736,8 @@ export const GeneratePage: React.FC<GeneratePageProps> = ({
           try {
             waitResult = await waitForBatchVideoTask(
               taskId,
-              batchAbortControllerRef.current?.signal
+              batchAbortControllerRef.current?.signal,
+              videoModel
             );
           } finally {
             activeBatchTaskIdsRef.current.delete(taskId);
@@ -1785,6 +1806,9 @@ export const GeneratePage: React.FC<GeneratePageProps> = ({
           runShotPipeline(shot, index)
             .catch((error) => {
               if (!batchStopRef.current) {
+                if (klingFrames) {
+                  MessagePlugin.error(`分镜 ${index + 1}：${error instanceof Error ? error.message : '视频任务异常'}`);
+                }
                 console.error('[MVCreator] Batch shot pipeline failed:', {
                   shotId: shot.id,
                   error,
@@ -1808,6 +1832,8 @@ export const GeneratePage: React.FC<GeneratePageProps> = ({
     }
   }, [
     batchVideoState.running,
+    videoModel,
+    splitVideoParams.extraParams,
     createBatchVideoTask,
     ensureBatchId,
     generateFirstFrameForShot,
@@ -1925,6 +1951,11 @@ export const GeneratePage: React.FC<GeneratePageProps> = ({
             )}
           </div>
         </div>
+        {videoModel === KLING_45_MODEL && (
+          <div className="va-batch-config-title">
+            批量生成仅使用公网图片，不自动生图。高级参数中的首帧 URL 会覆盖所有分镜的首尾帧，可另填统一尾帧。
+          </div>
+        )}
         {batchVideoState.running && (
           <div className="va-batch-config-title">
             正在并行生成，已完成 {batchVideoState.completedCount}/{shots.length} 段

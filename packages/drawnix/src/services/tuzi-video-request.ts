@@ -1,4 +1,3 @@
-import { isPublicHttpMediaUrl } from '../utils/virtual-media-url';
 import { isHappyWanModel } from '../constants/happywan-video-models';
 import { buildHappyWanVideoRequest } from './happywan-video-request';
 import {
@@ -12,6 +11,7 @@ import {
   type TuziVideoMedia,
 } from '../constants/tuzi-video-models';
 import {
+  isKling45FrameUrl,
   isPublicVideoMediaUrl,
   mediaMimeFromUrl,
   parseVideoMediaData,
@@ -487,11 +487,9 @@ export function buildKling45Request(request: TuziVideoRequest): {
   const addFrame = (role: unknown, value: unknown) => {
     const key = choice(role, ['first_frame', 'last_frame'], '帧角色');
     if (frames[key]) throw new Error('同一帧只能提供一张图片');
-    const link = url(value, 'Kling 4.5 首尾帧');
-    const mime = mediaMimeFromUrl(link);
-    if (!isPublicHttpMediaUrl(link) || (mime && !mime.startsWith('image/')))
+    if (typeof value !== 'string' || !isKling45FrameUrl(value))
       throw new Error('Kling 4.5 首尾帧需要公网图片 URL');
-    frames[key] = link.trim();
+    frames[key] = value.trim();
   };
   if (['contents', 'settings', 'options', 'watermark', 'input_reference', 'reference_videos', 'reference_audio', 'input_audio', 'input_video', 'reference_images', 'input'].some(key => p[key] != null))
     throw new Error('Kling 4.5 不支持旧版参数或其他类型的参考素材');

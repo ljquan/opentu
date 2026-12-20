@@ -1,3 +1,4 @@
+import { KLING_45_MODEL } from '../constants/tuzi-video-models';
 /**
  * Task Queue Service
  *
@@ -3108,7 +3109,15 @@ class TaskQueueService {
       isSeedance25ModelId(existingRouteModelRef?.modelId || nextParams.model) &&
       (task.error?.code === 'VIDEO_CONTENT_PROXY_UNAVAILABLE' ||
         /^视频内容下载失败: 502\b/.test(task.error?.message || ''));
-    const retryRemoteId = resumeVideoDownload ? task.remoteId : pptExplainerRemoteId;
+    // Once Kling has accepted a paid job, retry may only query that job.
+    // An upgrade has its own remoteId, distinct from the original draft ID.
+    const resumeAcceptedVideo = resumeVideoDownload || (
+      task.type === TaskType.VIDEO &&
+      !canRetryCompleted &&
+      Boolean(task.remoteId) &&
+      (existingRouteModelRef?.modelId || nextParams.modelRef?.modelId || nextParams.model) === KLING_45_MODEL
+    );
+    const retryRemoteId = resumeAcceptedVideo ? task.remoteId : pptExplainerRemoteId;
     const retryParams =
       task.type === TaskType.IMAGE
         ? createImageSubmissionParams(nextParams, generateTaskId())
@@ -3154,7 +3163,7 @@ class TaskQueueService {
 
     // Execute task after retry
     const updatedTask = this.tasks.get(taskId);
-    if (updatedTask && !pptExplainerState && !resumeVideoDownload) {
+    if (updatedTask && !pptExplainerState && !resumeAcceptedVideo) {
       this.executeTask(updatedTask).catch((error) => {
         console.error('[TaskQueueService] Retry execution error:', error);
       });

@@ -2296,6 +2296,43 @@ describe('task-queue-service image edit retry persistence', () => {
     expect(mocks.generateVideo).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['EXECUTION_ERROR', 'Failed to fetch', false],
+    ['VIDEO_CONTENT_PROXY_UNAVAILABLE', '代理暂不可用', true],
+    ['EXECUTION_ERROR', '视频内容下载失败: 502 - Bad Gateway', false],
+  ] as const)('resumes accepted Kling 4.5 tasks without resubmitting (%s, %s)', async (code, message, upgrade) => {
+    const { taskQueueService, mocks, storedTasks } = await setupTaskQueueServiceHarness([]);
+    const model = 'kling-4.5-preview';
+    const modelRef = { profileId: 'original-profile', modelId: model };
+    const task: Task = {
+      id: 'kling-retry',
+      type: TaskType.VIDEO,
+      status: TaskStatus.FAILED,
+      remoteId: 'accepted-video',
+      apiRequestId: 'submission-id',
+      params: {
+        prompt: upgrade ? '' : 'test', model, modelRef,
+        ...(upgrade ? { params: { draft_task_id: 'original-draft' } } : {}),
+      },
+      createdAt: 1, updatedAt: 1, error: { code, message },
+    };
+    taskQueueService.trackExternalTask(clone(task));
+    taskQueueService.retryTask(task.id);
+    taskQueueService.retryTask(task.id);
+    await taskQueueService.waitForTaskPersistence(task.id);
+    const expected = {
+      status: TaskStatus.PROCESSING,
+      executionPhase: TaskExecutionPhase.POLLING,
+      remoteId: 'accepted-video',
+      apiRequestId: 'submission-id',
+      invocationRoute: { modelRef },
+    };
+    expect(taskQueueService.getTask(task.id)).toMatchObject(expected);
+    expect(storedTasks.get(task.id)).toMatchObject(expected);
+    expect(taskQueueService.isTaskExecutionActive(task.id)).toBe(false);
+    expect(mocks.generateVideo).not.toHaveBeenCalled();
+  });
+
   it('clears the previous API submission ID when retrying an ordinary video', async () => {
     const { taskQueueService } = await setupTaskQueueServiceHarness([
       TaskStatus.COMPLETED,

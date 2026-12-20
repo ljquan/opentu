@@ -1,3 +1,4 @@
+import { KLING_45_MODEL } from '../../constants/tuzi-video-models';
 import { useEffect } from 'react';
 import type { PlaitElement } from '@plait/core';
 import type { DrawnixBoard } from '../../hooks/use-drawnix';
@@ -153,8 +154,9 @@ export function DrawnixDeferredRuntime({
             tasks.filter((task) => {
               if (isPptExplainerTask(task)) return false;
               const modelId = task.invocationRoute?.modelId || task.params.model;
-              // A live Seedance adapter owns delivery until its GET retries finish.
-              return !isSeedance25ModelId(modelId) || !taskQueueService.isTaskExecutionActive(task.id);
+              // Let the live adapter finish polling before recovery takes ownership.
+              const ownsPolling = isSeedance25ModelId(modelId) || modelId === KLING_45_MODEL;
+              return !ownsPolling || !taskQueueService.isTaskExecutionActive(task.id);
             }),
             (taskId) => {
               const token = taskQueueService.getTaskExecutionToken(taskId);

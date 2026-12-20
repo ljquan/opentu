@@ -1,7 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { KLING_45_MODEL as model } from '../constants/tuzi-video-models';
+import { taskStorageReader } from '../services/task-storage-reader';
 import type { Task } from '../types/task.types';
 import {
   buildBatchVideoReferenceImages,
+  prepareKling45Batch,
+  waitForBatchVideoTask,
   getNonRetryableBatchVideoFailureReason,
 } from './batch-video-generation';
 
@@ -117,5 +121,80 @@ describe('buildBatchVideoReferenceImages', () => {
       '优先于故事上下文'
     );
     expect(result.referenceImageDescriptions?.[2]).toContain('全局/补充参考图');
+  });
+});
+
+describe('Kling 4.5 batch', () => {
+  const first = 'https://img.example.org/start.png';
+  const last = 'https://img.example.org/end.png';
+  const cached = '/__aitu_cache__/image/1';
+  const shot = { id: 'one', generated_first_frame_url: first };
+
+  it('keeps both frame roles for loops', () => {
+    const result = buildBatchVideoReferenceImages({ model, firstFrameUrl: first, lastFrameUrl: first });
+    expect(result.referenceImages).toEqual([first, first]);
+    expect(result.referenceImageDescriptions?.[1]).toContain('尾帧');
+  });
+
+  it.each([cached, 'http://192.168.1.1/img', 'blob:local', 'https://img.example.org/a.mp4', ''])(
+    'rejects invalid frames across the entire batch before generation (%s)', url => {
+      expect(() => prepareKling45Batch([
+        { ...shot, generated_last_frame_url: last },
+        { id: 'two', generated_first_frame_url: url },
+      ], {})).toThrow(/分镜 2.*首帧/);
+    }
+  );
+
+  it('requires a public ending frame when requested', () => {
+    expect(() => prepareKling45Batch([{ ...shot, last_frame_prompt: 'end' }], {})).toThrow(/尾帧/);
+    expect(() => prepareKling45Batch([{ ...shot, generated_last_frame_url: cached }], {})).toThrow(/尾帧/);
+  });
+
+  it('skips completed shots and uses the next public start for transitions', () => {
+    const batch = prepareKling45Batch([
+      { id: 'done', generated_video_url: 'done' }, shot,
+      { id: 'two', generated_first_frame_url: last },
+    ], {});
+    expect(batch.has('done')).toBe(false);
+    expect(batch.get('one')).toMatchObject({ firstFrameUrl: first, lastFrameUrl: last });
+    expect(batch.get('two')?.lastFrameUrl).toBeUndefined();
+  });
+
+  it('uses explicit common frames once, without passing duplicate URL parameters', () => {
+    const batch = prepareKling45Batch([{ id: 'one', generated_first_frame_url: cached }], {
+      first_frame: first, last_frame: last, ratio: '16:9',
+    });
+    expect(batch.get('one')).toEqual({ firstFrameUrl: first, lastFrameUrl: last, extraParams: { ratio: '16:9' } });
+  });
+
+  it.each([33, 91])('waits for a single task for %i minutes or stops safely', async minutes => {
+    vi.useFakeTimers();
+    const start = Date.now();
+    const read = vi.spyOn(taskStorageReader, 'getTask').mockImplementation(async () => (
+      Date.now() - start >= minutes * 60000
+        ? { status: 'completed', result: { url: 'done' } }
+        : { status: 'processing' }
+    ) as Task);
+    try {
+      const pending = waitForBatchVideoTask('original', undefined, model);
+      const check = minutes === 33 ? expect(pending).resolves.toMatchObject({ success: true })
+        : expect(pending).rejects.toThrow(/任务列表/);
+      await vi.advanceTimersByTimeAsync(minutes * 60000);
+      await check;
+      expect(new Set(read.mock.calls.map(([id]) => id))).toEqual(new Set(['original']));
+    } finally {
+      read.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
+  it.each(['failed', 'cancelled'])('ends the batch loop on %s without retry', async status => {
+    const read = vi.spyOn(taskStorageReader, 'getTask').mockResolvedValue({ status } as Task);
+    try {
+      await expect(waitForBatchVideoTask('original', undefined, model)).rejects.toThrow(/任务列表/);
+      expect(read).toHaveBeenCalledTimes(1);
+    } finally {
+      read.mockRestore();
+    }
   });
 });
