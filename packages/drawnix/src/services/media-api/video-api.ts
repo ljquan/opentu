@@ -1,4 +1,4 @@
-import { getHappyWanResultMetadata } from '../happywan-video-result';
+import { getTuziVideoResultMetadata, normalizeKling45Submission } from '../tuzi-video-result';
 import { encodeTuziVideoBytes } from '../tuzi-video-media';
 import { getTuziVideoModelConfig } from '../../constants/tuzi-video-models';
 import { buildTuziVideoRequest } from '../tuzi-video-request';
@@ -300,7 +300,7 @@ export async function submitVideoGeneration(
   }
 
   const rawData = await response.json();
-  const data = isMiniMaxH3 ? normalizeMiniMaxH3VideoResponse(rawData) : rawData;
+  const data = isMiniMaxH3 ? normalizeMiniMaxH3VideoResponse(rawData) : normalizeKling45Submission(model, rawData);
   const apiRequestId = readVideoSubmissionRequestId(response, rawData);
 
   if (data.status === 'failed') {
@@ -570,7 +570,7 @@ export async function generateVideo(
     width: result.width,
     height: result.height,
     duration: result.seconds ? parseInt(result.seconds, 10) : undefined,
-    ...getHappyWanResultMetadata(params.model || result.model, result as unknown as Record<string, unknown>, params.params, config.baseUrl),
+    ...getTuziVideoResultMetadata(params.model || result.model, result as unknown as Record<string, unknown>, params.params, config.baseUrl),
   };
 }
 
@@ -606,6 +606,6 @@ export async function resumeVideoPolling(
     width: result.width,
     height: result.height,
     duration: result.seconds ? parseInt(result.seconds, 10) : undefined,
-    ...getHappyWanResultMetadata(config.defaultModel || result.model, result as unknown as Record<string, unknown>, config.params, config.baseUrl),
+    ...getTuziVideoResultMetadata(config.defaultModel || result.model, result as unknown as Record<string, unknown>, config.params, config.baseUrl),
   };
 }

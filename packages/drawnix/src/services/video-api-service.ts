@@ -1,5 +1,6 @@
+import { normalizeKling45Submission } from './tuzi-video-result';
 import { encodeTuziVideoBlob } from './tuzi-video-media';
-import { getTuziVideoModelConfig } from '../constants/tuzi-video-models';
+import { KLING_45_MODEL, getTuziVideoModelConfig } from '../constants/tuzi-video-models';
 import { buildTuziVideoRequest } from './tuzi-video-request';
 import { createGenerationApiError, extractGenerationErrorDiagnostics } from '../utils/generation-error-details';
 import { notifyTaskSubmitted } from './submission-persistence';
@@ -32,6 +33,7 @@ import {
   appendVideoOutputParams,
   downloadVideoContentToLocalUrl,
   extractInlineVideoUrl,
+  resolveKling45OutputUrl,
   isMiniMaxH3Model,
   normalizeMiniMaxH3VideoResponse,
   resolveVideoPollPathForModel,
@@ -201,6 +203,8 @@ class VideoAPIService {
     const references = params.inputReferences?.length
       ? [...params.inputReferences].sort((a, b) => a.slot - b.slot)
       : params.inputReference ? [{ slot: 0, url: params.inputReference }] : [];
+    if (params.model === KLING_45_MODEL && references.some((ref, i) => ref.slot !== i))
+      throw new Error('Kling 4.5 请按首帧、尾帧顺序添加图片，每种帧最多一张');
     if (getTuziVideoModelConfig(params.model)?.imageUpload.mode === 'frames' && params.params?.reference_mode !== 'mixed' &&
         references.length && references[0].slot !== 0) {
       throw new Error('尾帧需要同时提供首帧');
@@ -395,7 +399,7 @@ class VideoAPIService {
     const rawResult = await response.json();
     const result = isMiniMaxH3
       ? normalizeMiniMaxH3VideoResponse(rawResult)
-      : rawResult;
+      : normalizeKling45Submission(params.model, rawResult);
     const duration = Date.now() - startTime;
 
     // 记录视频提交成功（此时视频尚未生成完成，只是提交成功）
@@ -710,10 +714,14 @@ class VideoAPIService {
       routeModel || status.model
     );
     const modelId = status.model || (typeof routeModel === 'string' ? routeModel : routeModel?.modelId);
-    const inlineUrl = extractInlineVideoUrl(status as Record<string, any>);
+    const kling45 = modelId === KLING_45_MODEL;
+    const inlineUrl = kling45
+      ? resolveKling45OutputUrl(status as unknown as Record<string, unknown>, providerContext.baseUrl)
+      : extractInlineVideoUrl(status as Record<string, any>);
+    if (kling45 && inlineUrl) return { ...status, id: videoId, video_url: inlineUrl, url: inlineUrl };
 
     if (
-      !shouldDownloadVideoContent(
+      !kling45 && !shouldDownloadVideoContent(
         modelId,
         binding,
         status as Record<string, any>

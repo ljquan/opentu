@@ -1,3 +1,4 @@
+import { KLING_45_MODEL } from '../constants/tuzi-video-models';
 import { getVideoModelConfig } from '../constants/video-model-config';
 import { waitForTaskCompletion } from '../services/media-executor/task-polling';
 import type { Task } from '../types/task.types';
@@ -123,6 +124,9 @@ export function buildBatchVideoReferenceImages(
     descriptions.push(description);
   };
 
+  if (model === KLING_45_MODEL && lastFrameUrl && !firstFrameUrl) {
+    throw new Error('Kling 4.5 尾帧需要同时提供首帧');
+  }
   if (config.imageUpload.mode === 'frames') {
     append(
       firstFrameUrl,

@@ -89,6 +89,9 @@ export interface VideoGenerationRequest {
 
 export interface VideoGenerationResult {
   lastFrameUrl?: string;
+  /** Optional Kling 4.5 source ID and upgrade deadline (Unix milliseconds). */
+  videoTaskId?: string;
+  upgradeExpiresAt?: number;
   url: string;
   format?: string;
   width?: number;

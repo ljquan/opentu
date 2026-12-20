@@ -1,9 +1,9 @@
-import { getHappyWanResultMetadata } from '../happywan-video-result';
+import { getTuziVideoResultMetadata } from '../tuzi-video-result';
 import { FLUX_31_MODEL_ID } from '../../constants/flux-31-image';
 import { tuziFlux31ImageAdapter } from './tuzi-flux-31-image-adapter';
 import { NANO_BANANA_3_MODEL_ID } from '../../constants/nano-banana';
 import { registerWanImageAdapter } from './wan-image-adapter';
-import { getTuziVideoModelConfig } from '../../constants/tuzi-video-models';
+import { KLING_45_MODEL, getTuziVideoModelConfig } from '../../constants/tuzi-video-models';
 import { defaultGeminiClient, generateImageDirect } from '../../utils/gemini-api';
 import { asyncImageAPIService } from '../async-image-api-service';
 import {
@@ -70,7 +70,7 @@ const imageModelIds = [...IMAGE_MODEL_VIP_OPTIONS, ...IMAGE_MODEL_MORE_OPTIONS]
 
 const videoModelIds = VIDEO_MODELS.map((model) => model.id).filter(
   (modelId) =>
-    !modelId.startsWith('kling') &&
+    (!modelId.startsWith('kling') || getTuziVideoModelConfig(modelId)?.provider === 'kling') &&
     !modelId.startsWith('seedance') &&
     !modelId.includes('happyhorse')
 );
@@ -305,7 +305,7 @@ export const geminiVideoAdapter: VideoModelAdapter = {
     }
     const lowerId = modelConfig.id.toLowerCase();
     return (
-      (!lowerId.includes('kling') || lowerId === 'kling-4.0') &&
+      (!lowerId.includes('kling') || getTuziVideoModelConfig(lowerId)?.provider === 'kling') &&
       !lowerId.includes('seedance') &&
       !lowerId.includes('happyhorse')
     );
@@ -323,14 +323,15 @@ export const geminiVideoAdapter: VideoModelAdapter = {
           )
         )
       : undefined;
-    const seconds = durationEncoded
+    const kling45 = model === KLING_45_MODEL;
+    const seconds = durationEncoded || (kling45 && request.duration == null)
       ? undefined
       : request.duration
       ? String(request.duration)
       : model?.toString().startsWith('sora')
       ? undefined
       : getTuziVideoModelConfig(model)?.defaultDuration || '8';
-    const size = request.size || getTuziVideoModelConfig(model)?.defaultSize || '1280x720';
+    const size = kling45 ? request.size : request.size || getTuziVideoModelConfig(model)?.defaultSize || '1280x720';
     const inputReferences = toUploadedVideoImages(request.referenceImages);
 
     const result = await videoAPIService.generateVideoWithPolling(
@@ -363,7 +364,7 @@ export const geminiVideoAdapter: VideoModelAdapter = {
       url,
       format: 'mp4',
       duration: parseInt(result.seconds || seconds || '0', 10),
-      ...getHappyWanResultMetadata(model, result as unknown as Record<string, unknown>, adapterParams, _context.baseUrl),
+      ...getTuziVideoResultMetadata(model, result as unknown as Record<string, unknown>, adapterParams, _context.baseUrl),
       raw: result,
     };
   },

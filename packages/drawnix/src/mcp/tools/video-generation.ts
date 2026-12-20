@@ -1,4 +1,5 @@
-import { allowsTuziVideoWithoutPrompt, getTuziVideoModelConfig, normalizeTuziVideoParams } from '../../constants/tuzi-video-models';
+import { buildKling45Request } from '../../services/tuzi-video-request';
+import { KLING_45_MODEL, allowsTuziVideoWithoutPrompt, getTuziVideoModelConfig, normalizeTuziVideoParams } from '../../constants/tuzi-video-models';
 /**
  * 视频生成 MCP 工具
  *
@@ -127,7 +128,7 @@ async function executeAsync(params: VideoGenerationParams): Promise<MCPResult> {
     prompt,
     model = 'veo3',
     modelRef,
-    seconds = '8',
+    seconds,
     size = '1280x720',
     referenceImages,
     params: extraParams,
@@ -184,6 +185,8 @@ async function executeAsync(params: VideoGenerationParams): Promise<MCPResult> {
         model,
         seconds,
         size,
+        ...(result.videoTaskId != null ? { videoTaskId: result.videoTaskId } : {}),
+        ...(result.upgradeExpiresAt != null ? { upgradeExpiresAt: result.upgradeExpiresAt } : {}),
         ...(result.lastFrameUrl ? { lastFrameUrl: result.lastFrameUrl } : {}),
         ...(result.duration !== undefined ? { duration: result.duration } : {}),
       },
@@ -200,6 +203,8 @@ function getVideoQueueConfig(params: VideoGenerationParams) {
   const model = (params.model || 'veo3') as VideoModel;
   const modelConfig = getVideoModelConfig(model);
   const uploadedImages = toUploadedImages(params.referenceImages);
+  const duration = model === KLING_45_MODEL && params.params?.draft_task_id
+    ? undefined : parseInt(params.seconds || modelConfig.defaultDuration, 10);
 
   return {
     taskType: TaskType.VIDEO,
@@ -208,9 +213,9 @@ function getVideoQueueConfig(params: VideoGenerationParams) {
     logPrefix: 'VideoGenerationTool',
     buildTaskPayload: () => ({
       prompt: params.prompt,
-        generationNodeId: params.generationNodeId,
+      generationNodeId: params.generationNodeId,
       size: params.size || modelConfig.defaultSize,
-      duration: parseInt(params.seconds || modelConfig.defaultDuration, 10),
+      duration,
       model,
       modelRef: params.modelRef || null,
       uploadedImages:
@@ -231,7 +236,7 @@ function getVideoQueueConfig(params: VideoGenerationParams) {
     }),
     buildResultData: () => ({
       size: params.size || modelConfig.defaultSize,
-      duration: parseInt(params.seconds || modelConfig.defaultDuration, 10),
+      duration,
     }),
   };
 }
@@ -261,7 +266,7 @@ export const videoGenerationTool: MCPTool = {
       prompt: {
         type: 'string',
         description:
-          '视频描述提示词。HappyHorse 1.1 I2V 有首帧时可省略；Gemini 有多模态 input 时将文本放入 input；其他型号必填',
+          '视频描述提示词。HappyHorse 1.1 I2V 有首帧时可省略；Gemini 有多模态 input 时将文本放入 input；Kling 4.5 样片转正或使用 content 时省略，其他型号必填',
       },
       model: {
         type: 'string',
@@ -288,8 +293,14 @@ export const videoGenerationTool: MCPTool = {
       params: {
         type: 'object',
         description:
-          '型号专属参数：Gemini 支持 video_media 或原生 input、video_task、previous_interaction_id；Wan 支持 reference_mode、video_media、reference_images/videos/audio、audio、prompt_extend、seed、file/link；Kling 4.0 支持 video_media 或原生 contents，以及 ratio/watermark。video_media 为素材对象列表或其 JSON 字符串；禁止混用互斥输入。旧 Kling 的 model_name/camera_* 保留。',
+          '型号专属参数：Gemini 支持 video_media 或原生 input、video_task、previous_interaction_id；Wan 支持 reference_mode、video_media、reference_images/videos/audio、audio、prompt_extend、seed、file/link；Kling 4.5 Preview 支持 4–45 秒、首尾帧、480p 样片和 1080p 正片。仅在用户明确同意单独计费时用 draft_task_id 转正。Kling 4.0 支持 video_media 或原生 contents，以及 ratio/watermark。video_media 为素材对象列表或其 JSON 字符串；禁止混用互斥输入。旧 Kling 的 model_name/camera_* 保留。',
         properties: {
+          first_frame: { type: 'string', description: 'Kling 4.5 公网首帧图片 URL' },
+          last_frame: { type: 'string', description: 'Kling 4.5 公网尾帧图片 URL，需同时提供首帧' },
+          draft: { type: 'boolean', description: 'Kling 4.5 样片为 true，尺寸 480p' },
+          resolution: { type: 'string', description: 'Kling 4.5 样片 480p，正片 1080p' },
+          draft_task_id: { type: 'string', description: '本人已完成的 Kling 4.5 样片 ID，转正另计费，仅传模型和此 ID' },
+          content: { type: 'array', items: { type: 'object' }, description: 'Kling 4.5 原生 text 和 image_url 首尾帧，或单个 draft_task。与顶层提示词、帧互斥。' },
           video_media: {
             type: 'array',
             description: '有序素材列表。Gemini: image/video；Wan: first_frame/last_frame/reference_images/reference_videos/reference_audio；Kling 4.0: first_frame/middle_frame/last_frame/refer_image/feature_video/base_video/element/voice。',
@@ -316,7 +327,6 @@ export const videoGenerationTool: MCPTool = {
           reference_images: { type: 'array', items: { type: 'string' } },
           reference_videos: { type: 'array', items: { type: 'string' } },
           reference_audio: { type: 'array', items: { type: 'string' } },
-          first_frame: { type: 'string' }, last_frame: { type: 'string' },
           audio: { type: 'boolean' }, prompt_extend: { type: 'boolean' },
           seed: { type: 'number', description: 'HappyHorse 0–2147483647；Wan -1–2147483647。' },
           watermark: { type: 'boolean' }, ratio: { type: 'string' },
@@ -470,6 +480,27 @@ export const videoGenerationTool: MCPTool = {
     // 按实际模型补齐默认值，并将 size 规范化为该模型支持的值
     const model = (rawParams.model || 'veo3') as VideoModel;
     const modelConfig = getVideoModelConfig(model);
+    if (model === KLING_45_MODEL) {
+      try {
+        const body = buildKling45Request({
+          model, prompt: rawParams.prompt ?? '', duration: rawParams.seconds, size: rawParams.size,
+          params: rawParams.params, referenceImages: rawParams.referenceImages,
+        });
+        if (body.draft_task_id && (rawParams.count ?? 1) !== 1)
+          throw new Error('转正只能创建一个任务，不能指定时长');
+        const normalized = {
+          ...rawParams, model, prompt: body.prompt ?? '', size: body.resolution,
+          seconds: body.duration?.toString(),
+          params: body.draft_task_id ? { draft_task_id: body.draft_task_id } : { ratio: body.ratio },
+          referenceImages: [body.first_frame, body.last_frame].filter(Boolean) as string[],
+        };
+        return mode === 'queue'
+          ? createQueueTask(normalized, options || {}, getVideoQueueConfig(normalized))
+          : executeAsync(normalized);
+      } catch (error) {
+        return { success: false, type: 'error', error: (error as Error).message };
+      }
+    }
     const validSizes = modelConfig.sizeOptions.map((opt) => opt.value);
     const tuziParams = normalizeTuziVideoParams<Record<string, unknown>>(model, { ...rawParams.params, size: rawParams.size || modelConfig.defaultSize });
     const normalizedSize = getTuziVideoModelConfig(model) ? String(tuziParams.size) : normalizeToClosestVideoSize(

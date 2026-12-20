@@ -1,3 +1,4 @@
+import { KLING_45_MODEL } from '../../constants/tuzi-video-models';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Music2, X } from 'lucide-react';
 import './ttd-dialog.scss';
@@ -46,6 +47,7 @@ import type {
   StoryboardScene,
 } from '../../types/video.types';
 import { ModelDropdown } from '../ai-input-bar/ModelDropdown';
+import { buildKling45Request } from '../../services/tuzi-video-request';
 import { ParametersDropdown } from '../ai-input-bar/ParametersDropdown';
 import { type ModelConfig } from '../../constants/model-config';
 import {
@@ -1114,9 +1116,20 @@ const AIVideoGeneration = ({
       }
 
       try {
+        const imagesToSend = [...uploadedImages];
+        if (currentModel === KLING_45_MODEL) {
+          imagesToSend.sort((a, b) => a.slot - b.slot);
+          if (imagesToSend.some((image, i) => image.slot !== i)) throw new Error('Kling 4.5 请按首帧、尾帧顺序添加图片');
+          if (imagesToSend.some(image => image.file)) throw new Error('Kling 4.5 请在高级参数中填写公网图片 URL');
+          buildKling45Request({
+            model: currentModel, prompt, duration: effectiveDuration, size: effectiveSize,
+            params: splitVideoToolParams(videoSelectedParams, effectiveDuration, effectiveSize).extraParams,
+            referenceImages: imagesToSend.map(image => image.url),
+          });
+        }
         // Convert uploaded images to serializable format
         const convertedImages: UploadedVideoImage[] = [];
-        for (const img of uploadedImages) {
+        for (const img of imagesToSend) {
           if (img.file) {
             // Convert File to base64 data URL
             const base64Url = await new Promise<string>((resolve, reject) => {
@@ -1396,7 +1409,10 @@ const AIVideoGeneration = ({
             )}
 
             {/* Multi-image upload based on model config */}
-            {imageUploadConfig.maxCount > 0 && (
+            {currentModel === KLING_45_MODEL && (
+              <small>{language === 'zh' ? '在高级参数中填写公网图片直链。单图为首帧，两张按首尾帧顺序使用。' : 'Enter public frame URLs in advanced settings. The first image starts the video and the second ends it.'}</small>
+            )}
+            {imageUploadConfig.maxCount > 0 && (currentModel !== KLING_45_MODEL || uploadedImages.length > 0) && (
               <ReferenceImageUpload
                 images={uploadedImagesToReferenceImages(uploadedImages)}
                 onImagesChange={handleImagesChange}

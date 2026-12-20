@@ -1,3 +1,5 @@
+import { KLING_45_MODEL } from '../../constants/tuzi-video-models';
+import { getKlingDraftUpgrade, buildKlingDraftUpgradeParams } from '../../services/kling-45-upgrade';
 import { SunoNativeResultDetails } from '../shared/SunoNativeResultDetails';
 import type { NativeSunoResult } from '../../services/suno-native';
 /**
@@ -8,7 +10,7 @@ import type { NativeSunoResult } from '../../services/suno-native';
  */
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Button, Tag, Checkbox } from 'tdesign-react';
+import { Button, Tag, Checkbox, MessagePlugin } from 'tdesign-react';
 import {
   ImageIcon,
   VideoIcon,
@@ -335,6 +337,11 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(
     const sunoNativeResult = isAudioTask ? (task.result?.analysisData as { sunoNative?: NativeSunoResult } | undefined)?.sunoNative : undefined;
     const sunoV2Result = isAudioTask ? (task.result?.analysisData as { sunoV2?: SunoV2Result } | undefined)?.sunoV2 : undefined;
     const canRegenerateTask = task.type === TaskType.IMAGE;
+    const videoSeconds = task.params.model === KLING_45_MODEL
+      ? task.result?.duration || task.params.seconds || task.params.duration
+      : task.params.seconds;
+    const klingUpgrade = getKlingDraftUpgrade(task);
+    const [upgrading, setUpgrading] = useState(false);
     const h3Upgrade = getMiniMaxH3RegenerationEligibility(task);
     const isPreviewableTask =
       task.type === TaskType.IMAGE ||
@@ -359,7 +366,8 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(
       ? task.result?.title || task.params.prompt || task.result?.chatResponse
       : isLyricsTask
       ? lyricsTitle || lyricsPreview || task.params.prompt
-      : task.result?.title || task.params.title || task.params.prompt;
+      : task.result?.title || task.params.title || task.params.prompt ||
+        (task.params.params?.draft_task_id ? 'Kling 4.5 样片转正' : '');
     const extraParams =
       task.params.params && typeof task.params.params === 'object'
         ? (task.params.params as Record<string, unknown>)
@@ -503,10 +511,10 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(
               {sizeLabel}
             </div>
           )}
-          {task.type === TaskType.VIDEO && task.params.seconds && (
+          {task.type === TaskType.VIDEO && videoSeconds && (
             <div>
               <strong>时长：</strong>
-              {task.params.seconds}秒
+              {videoSeconds}秒
             </div>
           )}
           {task.type === TaskType.VIDEO && task.params.size && (
@@ -794,8 +802,8 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(
                   )}
 
                   {/* Video/Image specific meta as tags */}
-                  {task.type === TaskType.VIDEO && task.params.seconds && (
-                    <Tag variant="outline">{task.params.seconds}s</Tag>
+                  {task.type === TaskType.VIDEO && videoSeconds && (
+                    <Tag variant="outline">{videoSeconds}s</Tag>
                   )}
                   {task.type === TaskType.VIDEO && task.params.size && (
                     <Tag variant="outline">{task.params.size}</Tag>
@@ -1012,6 +1020,33 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(
                     </HoverTip>
                   )}
 
+                  {klingUpgrade && (
+                    <HoverTip content={klingUpgrade.label}>
+                      <span>
+                        <Button
+                          size="small"
+                          variant="text"
+                          icon={<ArrowUpCircleIcon />}
+                          aria-label="转为 1080p 正片"
+                          disabled={Boolean(klingUpgrade.reason) || upgrading}
+                          onClick={async (event) => {
+                            event.stopPropagation();
+                            if (!window.confirm('使用此样片生成 1080p 正片？新任务按实际秒数单独计费，原样片会保留。')) return;
+                            setUpgrading(true);
+                            try {
+                              const { taskQueueService } = await import('../../services/task-queue');
+                              taskQueueService.createTask(buildKlingDraftUpgradeParams(task), TaskType.VIDEO);
+                              MessagePlugin.success('已创建 1080p 正片任务');
+                            } catch (error) {
+                              MessagePlugin.error((error as Error).message);
+                            } finally {
+                              setUpgrading(false);
+                            }
+                          }}
+                        >转正</Button>
+                      </span>
+                    </HoverTip>
+                  )}
                   {h3Upgrade.supported && isCompleted && (
                     <HoverTip content={h3Upgrade.reason}>
                       <span>

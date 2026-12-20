@@ -15,6 +15,19 @@ vi.mock('../shared/hover', () => ({
 afterEach(cleanup);
 
 describe('Kling independent size and ratio controls', () => {
+  it('offers paired draft and final choices, all six ratios and no 4.0 controls', () => {
+    const onParamChange = vi.fn();
+    render(<ParametersDropdown isOpen modelId="kling-4.5-preview"
+      selectedParams={{ size: '1080p', duration: '5', ratio: '16:9' }} onParamChange={onParamChange} />);
+    expect(screen.getByRole('button', { name: '1080p 正片', pressed: true })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '480p 样片' }));
+    expect(onParamChange).toHaveBeenCalledWith('size', '480p');
+    for (const name of ['16:9', '4:3', '1:1', '3:4', '9:16', '21:9'])
+      expect(screen.getByRole('button', { name })).toBeTruthy();
+    expect(screen.queryByText('自适应')).toBeNull();
+    expect(screen.queryByText('水印')).toBeNull();
+  });
+
   it('preserves the other selection when changing resolution or ratio', () => {
     function Controls() {
       const [params, setParams] = useState({ size: '720p', ratio: '21:9' });

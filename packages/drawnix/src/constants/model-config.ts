@@ -20,7 +20,7 @@ import { isSunoNativeModel } from '../services/suno-native';
 import { getSunoNativeParams } from '../services/suno-native-params';
 import { getSunoV2Params } from '../services/suno-v2-params';
 import { SEEDREAM_FLASH_MODEL_ID, SEEDREAM_FLASH_SIZES } from './seedream-flash';
-import { KLING_4_RATIO_OPTIONS, TUZI_VIDEO_MODEL_CONFIGS, TUZI_VIDEO_MODEL_SHORT_CODES } from './tuzi-video-models';
+import { KLING_45_MODEL, KLING_45_RATIOS, KLING_4_RATIO_OPTIONS, TUZI_VIDEO_MODEL_CONFIGS, TUZI_VIDEO_MODEL_SHORT_CODES } from './tuzi-video-models';
 import { getViduVideoContract, VIDU_ACTION_LABELS, VIDU_MIX_MODEL, VIDU_MIX_RATIOS } from './vidu-video-models';
 
 /**
@@ -1361,7 +1361,7 @@ const BUILT_IN_VIDEO_MODELS: ModelConfig[] = [
       : config.provider === 'vidu' ? ModelVendor.VIDU : ModelVendor.GEMINI,
     videoDefaults: {
       duration: config.defaultDuration, size: config.defaultSize,
-      aspectRatio: config.sizeOptions.find((option) => option.value === config.defaultSize)?.aspectRatio === 'resolution'
+      aspectRatio: config.id === KLING_45_MODEL ? '16:9' : config.sizeOptions.find((option) => option.value === config.defaultSize)?.aspectRatio === 'resolution'
         ? config.provider === 'wan' || config.provider === 'happywan' || config.provider === 'kling' || config.provider === 'vidu' ? 'adaptive' : '16:9'
         : config.sizeOptions.find((option) => option.value === config.defaultSize)?.aspectRatio || '16:9',
     },
@@ -3070,6 +3070,18 @@ export const VIDEO_PARAMS: ParamConfig[] = [
       { ...common, id: 'size', label: '视频尺寸', shortLabel: '尺寸', valueType: 'enum',
         options: config.sizeOptions.map((option) => ({ value: option.value, label: option.label })), defaultValue: config.defaultSize },
     ];
+    if (config.id === KLING_45_MODEL) {
+      params[1].description = '480p 样片可在任务列表转为 1080p 正片，转正单独计费。';
+      params.push(
+        { ...common, id: 'ratio', label: '视频比例', shortLabel: '比例', valueType: 'enum', defaultValue: '16:9',
+          options: KLING_45_RATIOS.map(value => ({ value, label: value })) },
+        ...['first_frame', 'last_frame'].map((id, i): ParamConfig => ({
+          ...common, id, label: i ? '尾帧 URL' : '首帧 URL', valueType: 'string', advanced: true,
+          description: '填写公网图片直链，或按顺序添加首尾帧附件。尾帧需要同时提供首帧。',
+        })),
+      );
+      return params;
+    }
     if (isHappyWanModel(config.id)) {
       params[0] = { ...params[0], description: '智能时长由模型决定（2–45 秒），按 45 秒预扣；固定时长可控制费用。' };
       params.push(

@@ -1,3 +1,4 @@
+import { KLING_45_MODEL } from '../constants/tuzi-video-models';
 import { assertBananaNativeRoute, NANO_BANANA_3_MODEL_ID } from '../constants/nano-banana';
 import { SubmissionPersistenceError } from './submission-persistence';
 /**
@@ -19,7 +20,7 @@ import {
   extractAudioGenerationResult,
 } from './audio-api-service';
 import { videoAPIService } from './video-api-service';
-import { getHappyWanResultMetadata } from './happywan-video-result';
+import { getTuziVideoResultMetadata } from './tuzi-video-result';
 import { isHappyWanModel } from '../constants/happywan-video-models';
 import { TASK_TIMEOUT } from '../constants/TASK_CONSTANTS';
 import { analytics } from '../utils/umami-analytics';
@@ -393,7 +394,8 @@ class GenerationAPIService {
   ): Promise<string[]> {
     const banana = (params.modelRef?.modelId || params.model) === NANO_BANANA_3_MODEL_ID;
     // Queue tasks store the same original inputs in both representations.
-    if (banana && Array.isArray(params.referenceImages) && params.referenceImages.length) return params.referenceImages;
+    const kling45 = (params.modelRef?.modelId || params.model) === KLING_45_MODEL;
+    if ((banana || kling45) && Array.isArray(params.referenceImages) && params.referenceImages.length) return params.referenceImages;
     const referenceImages: string[] = [];
 
     const uploadedImages = (params as any).uploadedImages as
@@ -402,7 +404,7 @@ class GenerationAPIService {
     if (Array.isArray(uploadedImages)) {
       for (const img of uploadedImages) {
         if (img?.url) {
-          if (img.type === 'url' && !banana && !isHappyWanModel(params.model)) {
+          if (img.type === 'url' && !banana && !kling45 && !isHappyWanModel(params.model)) {
             const imageData = await unifiedCacheService.getImageForAI(img.url);
             referenceImages.push(imageData.value);
           } else {
@@ -793,6 +795,8 @@ class GenerationAPIService {
         format: result.format || 'mp4',
         size: 0,
         duration: result.duration || 0,
+        ...(result.videoTaskId != null ? { videoTaskId: result.videoTaskId } : {}),
+        ...(result.upgradeExpiresAt != null ? { upgradeExpiresAt: result.upgradeExpiresAt } : {}),
         ...(result.lastFrameUrl ? { lastFrameUrl: result.lastFrameUrl } : {}),
         ...(cacheWarning ? { cacheWarning } : {}),
       };
@@ -996,8 +1000,8 @@ class GenerationAPIService {
         url: videoUrl,
         format: 'mp4',
         size: 0,
-        duration: parseInt(result.seconds) || 8,
-        ...getHappyWanResultMetadata(
+        duration: modelName === KLING_45_MODEL ? undefined : parseInt(result.seconds) || 8,
+        ...getTuziVideoResultMetadata(
           modelName,
           result as unknown as Record<string, unknown>,
           taskQueueService.getTask(taskId)?.params.params,
