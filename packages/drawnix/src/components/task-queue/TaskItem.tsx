@@ -1,3 +1,5 @@
+import { KLING_45_MODEL } from '../../constants/tuzi-video-models';
+import { getKlingDraftUpgrade, buildKlingDraftUpgradeParams } from '../../services/kling-45-upgrade';
 import { SunoNativeResultDetails } from '../shared/SunoNativeResultDetails';
 import type { NativeSunoResult } from '../../services/suno-native';
 /**
@@ -8,7 +10,7 @@ import type { NativeSunoResult } from '../../services/suno-native';
  */
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Button, Tag, Checkbox } from 'tdesign-react';
+import { Button, Tag, Checkbox, MessagePlugin } from 'tdesign-react';
 import {
   ImageIcon,
   VideoIcon,
@@ -261,8 +263,10 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(
     const isCompleted = task.status === TaskStatus.COMPLETED;
     const isFailed = task.status === TaskStatus.FAILED;
     const isCancelled = task.status === TaskStatus.CANCELLED;
+    const unknownKlingSubmission = isCancelled && task.type === TaskType.VIDEO &&
+      !task.remoteId && (task.invocationRoute?.modelId || task.params.model) === KLING_45_MODEL;
     const isRetryable =
-      (isFailed || isCancelled) && task.params.agentAnalysis !== true;
+      (isFailed || isCancelled) && !unknownKlingSubmission && task.params.agentAnalysis !== true;
     const pptExplainerStage = task.params.pptExplainer?.stage;
     const pptExplainerDiagnostics = task.params.pptExplainer?.diagnostics || [];
     const latestPptExplainerDiagnostic =
@@ -335,6 +339,11 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(
     const sunoNativeResult = isAudioTask ? (task.result?.analysisData as { sunoNative?: NativeSunoResult } | undefined)?.sunoNative : undefined;
     const sunoV2Result = isAudioTask ? (task.result?.analysisData as { sunoV2?: SunoV2Result } | undefined)?.sunoV2 : undefined;
     const canRegenerateTask = task.type === TaskType.IMAGE;
+    const videoSeconds = task.params.model === KLING_45_MODEL
+      ? task.result?.duration || task.params.seconds || task.params.duration
+      : task.params.seconds;
+    const klingUpgrade = getKlingDraftUpgrade(task);
+    const [upgrading, setUpgrading] = useState(false);
     const h3Upgrade = getMiniMaxH3RegenerationEligibility(task);
     const isPreviewableTask =
       task.type === TaskType.IMAGE ||
@@ -359,7 +368,8 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(
       ? task.result?.title || task.params.prompt || task.result?.chatResponse
       : isLyricsTask
       ? lyricsTitle || lyricsPreview || task.params.prompt
-      : task.result?.title || task.params.title || task.params.prompt;
+      : task.result?.title || task.params.title || task.params.prompt ||
+        (task.params.params?.draft_task_id ? 'Kling 4.5 样片转正' : '');
     const extraParams =
       task.params.params && typeof task.params.params === 'object'
         ? (task.params.params as Record<string, unknown>)
@@ -503,10 +513,10 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(
               {sizeLabel}
             </div>
           )}
-          {task.type === TaskType.VIDEO && task.params.seconds && (
+          {task.type === TaskType.VIDEO && videoSeconds && (
             <div>
               <strong>时长：</strong>
-              {task.params.seconds}秒
+              {videoSeconds}秒
             </div>
           )}
           {task.type === TaskType.VIDEO && task.params.size && (
@@ -794,8 +804,8 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(
                   )}
 
                   {/* Video/Image specific meta as tags */}
-                  {task.type === TaskType.VIDEO && task.params.seconds && (
-                    <Tag variant="outline">{task.params.seconds}s</Tag>
+                  {task.type === TaskType.VIDEO && videoSeconds && (
+                    <Tag variant="outline">{videoSeconds}s</Tag>
                   )}
                   {task.type === TaskType.VIDEO && task.params.size && (
                     <Tag variant="outline">{task.params.size}</Tag>
@@ -1012,6 +1022,33 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(
                     </HoverTip>
                   )}
 
+                  {klingUpgrade && (
+                    <HoverTip content={klingUpgrade.label}>
+                      <span>
+                        <Button
+                          size="small"
+                          variant="text"
+                          icon={<ArrowUpCircleIcon />}
+                          aria-label="转为 1080p 正片"
+                          disabled={Boolean(klingUpgrade.reason) || upgrading}
+                          onClick={async (event) => {
+                            event.stopPropagation();
+                            if (!window.confirm('使用此样片生成 1080p 正片？新任务按实际秒数单独计费，原样片会保留。')) return;
+                            setUpgrading(true);
+                            try {
+                              const { taskQueueService } = await import('../../services/task-queue');
+                              taskQueueService.createTask(buildKlingDraftUpgradeParams(task), TaskType.VIDEO);
+                              MessagePlugin.success('已创建 1080p 正片任务');
+                            } catch (error) {
+                              MessagePlugin.error((error as Error).message);
+                            } finally {
+                              setUpgrading(false);
+                            }
+                          }}
+                        >转正</Button>
+                      </span>
+                    </HoverTip>
+                  )}
                   {h3Upgrade.supported && isCompleted && (
                     <HoverTip content={h3Upgrade.reason}>
                       <span>
@@ -1082,6 +1119,12 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(
               </div>
             </div>
 
+            {unknownKlingSubmission && (
+              <div className="task-item__error">
+                受理结果未知，请先核对供应商任务记录，重新生成可能重复计费。
+              </div>
+            )}
+
             {/* Error Message */}
             {isFailed && task.error && (
               <div className="task-item__error">
@@ -1123,6 +1166,7 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(
     return (
       prev.task.id === next.task.id &&
       prev.task.status === next.task.status &&
+      prev.task.remoteId === next.task.remoteId &&
       prev.task.progress === next.task.progress &&
       prev.task.error?.message === next.task.error?.message &&
       prev.task.result === next.task.result &&

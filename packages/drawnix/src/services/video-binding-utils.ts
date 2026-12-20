@@ -1,4 +1,4 @@
-import { getTuziVideoModelConfig } from '../constants/tuzi-video-models';
+import { KLING_45_MODEL, getTuziVideoModelConfig } from '../constants/tuzi-video-models';
 import { getViduDurationOptions, getViduVideoContract } from '../constants/vidu-video-models';
 import {
   getCompatibleParams,
@@ -841,13 +841,27 @@ function isTransientContentError(error: unknown): boolean {
   );
 }
 
-/** Older polling paths prefer inline URLs, except when Seedance requires authenticated content delivery. */
+export function resolveKling45OutputUrl(payload: Record<string, unknown>, baseUrl: string) {
+  const value = extractInlineVideoUrl(payload);
+  if (!value) return;
+  const output = new URL(value, baseUrl);
+  if (!['https:', 'http:'].includes(output.protocol) || output.username || output.password)
+    throw new Error('Kling 4.5 返回的视频链接无效');
+  // Authenticated /content downloads must use the original provider and remote task ID.
+  if (output.origin === new URL(baseUrl).origin && /\/videos\/[^/]+\/content\/?$/.test(output.pathname)) return;
+  return output.href;
+}
+
+/** Older polling paths prefer inline URLs, except for authenticated content delivery. */
 export async function resolveCompletedVideoUrl(
   payload: Record<string, unknown>,
   params: VideoContentDownload
 ): Promise<string | undefined> {
   const inlineUrl = extractInlineVideoUrl(payload);
   const requestedModel = params.modelId || params.binding?.modelId;
+  if (requestedModel === KLING_45_MODEL)
+    return resolveKling45OutputUrl(payload, params.provider.baseUrl) ||
+      downloadVideoContentToLocalUrl({ ...params, modelId: requestedModel });
   const modelId = isSeedance25ModelId(requestedModel) || typeof payload.model !== 'string'
     ? requestedModel
     : payload.model;

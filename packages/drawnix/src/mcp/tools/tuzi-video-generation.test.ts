@@ -22,6 +22,23 @@ vi.mock('../../services/model-adapters', () => ({
 afterEach(() => vi.clearAllMocks());
 
 describe('Tuzi MCP video generation', () => {
+  it.each(['async', 'queue'] as const)('validates Kling 4.5 before %s dispatch and supports promptless upgrade', async mode => {
+    const model = 'kling-4.5-preview';
+    mocks.generate.mockResolvedValue({ url: 'https://example.org/sample.mp4', videoTaskId: 'task_1' });
+    mocks.create.mockImplementation((params, type) => {
+      expect(validateGenerationParams(params, type).valid).toBe(true);
+      return { id: 'local', params };
+    });
+    const invoke = (args: Record<string, unknown>) => videoGenerationTool.execute({ model, ...args }, { mode });
+    expect((await invoke({ prompt: 'animate', seconds: '4.2' })).success).toBe(false);
+    expect((await invoke({ params: { draft_task_id: 'task_1' }, count: 2 })).success).toBe(false);
+    expect((await invoke({ prompt: 'animate', seconds: '4', params: { draft: true } })).success).toBe(true);
+    expect((await invoke({ params: { draft_task_id: 'task_1' } })).success).toBe(true);
+    const calls = mode === 'async' ? mocks.generate.mock.calls.map(call => call[1]) : mocks.create.mock.calls.map(call => call[0]);
+    expect(calls).toHaveLength(2);
+    expect(calls[0]).toMatchObject({ model, duration: 4, size: '480p' });
+    expect(calls[1]).toMatchObject({ model, prompt: '', size: '1080p', params: { draft_task_id: 'task_1' } });
+  });
   it.each(['happywan', 'happywan-prime'])('preserves %s mixed media and smart duration in async and queue modes', async model => {
     const params = { reference_videos: ['https://media.example.test/a.mp4'], reference_task_type: 'edit', audio: false, return_last_frame: true, output_format: 'mov' };
     mocks.generate.mockResolvedValue({ url: 'https://media.example.test/result.mov', format: 'mov', duration: 7.5, lastFrameUrl: 'https://media.example.test/tail.png' });

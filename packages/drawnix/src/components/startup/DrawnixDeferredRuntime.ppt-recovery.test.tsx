@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   cancelPendingTask: vi.fn(),
   cancelAllPendingTaskRecoveries: vi.fn(),
   observeTaskUpdates: vi.fn(),
+  isTaskExecutionActive: vi.fn(),
 }));
 
 vi.mock('../../hooks/useTaskStorage', () => ({
@@ -59,6 +60,7 @@ vi.mock('../../services/task-queue', () => ({
   taskQueueService: {
     getAllTasks: () => mocks.tasks,
     observeTaskUpdates: mocks.observeTaskUpdates,
+    isTaskExecutionActive: mocks.isTaskExecutionActive,
     updateTaskStatus: vi.fn(),
     getTaskExecutionToken: vi.fn(() => Symbol('task-token')),
     isTaskExecutionTokenCurrent: vi.fn(() => true),
@@ -85,7 +87,7 @@ function createVideoTask(
   };
 }
 
-describe('DrawnixDeferredRuntime PPT recovery routing', () => {
+describe('DrawnixDeferredRuntime video recovery routing', () => {
   beforeEach(() => {
     mocks.tasks = [
       createVideoTask('ppt-without-remote', { pptExplainer: true }),
@@ -120,6 +122,22 @@ describe('DrawnixDeferredRuntime PPT recovery routing', () => {
 
   afterEach(() => {
     cleanup();
+  });
+
+  it('recovers an accepted Kling job only after the live execution ends', async () => {
+    const task = createVideoTask('draft', { remoteId: 'accepted-video' });
+    task.params.model = 'kling-4.5-preview';
+    mocks.tasks = [task];
+    mocks.isTaskExecutionActive.mockReturnValue(true);
+    const { DrawnixDeferredRuntime } = await import('./DrawnixDeferredRuntime');
+    render(<DrawnixDeferredRuntime board={null} value={[]} />);
+    await waitFor(() => expect(mocks.resumePendingTasks).toHaveBeenCalledTimes(1));
+    expect(mocks.resumePendingTasks.mock.calls[0]?.[1]).toEqual([]);
+    mocks.isTaskExecutionActive.mockReturnValue(false);
+    act(() => {
+      mocks.taskListener?.({ type: 'taskUpdated', task, timestamp: Date.now() });
+    });
+    expect(mocks.resumePendingTasks.mock.calls[1]?.[1]).toEqual([task]);
   });
 
   it('keeps both PPT stages out of generic recovery on startup and updates', async () => {

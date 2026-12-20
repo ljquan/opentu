@@ -1,4 +1,4 @@
-import { isVirtualMediaUrl } from '../utils/virtual-media-url';
+import { isPublicHttpMediaUrl, isVirtualMediaUrl } from '../utils/virtual-media-url';
 
 export function isPublicVideoMediaUrl(value: string): boolean {
   try {
@@ -16,6 +16,12 @@ export function isPublicVideoMediaUrl(value: string): boolean {
   } catch {
     return false;
   }
+}
+
+export function isKling45FrameUrl(value: string): boolean {
+  const mime = mediaMimeFromUrl(value);
+  return isPublicVideoMediaUrl(value) && isPublicHttpMediaUrl(value) &&
+    (!mime || mime.startsWith('image/'));
 }
 
 export function mediaMimeFromUrl(value: string): string | undefined {

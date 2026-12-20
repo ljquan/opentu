@@ -4,11 +4,14 @@ import {
   getTuziVideoModelConfig,
   getTuziVideoMediaTypes,
   KLING_4_RATIO_OPTIONS,
+  KLING_45_MODEL,
+  KLING_45_RATIOS,
   normalizeTuziVideoParams,
   OMNI_VIDEO_SIZES,
   type TuziVideoMedia,
 } from '../constants/tuzi-video-models';
 import {
+  isKling45FrameUrl,
   isPublicVideoMediaUrl,
   mediaMimeFromUrl,
   parseVideoMediaData,
@@ -469,6 +472,71 @@ async function buildViduMixRequest(
   return body;
 }
 
+// Kling 4.5 uses the unified video endpoint, with a different wire format from 4.0.
+export function buildKling45Request(request: TuziVideoRequest): {
+  model: string; resolution: string; draft_task_id?: string; prompt?: string; draft?: boolean;
+  first_frame?: string; last_frame?: string; duration?: number; ratio?: string;
+} {
+  const model = KLING_45_MODEL;
+  const p = request.params ?? {};
+  const prompt = optionalText(request.prompt, '提示词');
+  const content = array(p.content, 'content');
+  const references = request.referenceImages ?? [];
+  const media = mediaEntries(model, p);
+  const frames: Record<string, string> = {};
+  const addFrame = (role: unknown, value: unknown) => {
+    const key = choice(role, ['first_frame', 'last_frame'], '帧角色');
+    if (frames[key]) throw new Error('同一帧只能提供一张图片');
+    if (typeof value !== 'string' || !isKling45FrameUrl(value))
+      throw new Error('Kling 4.5 首尾帧需要公网图片 URL');
+    frames[key] = value.trim();
+  };
+  if (['contents', 'settings', 'options', 'watermark', 'input_reference', 'reference_videos', 'reference_audio', 'input_audio', 'input_video', 'reference_images', 'input'].some(key => p[key] != null))
+    throw new Error('Kling 4.5 不支持旧版参数或其他类型的参考素材');
+  if (references.length > 2) throw new Error('Kling 4.5 最多支持首尾两张图片');
+  references.forEach((value, i) => addFrame(i ? 'last_frame' : 'first_frame', value));
+  for (const entry of media) addFrame(entry.type, entry.url);
+  for (const key of ['first_frame', 'first_image', 'last_frame', 'last_image']) {
+    if (p[key] !== undefined && p[key] !== '') addFrame(key.replace('image', 'frame'), p[key]);
+  }
+  let draftId = optionalText(p.draft_task_id, '样片任务 ID');
+  let text = prompt;
+  if (p.content !== undefined) {
+    if (!content.length || prompt || Object.keys(frames).length || draftId)
+      throw new Error('content 不能为空或与提示词、帧、样片任务 ID 混用');
+    for (const item of content) {
+      const entry = record(item, 'content');
+      if (entry.type === 'text' && !text) {
+        text = optionalText(entry.text, 'content.text');
+        if (!text) throw new Error('content 需要文字');
+      } else if (entry.type === 'image_url') {
+        addFrame(entry.role, record(entry.image_url, 'image_url').url);
+      } else if (entry.type === 'draft_task' && content.length === 1) {
+        draftId = optionalText(record(entry.draft_task, 'draft_task').id, '样片任务 ID');
+      } else throw new Error('Kling 4.5 content 类型或数量无效');
+    }
+  }
+  const size = request.size ?? p.size ?? p.resolution;
+  if (size && p.resolution && size !== p.resolution) throw new Error('视频尺寸与分辨率冲突');
+  if (draftId) {
+    if (text || request.duration != null || Object.keys(frames).length || p.ratio != null || p.draft != null ||
+        p.seconds != null || p.duration != null || (size && size !== '1080p'))
+      throw new Error('样片转正仅支持样片任务 ID 和 1080p');
+    return { model, draft_task_id: draftId, resolution: '1080p' };
+  }
+  if (!text) throw new Error('Kling 4.5 需要提示词');
+  if (frames.last_frame && !frames.first_frame) throw new Error('尾帧需要同时提供首帧');
+  const draft = p.draft == null ? size === '480p' : boolean(p.draft, 'draft');
+  const resolution = draft ? '480p' : '1080p';
+  if (size != null && size !== resolution) throw new Error('样片仅支持 480p，正片仅支持 1080p');
+  if ([p.seconds, p.duration, request.duration].filter(value => value != null).length > 1)
+    throw new Error('duration 和 seconds 只能使用一个');
+  const duration = integer(request.duration ?? p.duration ?? p.seconds ?? 5, 4, 45, 'Kling 4.5 视频时长');
+  const ratio = choice(p.ratio ?? '16:9', KLING_45_RATIOS, '视频比例');
+  // Canonicalize content and aliases into the documented top-level representation.
+  return { model, prompt: text, ...frames, duration, ratio, draft, resolution };
+}
+
 /** Single native contract used by main-thread, worker and model adapters. */
 export async function buildTuziVideoRequest(
   request: TuziVideoRequest,
@@ -476,6 +544,7 @@ export async function buildTuziVideoRequest(
 ): Promise<Record<string, unknown> | null> {
   const config = getTuziVideoModelConfig(request.model);
   if (!config) return null;
+  if (config.id === KLING_45_MODEL) return buildKling45Request(request);
   if (isHappyWanModel(request.model)) return buildHappyWanVideoRequest(request, resolve);
   if (config.id === VIDU_MIX_MODEL) return buildViduMixRequest(request, resolve);
   const { model } = request;

@@ -1,3 +1,7 @@
+import { TASK_TIMEOUT } from '../constants/TASK_CONSTANTS';
+import { isKling45FrameUrl } from '../services/tuzi-video-media';
+import type { VideoShot } from '../services/video-analysis-service';
+import { KLING_45_MODEL } from '../constants/tuzi-video-models';
 import { getVideoModelConfig } from '../constants/video-model-config';
 import { waitForTaskCompletion } from '../services/media-executor/task-polling';
 import type { Task } from '../types/task.types';
@@ -116,13 +120,16 @@ export function buildBatchVideoReferenceImages(
   const urls: string[] = [];
   const descriptions: string[] = [];
   const append = (url: string | undefined, description: string) => {
-    if (!url || urls.includes(url)) {
+    if (!url || (model !== KLING_45_MODEL && urls.includes(url))) {
       return;
     }
     urls.push(url);
     descriptions.push(description);
   };
 
+  if (model === KLING_45_MODEL && lastFrameUrl && !firstFrameUrl) {
+    throw new Error('Kling 4.5 尾帧需要同时提供首帧');
+  }
   if (config.imageUpload.mode === 'frames') {
     append(
       firstFrameUrl,
@@ -174,13 +181,57 @@ export function buildBatchVideoReferenceImages(
   };
 }
 
+export interface Kling45BatchFrames {
+  firstFrameUrl: string;
+  lastFrameUrl?: string;
+  extraParams: Record<string, string>;
+}
+
+// Check the whole batch before any billable character, frame or video work.
+// A shared first frame selects a shared pair (end optional) for every shot.
+export function prepareKling45Batch(
+  shots: Pick<VideoShot, 'id' | 'generated_first_frame_url' | 'generated_last_frame_url' |
+    'generated_video_url' | 'last_frame_prompt'>[],
+  params: Record<string, string>
+): Map<string, Kling45BatchFrames> {
+  const { first_frame, last_frame, ...extraParams } = params;
+  const batch = new Map<string, Kling45BatchFrames>();
+  shots.forEach((shot, index) => {
+    if (shot.generated_video_url) return;
+    const first = first_frame || shot.generated_first_frame_url;
+    const ownEnd = shot.last_frame_prompt?.trim();
+    const next = shots[index + 1];
+    const last = last_frame || (first_frame ? undefined :
+      shot.generated_last_frame_url || (!ownEnd ? next?.generated_first_frame_url : undefined));
+    const needsEnd = !first_frame && (ownEnd || next || shot.generated_last_frame_url);
+    if (!first || !isKling45FrameUrl(first)) {
+      throw new Error(`分镜 ${index + 1} 首帧需要公网图片，请在视频高级参数填写首帧 URL。`);
+    }
+    if (last ? !isKling45FrameUrl(last) : needsEnd) {
+      throw new Error(`分镜 ${index + 1} 尾帧需要公网图片，请在视频高级参数填写尾帧 URL。`);
+    }
+    batch.set(shot.id, { firstFrameUrl: first.trim(), lastFrameUrl: last?.trim(), extraParams });
+  });
+  return batch;
+}
+
 export async function waitForBatchVideoTask(
   taskId: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  model?: VideoModel
 ): Promise<{ success: boolean; task?: Task; error?: string }> {
-  return waitForTaskCompletion(taskId, {
+  const kling45 = model === KLING_45_MODEL;
+  const result = await waitForTaskCompletion(taskId, {
     interval: 1000,
-    timeout: 30 * 60 * 1000,
+    timeout: kling45 ? TASK_TIMEOUT.VIDEO : 30 * 60 * 1000,
     signal,
   });
+  // Both batch callers retry failures and recreate missing tasks. A local
+  // timeout or incomplete result cannot establish whether Kling has billed us.
+  if (kling45 && (!result.success || !result.task?.result?.url)) {
+    const reason = result.task?.error?.message || (result.error === 'Polling timeout'
+      ? '等待超时' : '未取得视频');
+    throw new Error(`${reason}，未自动重提，请在任务列表查看原任务。`);
+  }
+  return result;
 }

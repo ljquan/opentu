@@ -1,3 +1,4 @@
+import { KLING_45_MODEL } from '../constants/tuzi-video-models';
 import { FLUX_31_MODEL_ID } from '../constants/flux-31-image';
 import { NANO_BANANA_3_MODEL_ID, usesNanoBananaImageBinding } from '../constants/nano-banana';
 import { isSunoNativeModel } from '../services/suno-native';
@@ -1307,6 +1308,7 @@ function adaptRuntimeModel(model: RemoteModelListItem): ModelConfig | null {
     if (
       GPT_IMAGE_25_MODEL_IDS.includes(staticConfig.id) ||
       GPT_IMAGE_2_MODEL_IDS.includes(staticConfig.id) ||
+      staticConfig.id === KLING_45_MODEL ||
       staticConfig.id === FLUX_31_MODEL_ID ||
       isGPTImage26ModelId(staticConfig.id) ||
       usesNanoBananaImageBinding(staticConfig.id)

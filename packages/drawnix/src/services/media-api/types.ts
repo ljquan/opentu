@@ -102,6 +102,9 @@ export interface ImageGenerationResult {
 export interface VideoGenerationResult {
   /** Optional provider last-frame output. */
   lastFrameUrl?: string;
+  /** Optional Kling 4.5 source ID and upgrade deadline (Unix milliseconds). */
+  videoTaskId?: string;
+  upgradeExpiresAt?: number;
   /** 视频 URL */
   url: string;
   /** 视频格式 */

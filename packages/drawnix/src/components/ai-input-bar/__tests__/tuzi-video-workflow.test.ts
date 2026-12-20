@@ -20,6 +20,18 @@ const createSelection = (
 });
 
 describe('Tuzi input to workflow', () => {
+  it('keeps Kling 4.5 frame order and draft controls without stale task IDs', async () => {
+    const model = 'kling-4.5-preview';
+    const selection = { ...createSelection(), images: ['https://images.example.org/a.png', 'https://images.example.org/b.png'] };
+    const params = getTuziVideoComposerParams(model, { duration: '4', size: '480p', ratio: '3:4', draft_task_id: 'old' });
+    const parsed = parseAIInput('animate', selection, { modelId: model, generationType: 'video', params });
+    const args = convertDirectGenerationToWorkflow(parsed, selection.images).steps[0].args;
+    expect(await buildTuziVideoRequest({ model, prompt: String(args.prompt), duration: String(args.seconds),
+      size: args.size as string, referenceImages: args.referenceImages as string[], params: args.params as Record<string, unknown> }))
+      .toMatchObject({ model, duration: 4, draft: true, resolution: '480p', ratio: '3:4', first_frame: selection.images[0], last_frame: selection.images[1] });
+    const video = parseAIInput('animate', { ...selection, videos: ['https://media.example.org/v.mp4'] }, { modelId: model, generationType: 'video' });
+    expect(() => convertDirectGenerationToWorkflow(video, [])).toThrow('Kling 4.5');
+  });
   it('does not reintroduce hidden native Vidu media when composing from current attachments', async () => {
     const saved = { size: '720p', vidu_action: 'referenceGenerate', images: '["https://old.example.test/a.png"]', sounds: '["https://old.example.test/a.mp3"]', input_reference: 'https://old.example.test/b.png', video_media: '[{"type":"audio","url":"https://old.example.test/b.mp3"}]' };
     const params = getTuziVideoComposerParams('viduq3-mix', saved);

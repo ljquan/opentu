@@ -11,6 +11,7 @@ import { VIDU_MIX_MODEL } from '../../constants/vidu-video-models';
 import { isPublicVideoMediaUrl, mediaMimeFromUrl } from '../../services/tuzi-video-media';
 import { consumeGenerationDraft, getGenerationSlotPositions } from '../../services/generation-node-lifecycle';
 import {
+  KLING_45_MODEL,
   normalizeTuziVideoParams,
   allowsTuziVideoWithoutPrompt,
   getTuziVideoComposerParams,
@@ -4481,6 +4482,10 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
       async (files: File[] | FileList) => {
         const fileList = Array.from(files);
         if (fileList.length === 0) return;
+        if (generationType === 'video' && selectedModel === KLING_45_MODEL) {
+          MessagePlugin.error('Kling 4.5 需要公网图片直链，请在高级参数中填写首帧或尾帧 URL');
+          return;
+        }
         const keepOriginal = readKeepOriginalImageEnabled();
 
         const newContent: SelectedContent[] = [];
@@ -9103,32 +9108,34 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
                   style={{ display: 'none' }}
                 />
 
-                <HoverTip
-                  content={
-                    language === 'zh'
-                      ? (generationType === 'video' && isHappyWanModel(selectedModel) ? '上传图片或音频；视频请粘贴公网链接' : '上传图片或视频')
-                      : (generationType === 'video' && isHappyWanModel(selectedModel) ? 'Upload images or audio; paste a public video URL' : 'Upload images or videos')
-                  }
-                  showArrow={false}
-                >
-                  <button
-                    className="ai-input-bar__upload-btn"
-                    aria-label={
+                {!(generationType === 'video' && selectedModel === KLING_45_MODEL) && (
+                  <HoverTip
+                    content={
                       language === 'zh'
                         ? (generationType === 'video' && isHappyWanModel(selectedModel) ? '上传图片或音频；视频请粘贴公网链接' : '上传图片或视频')
                         : (generationType === 'video' && isHappyWanModel(selectedModel) ? 'Upload images or audio; paste a public video URL' : 'Upload images or videos')
                     }
-                    disabled={isSubmitting}
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                    }}
-                    onClick={handleUploadClick}
-                    data-track="ai_input_click_upload"
+                    showArrow={false}
                   >
-                    <ImageUploadIcon size={18} />
-                  </button>
-                </HoverTip>
+                    <button
+                      className="ai-input-bar__upload-btn"
+                      aria-label={
+                        language === 'zh'
+                          ? (generationType === 'video' && isHappyWanModel(selectedModel) ? '上传图片或音频；视频请粘贴公网链接' : '上传图片或视频')
+                          : (generationType === 'video' && isHappyWanModel(selectedModel) ? 'Upload images or audio; paste a public video URL' : 'Upload images or videos')
+                      }
+                      disabled={isSubmitting}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      }}
+                      onClick={handleUploadClick}
+                      data-track="ai_input_click_upload"
+                    >
+                      <ImageUploadIcon size={18} />
+                    </button>
+                  </HoverTip>
+                )}
 
                 <HoverTip
                   content={

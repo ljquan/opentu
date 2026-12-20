@@ -3,7 +3,7 @@ import { isHappyWanModel } from '../../constants/happywan-video-models';
 import { FLUX_31_MODEL_ID, FLUX_31_GENERATION_SCHEMA, FLUX_31_EDIT_SCHEMA, FLUX_31_MAX_REFERENCES } from '../../constants/flux-31-image';
 import { NANO_BANANA_3_MODEL_ID, usesNanoBananaImageBinding } from '../../constants/nano-banana';
 import { isWanImageModel, WAN_IMAGE_REQUEST_SCHEMA } from '../../constants/wan-image';
-import { getTuziVideoModelConfig } from '../../constants/tuzi-video-models';
+import { getTuziVideoModelConfig, KLING_45_MODEL } from '../../constants/tuzi-video-models';
 import { getSunoNativeAction, isSunoNativeModel } from '../suno-native';
 import {
   SEEDREAM_FLASH_MODEL_ID,
@@ -152,7 +152,7 @@ function isKlingO1Model(model: ModelConfig): boolean {
 }
 
 function isStandardKlingVideoModel(model: ModelConfig): boolean {
-  if (model.type !== 'video' || isKlingO1Model(model) || model.id.toLowerCase() === 'kling-4.0') {
+  if (model.type !== 'video' || isKlingO1Model(model) || getTuziVideoModelConfig(model.id)?.provider === 'kling') {
     return false;
   }
 
@@ -789,7 +789,7 @@ function inferVideoBindings(
             video: {
               allowedDurations: [...tuziConfig.durationOptions.map((option) => option.value), ...(model.id === 'wan3.0-video' ? ['-1'] : [])],
               defaultDuration: tuziConfig.defaultDuration,
-              durationField: model.id === 'wan3.0-video' || isHappyWanModel(model.id) || tuziConfig.provider === 'vidu' ? 'duration' : 'seconds',
+              durationField: model.id === 'wan3.0-video' || isHappyWanModel(model.id) || tuziConfig.provider === 'vidu' || model.id === KLING_45_MODEL ? 'duration' : 'seconds',
               strictDurationValidation: true,
               downloadPathTemplate: '/videos/{taskId}/content',
             },
@@ -979,6 +979,8 @@ export function inferBindingsForProviderModel(
       }),
     ];
   }
+  // Override stale category and legacy Kling endpoint hints from provider catalogs.
+  if (model.id === KLING_45_MODEL) return inferVideoBindings(profile, { ...model, type: 'video' });
   let bindings: ProviderModelBinding[];
   // Native Suno IDs remain audio even in stale catalogs marked as chat models.
   if (isSunoNativeModel(model.id) || isSunoV2Model(model.id)) model = { ...model, type: 'audio' };

@@ -179,6 +179,12 @@ export type ProgressCallback = (progress: ExecutionProgress) => void;
 export interface ExecutionOptions {
   /** 进度回调 */
   onProgress?: ProgressCallback;
+  /** 服务端已受理，在异步落盘前同步内存中的任务标识。 */
+  onVideoSubmitted?: (
+    remoteId: string,
+    invocationRoute: TaskInvocationRouteSnapshot,
+    apiRequestId?: string
+  ) => void;
   /** 图片正式提交请求即将发出。 */
   onSubmissionAttempt?: (
     invocationRoute?: TaskInvocationRouteSnapshot

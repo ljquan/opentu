@@ -219,6 +219,26 @@ describe('reference image transport fidelity', () => {
 });
 
 describe('pollVideoStatus', () => {
+  it('keeps querying the same Kling 4.5 draft after ten minutes', async () => {
+    const { pollVideoStatus } = await import('./fallback-utils');
+    vi.useFakeTimers();
+    try {
+      let polls = 0;
+      providerSend.mockImplementation(async () => Response.json(++polls <= 120
+        ? { status: 'in_progress', progress: 91 }
+        : { id: 'draft', status: 'completed', seconds: '4', video_url: '/media/draft.mp4' }));
+      const result = pollVideoStatus('draft', {
+        apiKey: 'test', baseUrl: 'https://video.example.test', model: 'kling-4.5-preview',
+      }, vi.fn());
+      await vi.advanceTimersByTimeAsync(600000);
+      await expect(result).resolves.toMatchObject({ url: 'https://video.example.test/media/draft.mp4', duration: 4 });
+      expect(providerSend).toHaveBeenCalledTimes(121);
+      for (const [, request] of providerSend.mock.calls)
+        expect(request).toMatchObject({ method: 'GET', path: '/videos/draft', baseUrlStrategy: 'ensure-v1' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it.each(['happywan', 'happywan-prime'])('recovers %s MOV and tail metadata without another submission', async model => {
     providerSend.mockResolvedValue(Response.json({ status: 'completed', video_url: 'https://media.example.test/result.mov', duration: 7.5, metadata: { last_frame_url: '/tail.png' } }));
     const { pollVideoStatus } = await import('./fallback-utils');

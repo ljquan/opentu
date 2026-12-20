@@ -295,6 +295,9 @@ export type TaskResultVisibility = 'user' | 'internal';
 export interface TaskResult {
   /** Optional last-frame URL returned by HappyWan. */
   lastFrameUrl?: string;
+  /** Optional Kling 4.5 source ID and upgrade deadline (Unix milliseconds). */
+  videoTaskId?: string;
+  upgradeExpiresAt?: number;
   /** URL to the generated content */
   url: string;
   /** Multiple URLs when API returns more than one asset */

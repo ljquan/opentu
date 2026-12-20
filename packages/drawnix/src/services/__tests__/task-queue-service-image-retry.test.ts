@@ -2296,6 +2296,134 @@ describe('task-queue-service image edit retry persistence', () => {
     expect(mocks.generateVideo).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['EXECUTION_ERROR', 'Failed to fetch', false],
+    ['VIDEO_CONTENT_PROXY_UNAVAILABLE', '代理暂不可用', true],
+    ['EXECUTION_ERROR', '视频内容下载失败: 502 - Bad Gateway', false],
+  ] as const)('resumes accepted Kling 4.5 tasks without resubmitting (%s, %s)', async (code, message, upgrade) => {
+    const { taskQueueService, mocks, storedTasks } = await setupTaskQueueServiceHarness([]);
+    const model = 'kling-4.5-preview';
+    const modelRef = { profileId: 'original-profile', modelId: model };
+    const task: Task = {
+      id: 'kling-retry',
+      type: TaskType.VIDEO,
+      status: TaskStatus.FAILED,
+      remoteId: 'accepted-video',
+      apiRequestId: 'submission-id',
+      params: {
+        prompt: upgrade ? '' : 'test', model, modelRef,
+        ...(upgrade ? { params: { draft_task_id: 'original-draft' } } : {}),
+      },
+      createdAt: 1, updatedAt: 1, error: { code, message },
+    };
+    taskQueueService.trackExternalTask(clone(task));
+    taskQueueService.retryTask(task.id);
+    taskQueueService.retryTask(task.id);
+    await taskQueueService.waitForTaskPersistence(task.id);
+    const expected = {
+      status: TaskStatus.PROCESSING,
+      executionPhase: TaskExecutionPhase.POLLING,
+      remoteId: 'accepted-video',
+      apiRequestId: 'submission-id',
+      invocationRoute: { modelRef },
+    };
+    expect(taskQueueService.getTask(task.id)).toMatchObject(expected);
+    expect(storedTasks.get(task.id)).toMatchObject(expected);
+    expect(taskQueueService.isTaskExecutionActive(task.id)).toBe(false);
+    expect(mocks.generateVideo).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['draft', 'offline'], ['upgrade', 'offline'],
+    ['draft', 'cancel'], ['upgrade', 'cancel'],
+    ['draft', 'late'], ['upgrade', 'late'],
+  ])('retains a live Kling %s submission across %s and retry', async (kind, interruption) => {
+    const { taskQueueService, mocks, storedTasks } = await setupTaskQueueServiceHarness([]);
+    vi.doMock('../media-executor/llm-api-logger', () => ({
+      startLLMApiLog: vi.fn(), failLLMApiLog: vi.fn(),
+    }));
+    const { taskStorageWriter } = await import('../media-executor/task-storage-writer');
+    taskStorageWriter.updateRemoteId = vi.fn(async (id, remoteId, invocationRoute) => {
+      storedTasks.set(id, { ...storedTasks.get(id)!, remoteId, invocationRoute });
+      return true;
+    });
+    const { executeVideoViaAdapter } = await import('../media-executor/fallback-adapter-routes');
+    const generateVideo = vi.fn(async (_context, request) => {
+      if (interruption === 'late' && mocks.generateVideo.mock.calls.length === 1) {
+        taskQueueService.cancelTask(task.id);
+        taskQueueService.retryTask(task.id);
+      }
+      await request.params.onSubmitted('accepted-video', 'original-submit');
+      request.params.onProgress(0);
+      expect(taskQueueService.getTask(task.id)?.executionPhase).toBe(TaskExecutionPhase.POLLING);
+      request.params.onProgress(43);
+      if (interruption === 'cancel') {
+        taskQueueService.cancelTask(task.id);
+      }
+      throw new TypeError('Failed to fetch');
+    });
+    mocks.generateVideo.mockImplementation(async (params, options) => {
+      await taskQueueService.waitForTaskPersistence(params.taskId);
+      return executeVideoViaAdapter(params.taskId, { id: 'video', generateVideo } as any, params, options);
+    });
+    const task = taskQueueService.createTask({
+      model: 'kling-4.5-preview',
+      ...(kind === 'draft' ? { prompt: 'test', size: '480p' } :
+        { prompt: '', size: '1080p', params: { draft_task_id: 'original-draft' } }),
+    }, TaskType.VIDEO);
+    const status = interruption === 'offline' ? TaskStatus.FAILED : TaskStatus.CANCELLED;
+    await vi.waitFor(() => expect(taskQueueService.getTask(task.id)?.status).toBe(status));
+    await taskQueueService.waitForTaskPersistence(task.id);
+    const accepted = { status, remoteId: 'accepted-video', apiRequestId: 'original-submit' };
+    expect(taskQueueService.getTask(task.id)).toMatchObject(accepted);
+    expect(storedTasks.get(task.id)).toMatchObject(accepted);
+    taskQueueService.retryTask(task.id);
+    await flushAsyncWork();
+    expect(taskQueueService.getTask(task.id)?.executionPhase).toBe(TaskExecutionPhase.POLLING);
+    expect(generateVideo).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not resurrect a deleted Kling task when its acknowledgement arrives late', async () => {
+    const { taskQueueService, mocks, storedTasks } = await setupTaskQueueServiceHarness([]);
+    let acknowledge!: () => void;
+    mocks.generateVideo.mockImplementationOnce(async (params, options) => {
+      await new Promise<void>(resolve => {
+        acknowledge = () => {
+          options.onVideoSubmitted('late', { modelId: params.model });
+          resolve();
+        };
+      });
+    });
+    const task = taskQueueService.createTask({ model: 'kling-4.5-preview', prompt: 'test' }, TaskType.VIDEO);
+    await vi.waitFor(() => expect(acknowledge).toBeTypeOf('function'));
+    taskQueueService.cancelTask(task.id);
+    taskQueueService.deleteTask(task.id);
+    acknowledge();
+    await flushAsyncWork();
+    expect(taskQueueService.getTask(task.id)).toBeUndefined();
+    expect(storedTasks.has(task.id)).toBe(false);
+  });
+
+  it('hands accepted Kling jobs to recovery after the live adapter releases ownership', async () => {
+    const { taskQueueService, mocks } = await setupTaskQueueServiceHarness([]);
+    const { SubmissionPersistenceError } = await import('../submission-persistence');
+    mocks.generateVideo.mockRejectedValueOnce(new SubmissionPersistenceError('accepted-video'));
+    const recover = vi.fn();
+    const subscription = taskQueueService.observeTaskUpdates().subscribe(({ type, task }) => {
+      if (type === 'taskUpdated' && task.status === TaskStatus.PROCESSING &&
+          task.remoteId && !taskQueueService.isTaskExecutionActive(task.id)) {
+        recover(task.remoteId);
+      }
+    });
+    try {
+      taskQueueService.createTask({ model: 'kling-4.5-preview', prompt: 'test' }, TaskType.VIDEO);
+      await vi.waitFor(() => expect(recover).toHaveBeenCalledWith('accepted-video'));
+      expect(mocks.generateVideo).toHaveBeenCalledTimes(1);
+    } finally {
+      subscription.unsubscribe();
+    }
+  });
+
   it('clears the previous API submission ID when retrying an ordinary video', async () => {
     const { taskQueueService } = await setupTaskQueueServiceHarness([
       TaskStatus.COMPLETED,

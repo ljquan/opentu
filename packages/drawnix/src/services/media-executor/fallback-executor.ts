@@ -1,3 +1,4 @@
+import { KLING_45_MODEL } from '../../constants/tuzi-video-models';
 import { assertBananaNativeRoute } from '../../constants/nano-banana';
 import { isHappyWanModel } from '../../constants/happywan-video-models';
 import { readGenerationApiError, toGenerationTaskError } from '../../utils/generation-error-details';
@@ -847,7 +848,7 @@ export class FallbackMediaExecutor implements IMediaExecutor {
       model = 'veo3',
       modelRef,
       duration,
-      size = '1280x720',
+      size = model === KLING_45_MODEL ? undefined : '1280x720',
     } = params;
     const invocationRoute = createTaskInvocationRouteSnapshot(
       'video',
@@ -858,7 +859,8 @@ export class FallbackMediaExecutor implements IMediaExecutor {
     const durationEncodedInModel = (m?: string | null) =>
       Boolean(m && m.startsWith('sora-2-'));
     const shouldSkipSeconds = durationEncodedInModel(model);
-    const secondsToSend = shouldSkipSeconds ? undefined : duration ?? '8';
+    const secondsToSend = shouldSkipSeconds || (model === KLING_45_MODEL && params.params?.draft_task_id)
+      ? undefined : duration ?? (model === KLING_45_MODEL ? '5' : '8');
 
     assertCurrentExecutionAttempt(options);
     await taskStorageWriter.updateStatus(
@@ -958,6 +960,7 @@ export class FallbackMediaExecutor implements IMediaExecutor {
           apiRequestId = id;
         }
       );
+      if (videoId) options?.onVideoSubmitted?.(videoId, invocationRoute, apiRequestId);
       assertCurrentExecutionAttempt(options);
 
       if (!videoId) {
@@ -1055,7 +1058,9 @@ export class FallbackMediaExecutor implements IMediaExecutor {
               url: cachedVidUrl,
               format: result.format || 'mp4',
               size: 0,
-              duration: isHappyWanModel(params.model) ? result.duration : duration ? parseInt(duration, 10) : undefined,
+              duration: isHappyWanModel(params.model) || params.model === KLING_45_MODEL ? result.duration : duration ? parseInt(duration, 10) : undefined,
+              ...(result.videoTaskId != null ? { videoTaskId: result.videoTaskId } : {}),
+              ...(result.upgradeExpiresAt != null ? { upgradeExpiresAt: result.upgradeExpiresAt } : {}),
               ...(result.lastFrameUrl ? { lastFrameUrl: result.lastFrameUrl } : {}),
               ...(cacheWarning ? { cacheWarning } : {}),
             },
@@ -1738,7 +1743,9 @@ export class FallbackMediaExecutor implements IMediaExecutor {
         url: cachedVidUrl,
         format: result.format || 'mp4',
         size: 0,
-        duration: isHappyWanModel(task.params.model) ? result.duration : duration ? parseInt(duration, 10) : undefined,
+        duration: isHappyWanModel(task.params.model) || task.params.model === KLING_45_MODEL ? result.duration : duration ? parseInt(duration, 10) : undefined,
+        ...(result.videoTaskId != null ? { videoTaskId: result.videoTaskId } : {}),
+        ...(result.upgradeExpiresAt != null ? { upgradeExpiresAt: result.upgradeExpiresAt } : {}),
         ...(result.lastFrameUrl ? { lastFrameUrl: result.lastFrameUrl } : {}),
         resultVisibility:
           task.params.resultVisibility === 'internal'

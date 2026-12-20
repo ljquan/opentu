@@ -1,3 +1,4 @@
+import { KLING_45_MODEL } from '../constants/tuzi-video-models';
 /**
  * Task Queue Service
  *
@@ -528,6 +529,9 @@ class TaskQueueService {
   private blockedTaskIds = new Set<string>();
   private tasksWithStrippedParams = new Set<string>();
   private taskExecutionTokens = new Map<string, symbol>();
+  // Match a late submission receipt to its exact cancelled attempt, even if
+  // the same local ID has since been restored or replaced.
+  private cancelledKlingAttempts = new WeakMap<AbortController, symbol>();
 
   private constructor() {
     this.tasks = new Map();
@@ -893,6 +897,7 @@ class TaskQueueService {
     this.taskAbortControllers.set(task.id, abortController);
     const { signal } = abortController;
     let shouldNotifyRecoveryAfterExecution = false;
+    let acceptedVideoForRecovery: Task | undefined;
 
     try {
       if (
@@ -1216,6 +1221,30 @@ class TaskQueueService {
       const executionOptions = {
         signal,
         isCurrentAttempt: isCurrentExecutionAttempt,
+        onVideoSubmitted: (
+          remoteId: string,
+          invocationRoute: NonNullable<Task['invocationRoute']>,
+          apiRequestId?: string
+        ) => {
+          if (!remoteId || (invocationRoute.modelId || task.params.model) !== KLING_45_MODEL) return;
+          if (!isCurrentExecutionAttempt()) {
+            const token = this.cancelledKlingAttempts.get(abortController);
+            const cancelled = this.tasks.get(task.id);
+            if (token && this.isTaskExecutionTokenCurrent(task.id, token) &&
+                cancelled?.status === TaskStatus.CANCELLED && !cancelled.remoteId) {
+              this.updateTaskStatus(task.id, TaskStatus.CANCELLED, {
+                remoteId, apiRequestId, invocationRoute, executionPhase: TaskExecutionPhase.POLLING,
+              });
+            }
+            return;
+          }
+          // A cancel or error can persist the in-memory task before the next
+          // storage read. Never let it overwrite an accepted job with an empty ID.
+          this.updateTaskStatus(task.id, TaskStatus.PROCESSING, {
+            remoteId, apiRequestId, invocationRoute,
+            executionPhase: TaskExecutionPhase.POLLING,
+          }, { persist: false });
+        },
         onSubmissionAttempt: async (
           invocationRoute?: Task['invocationRoute']
         ) => {
@@ -1264,7 +1293,11 @@ class TaskQueueService {
               progress: progress.progress,
               updatedAt: Date.now(),
               ...(progress.phase && {
-                executionPhase: progress.phase as Task['executionPhase'],
+                executionPhase:
+                  progress.phase === 'submitting' && localTask.remoteId &&
+                  localTask.params.model === KLING_45_MODEL
+                    ? TaskExecutionPhase.POLLING
+                    : progress.phase as Task['executionPhase'],
               }),
             };
             this.tasks.set(task.id, updatedTask);
@@ -1627,7 +1660,12 @@ class TaskQueueService {
           };
           this.tasks.set(task.id, acceptedTask);
           this.persistTask(acceptedTask);
-          this.emitEvent('taskUpdated', acceptedTask);
+          if (task.type === TaskType.VIDEO &&
+              (task.invocationRoute?.modelId || task.params.model) === KLING_45_MODEL) {
+            acceptedVideoForRecovery = acceptedTask;
+          } else {
+            this.emitEvent('taskUpdated', acceptedTask);
+          }
           return;
         }
         if (task.type === TaskType.IMAGE && submissionRequestId) {
@@ -1668,6 +1706,10 @@ class TaskQueueService {
       await this.repersistCancelledTask(task.id, submissionRequestId);
       if (this.executingTasks.get(task.id) === abortController) {
         this.executingTasks.delete(task.id);
+      }
+      // Startup recovery skips tasks still owned by a live adapter.
+      if (acceptedVideoForRecovery && this.tasks.get(task.id) === acceptedVideoForRecovery) {
+        this.emitEvent('taskUpdated', acceptedVideoForRecovery);
       }
       if (shouldNotifyRecoveryAfterExecution) {
         const recoveryTask = this.tasks.get(task.id);
@@ -2930,8 +2972,13 @@ class TaskQueueService {
     } else {
       this.updateTaskStatus(taskId, TaskStatus.CANCELLED, cancellationUpdates);
     }
+    const active = this.executingTasks.get(taskId);
+    const cancelledToken = this.renewTaskExecutionToken(taskId);
+    if (active && task.type === TaskType.VIDEO && !task.remoteId &&
+        (task.invocationRoute?.modelId || task.params.model) === KLING_45_MODEL) {
+      this.cancelledKlingAttempts.set(active, cancelledToken);
+    }
     this.abortTaskExecution(taskId);
-    this.renewTaskExecutionToken(taskId);
     imageGenerationRecoveryService.stop(taskId);
     if (pptExplainerState) {
       const cancelledTask = this.tasks.get(taskId);
@@ -2971,6 +3018,11 @@ class TaskQueueService {
       return;
     }
 
+    // The provider may still accept a POST after local cancellation.
+    if (task.status === TaskStatus.CANCELLED && task.type === TaskType.VIDEO &&
+        !task.remoteId && (task.invocationRoute?.modelId || task.params.model) === KLING_45_MODEL) {
+      return;
+    }
     const canRetryCompleted =
       options.allowCompleted && task.status === TaskStatus.COMPLETED;
     const hasPptExplainerState = Boolean(task.params?.pptExplainer);
@@ -3108,7 +3160,15 @@ class TaskQueueService {
       isSeedance25ModelId(existingRouteModelRef?.modelId || nextParams.model) &&
       (task.error?.code === 'VIDEO_CONTENT_PROXY_UNAVAILABLE' ||
         /^视频内容下载失败: 502\b/.test(task.error?.message || ''));
-    const retryRemoteId = resumeVideoDownload ? task.remoteId : pptExplainerRemoteId;
+    // Once Kling has accepted a paid job, retry may only query that job.
+    // An upgrade has its own remoteId, distinct from the original draft ID.
+    const resumeAcceptedVideo = resumeVideoDownload || (
+      task.type === TaskType.VIDEO &&
+      !canRetryCompleted &&
+      Boolean(task.remoteId) &&
+      (existingRouteModelRef?.modelId || nextParams.modelRef?.modelId || nextParams.model) === KLING_45_MODEL
+    );
+    const retryRemoteId = resumeAcceptedVideo ? task.remoteId : pptExplainerRemoteId;
     const retryParams =
       task.type === TaskType.IMAGE
         ? createImageSubmissionParams(nextParams, generateTaskId())
@@ -3154,7 +3214,7 @@ class TaskQueueService {
 
     // Execute task after retry
     const updatedTask = this.tasks.get(taskId);
-    if (updatedTask && !pptExplainerState && !resumeVideoDownload) {
+    if (updatedTask && !pptExplainerState && !resumeAcceptedVideo) {
       this.executeTask(updatedTask).catch((error) => {
         console.error('[TaskQueueService] Retry execution error:', error);
       });

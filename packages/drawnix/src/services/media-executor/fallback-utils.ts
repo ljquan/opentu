@@ -1,4 +1,6 @@
-import { getHappyWanResultMetadata, type HappyWanResultMetadata } from '../happywan-video-result';
+import { TASK_TIMEOUT } from '../../constants/TASK_CONSTANTS';
+import { KLING_45_MODEL } from '../../constants/tuzi-video-models';
+import { getTuziVideoResultMetadata, type TuziVideoResultMetadata } from '../tuzi-video-result';
 /**
  * Fallback Executor 辅助函数
  *
@@ -159,9 +161,11 @@ export async function pollVideoStatus(
   onProgress: (progress: number) => void,
   signal?: AbortSignal,
   isCurrentAttempt: () => boolean = () => true
-): Promise<{ url: string } & HappyWanResultMetadata> {
-  const maxAttempts = 120; // 最多轮询 10 分钟
+): Promise<{ url: string } & TuziVideoResultMetadata> {
+  // Even a 4-second draft may take over ten minutes. Match main-thread polling.
+  const kling45 = config.model === KLING_45_MODEL;
   const interval = 5000; // 5 秒轮询间隔
+  const maxAttempts = kling45 ? Math.ceil(TASK_TIMEOUT.VIDEO / interval) : 120;
   const maxConsecutiveErrors = 3; // 连续 HTTP 错误超过此数才放弃
   let consecutiveErrors = 0;
   const isMiniMaxH3 = isMiniMaxH3Model(config.model);
@@ -199,7 +203,7 @@ export async function pollVideoStatus(
           path: statusPath,
           baseUrlStrategy: isMiniMaxH3
             ? 'trim-v1'
-            : config.binding?.baseUrlStrategy,
+            : kling45 ? 'ensure-v1' : config.binding?.baseUrlStrategy,
           method: 'GET',
           signal,
         }
@@ -269,7 +273,7 @@ export async function pollVideoStatus(
       if (!url) {
         throw new Error('No video URL in completed response');
       }
-      return { url, ...getHappyWanResultMetadata(config.model || data.model, data, config.params, config.baseUrl) };
+      return { url, ...getTuziVideoResultMetadata(config.model || data.model, data, config.params, config.baseUrl) };
     }
 
     if (status === 'failed' || status === 'error') {

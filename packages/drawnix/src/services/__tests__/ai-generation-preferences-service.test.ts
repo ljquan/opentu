@@ -15,6 +15,17 @@ vi.hoisted(() => {
 });
 
 describe('ai-generation-preferences-service', () => {
+  it('keeps Kling 4.5 preferences scoped without reusing frames or charging for a saved upgrade', async () => {
+    const service = await import('../ai-generation-preferences-service');
+    const model = 'kling-4.5-preview';
+    const fields = { size: '480p', duration: '4', ratio: '4:3' };
+    const params = { ...fields, first_frame: 'https://example.org/start.png', draft_task_id: 'task_old' };
+    service.saveScopedAIInputModelParams('video', model, params, 'a::' + model);
+    expect(service.loadScopedAIInputModelParams('video', model, 'a::' + model)).toEqual(fields);
+    expect(service.loadScopedAIInputModelParams('video', model, 'b::' + model, params)).toEqual({});
+    service.saveAIVideoToolPreferences({ currentModel: model, currentSelectionKey: 'a::' + model, extraParams: params, ...fields });
+    expect(service.loadScopedAIVideoToolPreferences(model, 'a::' + model).extraParams).toEqual({ ratio: '4:3' });
+  });
   it.each(['happywan', 'happywan-prime'])('isolates %s actions and materials by model and provider', async model => {
     const service = await import('../ai-generation-preferences-service');
     const params = { size: '480P', duration: '-1', audio: 'false', reference_task_type: 'edit', reference_videos: '["https://media.example.test/a.mp4"]', seed: '0', prompt_extend: 'true' };

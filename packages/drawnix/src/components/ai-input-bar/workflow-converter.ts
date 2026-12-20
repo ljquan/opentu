@@ -1,5 +1,5 @@
 import { isHappyWanModel } from '../../constants/happywan-video-models';
-import { getTuziVideoModelConfig, type TuziVideoMedia } from '../../constants/tuzi-video-models';
+import { KLING_45_MODEL, getTuziVideoModelConfig, type TuziVideoMedia } from '../../constants/tuzi-video-models';
 import type { TaskError } from '../../types/shared/core.types';
 import { isSunoNativeModel, getSunoNativeAction } from '../../services/suno-native';
 /**
@@ -532,6 +532,8 @@ export function convertDirectGenerationToWorkflow(
           if (videoParams.reference_mode === 'frames') throw new Error('视频或音频参考需要切换到混合参考模式');
           videoParams.reference_mode = 'mixed';
           entries.push(...(selection?.videos || []).map((url) => ({ type: 'reference_videos', url })), ...(selection?.audios || []).map((url) => ({ type: 'reference_audio', url })));
+        } else if (modelId === KLING_45_MODEL) {
+          throw new Error('Kling 4.5 仅支持首尾帧图片，不支持视频或音频参考');
         } else if (modelId === 'kling-4.0') {
           if (selection?.audios?.length) throw new Error('Kling 音色参考需要填写已有音色 ID');
           entries.push(...(selection?.videos || []).map((url) => ({ type: 'feature_video', url })));
