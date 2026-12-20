@@ -2336,6 +2336,7 @@ describe('task-queue-service image edit retry persistence', () => {
   it.each([
     ['draft', 'offline'], ['upgrade', 'offline'],
     ['draft', 'cancel'], ['upgrade', 'cancel'],
+    ['draft', 'late'], ['upgrade', 'late'],
   ])('retains a live Kling %s submission across %s and retry', async (kind, interruption) => {
     const { taskQueueService, mocks, storedTasks } = await setupTaskQueueServiceHarness([]);
     vi.doMock('../media-executor/llm-api-logger', () => ({
@@ -2348,6 +2349,10 @@ describe('task-queue-service image edit retry persistence', () => {
     });
     const { executeVideoViaAdapter } = await import('../media-executor/fallback-adapter-routes');
     const generateVideo = vi.fn(async (_context, request) => {
+      if (interruption === 'late' && mocks.generateVideo.mock.calls.length === 1) {
+        taskQueueService.cancelTask(task.id);
+        taskQueueService.retryTask(task.id);
+      }
       await request.params.onSubmitted('accepted-video', 'original-submit');
       request.params.onProgress(0);
       expect(taskQueueService.getTask(task.id)?.executionPhase).toBe(TaskExecutionPhase.POLLING);
@@ -2366,7 +2371,7 @@ describe('task-queue-service image edit retry persistence', () => {
       ...(kind === 'draft' ? { prompt: 'test', size: '480p' } :
         { prompt: '', size: '1080p', params: { draft_task_id: 'original-draft' } }),
     }, TaskType.VIDEO);
-    const status = interruption === 'cancel' ? TaskStatus.CANCELLED : TaskStatus.FAILED;
+    const status = interruption === 'offline' ? TaskStatus.FAILED : TaskStatus.CANCELLED;
     await vi.waitFor(() => expect(taskQueueService.getTask(task.id)?.status).toBe(status));
     await taskQueueService.waitForTaskPersistence(task.id);
     const accepted = { status, remoteId: 'accepted-video', apiRequestId: 'original-submit' };
@@ -2376,6 +2381,27 @@ describe('task-queue-service image edit retry persistence', () => {
     await flushAsyncWork();
     expect(taskQueueService.getTask(task.id)?.executionPhase).toBe(TaskExecutionPhase.POLLING);
     expect(generateVideo).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not resurrect a deleted Kling task when its acknowledgement arrives late', async () => {
+    const { taskQueueService, mocks, storedTasks } = await setupTaskQueueServiceHarness([]);
+    let acknowledge!: () => void;
+    mocks.generateVideo.mockImplementationOnce(async (params, options) => {
+      await new Promise<void>(resolve => {
+        acknowledge = () => {
+          options.onVideoSubmitted('late', { modelId: params.model });
+          resolve();
+        };
+      });
+    });
+    const task = taskQueueService.createTask({ model: 'kling-4.5-preview', prompt: 'test' }, TaskType.VIDEO);
+    await vi.waitFor(() => expect(acknowledge).toBeTypeOf('function'));
+    taskQueueService.cancelTask(task.id);
+    taskQueueService.deleteTask(task.id);
+    acknowledge();
+    await flushAsyncWork();
+    expect(taskQueueService.getTask(task.id)).toBeUndefined();
+    expect(storedTasks.has(task.id)).toBe(false);
   });
 
   it('hands accepted Kling jobs to recovery after the live adapter releases ownership', async () => {

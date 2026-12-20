@@ -529,6 +529,9 @@ class TaskQueueService {
   private blockedTaskIds = new Set<string>();
   private tasksWithStrippedParams = new Set<string>();
   private taskExecutionTokens = new Map<string, symbol>();
+  // Match a late submission receipt to its exact cancelled attempt, even if
+  // the same local ID has since been restored or replaced.
+  private cancelledKlingAttempts = new WeakMap<AbortController, symbol>();
 
   private constructor() {
     this.tasks = new Map();
@@ -1223,8 +1226,18 @@ class TaskQueueService {
           invocationRoute: NonNullable<Task['invocationRoute']>,
           apiRequestId?: string
         ) => {
-          if (!isCurrentExecutionAttempt() || !remoteId ||
-              (invocationRoute.modelId || task.params.model) !== KLING_45_MODEL) return;
+          if (!remoteId || (invocationRoute.modelId || task.params.model) !== KLING_45_MODEL) return;
+          if (!isCurrentExecutionAttempt()) {
+            const token = this.cancelledKlingAttempts.get(abortController);
+            const cancelled = this.tasks.get(task.id);
+            if (token && this.isTaskExecutionTokenCurrent(task.id, token) &&
+                cancelled?.status === TaskStatus.CANCELLED && !cancelled.remoteId) {
+              this.updateTaskStatus(task.id, TaskStatus.CANCELLED, {
+                remoteId, apiRequestId, invocationRoute, executionPhase: TaskExecutionPhase.POLLING,
+              });
+            }
+            return;
+          }
           // A cancel or error can persist the in-memory task before the next
           // storage read. Never let it overwrite an accepted job with an empty ID.
           this.updateTaskStatus(task.id, TaskStatus.PROCESSING, {
@@ -2959,8 +2972,13 @@ class TaskQueueService {
     } else {
       this.updateTaskStatus(taskId, TaskStatus.CANCELLED, cancellationUpdates);
     }
+    const active = this.executingTasks.get(taskId);
+    const cancelledToken = this.renewTaskExecutionToken(taskId);
+    if (active && task.type === TaskType.VIDEO && !task.remoteId &&
+        (task.invocationRoute?.modelId || task.params.model) === KLING_45_MODEL) {
+      this.cancelledKlingAttempts.set(active, cancelledToken);
+    }
     this.abortTaskExecution(taskId);
-    this.renewTaskExecutionToken(taskId);
     imageGenerationRecoveryService.stop(taskId);
     if (pptExplainerState) {
       const cancelledTask = this.tasks.get(taskId);
@@ -3000,6 +3018,11 @@ class TaskQueueService {
       return;
     }
 
+    // The provider may still accept a POST after local cancellation.
+    if (task.status === TaskStatus.CANCELLED && task.type === TaskType.VIDEO &&
+        !task.remoteId && (task.invocationRoute?.modelId || task.params.model) === KLING_45_MODEL) {
+      return;
+    }
     const canRetryCompleted =
       options.allowCompleted && task.status === TaskStatus.COMPLETED;
     const hasPptExplainerState = Boolean(task.params?.pptExplainer);

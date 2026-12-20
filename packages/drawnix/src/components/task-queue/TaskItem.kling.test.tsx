@@ -103,3 +103,15 @@ it('disables expired drafts', () => {
       .hasAttribute('disabled')
   ).toBe(true);
 });
+
+it('blocks retry until a cancelled submission has a remote ID', () => {
+  const cancelled = { ...task, status: TaskStatus.CANCELLED, result: undefined };
+  const retry = vi.fn();
+  const { rerender } = render(<TaskItem isCompact onRetry={retry}
+    task={{ ...cancelled, remoteId: undefined }} />);
+  expect(screen.queryByRole('button', { name: '重试' })).toBeNull();
+  expect(screen.getByText(/受理结果未知/)).toBeTruthy();
+  rerender(<TaskItem task={cancelled} isCompact onRetry={retry} />);
+  fireEvent.click(screen.getByRole('button', { name: '重试' }));
+  expect(retry).toHaveBeenCalledWith(task.id);
+});

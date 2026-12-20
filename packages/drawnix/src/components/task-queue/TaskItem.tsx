@@ -263,8 +263,10 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(
     const isCompleted = task.status === TaskStatus.COMPLETED;
     const isFailed = task.status === TaskStatus.FAILED;
     const isCancelled = task.status === TaskStatus.CANCELLED;
+    const unknownKlingSubmission = isCancelled && task.type === TaskType.VIDEO &&
+      !task.remoteId && (task.invocationRoute?.modelId || task.params.model) === KLING_45_MODEL;
     const isRetryable =
-      (isFailed || isCancelled) && task.params.agentAnalysis !== true;
+      (isFailed || isCancelled) && !unknownKlingSubmission && task.params.agentAnalysis !== true;
     const pptExplainerStage = task.params.pptExplainer?.stage;
     const pptExplainerDiagnostics = task.params.pptExplainer?.diagnostics || [];
     const latestPptExplainerDiagnostic =
@@ -1117,6 +1119,12 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(
               </div>
             </div>
 
+            {unknownKlingSubmission && (
+              <div className="task-item__error">
+                受理结果未知，请先核对供应商任务记录，重新生成可能重复计费。
+              </div>
+            )}
+
             {/* Error Message */}
             {isFailed && task.error && (
               <div className="task-item__error">
@@ -1158,6 +1166,7 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(
     return (
       prev.task.id === next.task.id &&
       prev.task.status === next.task.status &&
+      prev.task.remoteId === next.task.remoteId &&
       prev.task.progress === next.task.progress &&
       prev.task.error?.message === next.task.error?.message &&
       prev.task.result === next.task.result &&

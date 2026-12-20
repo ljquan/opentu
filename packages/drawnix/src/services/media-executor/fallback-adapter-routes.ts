@@ -1,3 +1,4 @@
+import { KLING_45_MODEL } from '../../constants/tuzi-video-models';
 import { NANO_BANANA_3_MODEL_ID } from '../../constants/nano-banana';
 import { isHappyWanModel } from '../../constants/happywan-video-models';
 import { preferredImageEditSchema } from '../model-adapters/image-request-schemas';
@@ -460,17 +461,20 @@ export async function executeVideoViaAdapter(
             });
           },
           onSubmitted: async (videoId: string, apiRequestId?: string) => {
+            // Only Kling 4.5 can attach a late receipt to a cancelled attempt.
+            if (params.model !== KLING_45_MODEL &&
+                (options?.signal?.aborted || options?.isCurrentAttempt?.() === false)) return;
+            const route = createTaskInvocationRouteSnapshot(
+              'video',
+              params.modelRef || params.model
+            );
+            options?.onVideoSubmitted?.(videoId, route, apiRequestId);
             if (
               options?.signal?.aborted ||
               options?.isCurrentAttempt?.() === false
             ) {
               return;
             }
-            const route = createTaskInvocationRouteSnapshot(
-              'video',
-              params.modelRef || params.model
-            );
-            options?.onVideoSubmitted?.(videoId, route, apiRequestId);
             await taskStorageWriter.updateRemoteId(
               taskId,
               videoId,
