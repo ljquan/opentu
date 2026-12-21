@@ -101,6 +101,14 @@ describe('Midjourney parameter submission', () => {
     });
   });
 
+  it('serializes the selected Midjourney V9 version as --v 9', async () => {
+    const body = await captureSubmission('A cinematic landscape', {
+      mj_v: '9',
+    });
+
+    expect(body.prompt).toBe('A cinematic landscape --v 9');
+  });
+
   it('does not duplicate flags already appended by the ordinary canvas', async () => {
     const body = await captureSubmission('A landscape --ar 16:9 --v 7', {
       mj_ar: '16:9',
