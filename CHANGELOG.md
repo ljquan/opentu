@@ -1,3 +1,13 @@
+## 1.2.26 (2026-12-21)
+
+### 🚀 Features
+
+- add Midjourney V9 version option (#362) ([844277bc](https://github.com/ljquan/opentu/commit/844277bc))
+
+### ❤️  Thank You
+
+- 李泓震 <3029956183@qq.com>
+
 ## 1.2.25 (2026-12-20)
 
 ### 🚀 Features

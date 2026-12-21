@@ -1,6 +1,19 @@
 {
   "versions": [
     {
+      "version": "1.2.26",
+      "date": "2026-12-21",
+      "changes": {
+        "features": [
+          "add Midjourney V9 version option (#362)"
+        ],
+        "fixes": [],
+        "improvements": []
+      },
+      "type": "patch",
+      "highlights": "add Midjourney V9 version option (#362)"
+    },
+    {
       "version": "1.2.25",
       "date": "2026-12-20",
       "changes": {
@@ -730,20 +743,6 @@
       },
       "type": "patch",
       "highlights": "构建修复与稳定性改进"
-    },
-    {
-      "version": "1.1.6",
-      "date": "2026-09-07",
-      "changes": {
-        "features": [
-          "support dragging images into reference inputs (#251)",
-          "融合 AI 语义分层与图片生成增强 (#250)"
-        ],
-        "fixes": [],
-        "improvements": []
-      },
-      "type": "patch",
-      "highlights": "support dragging images into reference inputs (#251)"
     }
   ]
 }
