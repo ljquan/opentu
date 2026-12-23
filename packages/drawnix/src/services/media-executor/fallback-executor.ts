@@ -1,3 +1,4 @@
+import { isMuseVideoModel } from '../../constants/muse-video';
 import { KLING_45_MODEL } from '../../constants/tuzi-video-models';
 import { assertBananaNativeRoute } from '../../constants/nano-banana';
 import { isHappyWanModel } from '../../constants/happywan-video-models';
@@ -848,7 +849,7 @@ export class FallbackMediaExecutor implements IMediaExecutor {
       model = 'veo3',
       modelRef,
       duration,
-      size = model === KLING_45_MODEL ? undefined : '1280x720',
+      size = isMuseVideoModel(model) ? '720p' : model === KLING_45_MODEL ? undefined : '1280x720',
     } = params;
     const invocationRoute = createTaskInvocationRouteSnapshot(
       'video',
@@ -860,7 +861,7 @@ export class FallbackMediaExecutor implements IMediaExecutor {
       Boolean(m && m.startsWith('sora-2-'));
     const shouldSkipSeconds = durationEncodedInModel(model);
     const secondsToSend = shouldSkipSeconds || (model === KLING_45_MODEL && params.params?.draft_task_id)
-      ? undefined : duration ?? (model === KLING_45_MODEL ? '5' : '8');
+      ? undefined : duration ?? (isMuseVideoModel(model) ? String(params.params?.duration ?? params.params?.seconds ?? 10) : model === KLING_45_MODEL ? '5' : '8');
 
     assertCurrentExecutionAttempt(options);
     await taskStorageWriter.updateStatus(
@@ -933,7 +934,7 @@ export class FallbackMediaExecutor implements IMediaExecutor {
           refUrls,
           {
             ...options,
-            preserveUrl: (url) => isHappyWanModel(model) || !isVirtual(url),
+            preserveUrl: (url) => isHappyWanModel(model) || isMuseVideoModel(model) || !isVirtual(url),
           }
         );
       }
@@ -1058,7 +1059,7 @@ export class FallbackMediaExecutor implements IMediaExecutor {
               url: cachedVidUrl,
               format: result.format || 'mp4',
               size: 0,
-              duration: isHappyWanModel(params.model) || params.model === KLING_45_MODEL ? result.duration : duration ? parseInt(duration, 10) : undefined,
+              duration: isMuseVideoModel(params.model) || isHappyWanModel(params.model) || params.model === KLING_45_MODEL ? result.duration : duration ? parseInt(duration, 10) : undefined,
               ...(result.videoTaskId != null ? { videoTaskId: result.videoTaskId } : {}),
               ...(result.upgradeExpiresAt != null ? { upgradeExpiresAt: result.upgradeExpiresAt } : {}),
               ...(result.lastFrameUrl ? { lastFrameUrl: result.lastFrameUrl } : {}),
@@ -1743,7 +1744,7 @@ export class FallbackMediaExecutor implements IMediaExecutor {
         url: cachedVidUrl,
         format: result.format || 'mp4',
         size: 0,
-        duration: isHappyWanModel(task.params.model) || task.params.model === KLING_45_MODEL ? result.duration : duration ? parseInt(duration, 10) : undefined,
+        duration: isMuseVideoModel(task.params.model) || isHappyWanModel(task.params.model) || task.params.model === KLING_45_MODEL ? result.duration : duration ? parseInt(duration, 10) : undefined,
         ...(result.videoTaskId != null ? { videoTaskId: result.videoTaskId } : {}),
         ...(result.upgradeExpiresAt != null ? { upgradeExpiresAt: result.upgradeExpiresAt } : {}),
         ...(result.lastFrameUrl ? { lastFrameUrl: result.lastFrameUrl } : {}),

@@ -1,3 +1,5 @@
+import { museVideoControls } from '../muse-video-request';
+import { isMuseVideoModel } from '../../constants/muse-video';
 /**
  * Video Generation Service
  *
@@ -39,6 +41,10 @@ export async function generateVideo(
   prompt: string,
   options: VideoGenerationOptions = {}
 ): Promise<VideoGenerationResult> {
+  if (isMuseVideoModel(options.modelRef?.modelId || options.model)) {
+    const controls = museVideoControls({ prompt, model: options.modelRef?.modelId || options.model!, duration: options.duration, size: options.size, params: options.params });
+    options = { ...options, model: controls.model, duration: controls.duration === 'auto' ? -1 : controls.duration, size: options.size || '720p' };
+  }
   // 参数验证
   const params = { prompt, ...options };
   const validation = validateGenerationParams(params as any, TaskType.VIDEO);

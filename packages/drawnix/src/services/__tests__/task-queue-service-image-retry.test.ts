@@ -2296,13 +2296,13 @@ describe('task-queue-service image edit retry persistence', () => {
     expect(mocks.generateVideo).not.toHaveBeenCalled();
   });
 
+  describe.each(['kling-4.5-preview', 'muse-video-2.0'])('%s accepted task recovery', model => {
   it.each([
     ['EXECUTION_ERROR', 'Failed to fetch', false],
     ['VIDEO_CONTENT_PROXY_UNAVAILABLE', '代理暂不可用', true],
     ['EXECUTION_ERROR', '视频内容下载失败: 502 - Bad Gateway', false],
   ] as const)('resumes accepted Kling 4.5 tasks without resubmitting (%s, %s)', async (code, message, upgrade) => {
     const { taskQueueService, mocks, storedTasks } = await setupTaskQueueServiceHarness([]);
-    const model = 'kling-4.5-preview';
     const modelRef = { profileId: 'original-profile', modelId: model };
     const task: Task = {
       id: 'kling-retry',
@@ -2367,9 +2367,11 @@ describe('task-queue-service image edit retry persistence', () => {
       return executeVideoViaAdapter(params.taskId, { id: 'video', generateVideo } as any, params, options);
     });
     const task = taskQueueService.createTask({
-      model: 'kling-4.5-preview',
+      model,
       ...(kind === 'draft' ? { prompt: 'test', size: '480p' } :
-        { prompt: '', size: '1080p', params: { draft_task_id: 'original-draft' } }),
+        model === 'muse-video-2.0'
+          ? { prompt: 'test', size: '720p', params: { muse_previous_video: 'task_original-draft' } }
+          : { prompt: '', size: '1080p', params: { draft_task_id: 'original-draft' } }),
     }, TaskType.VIDEO);
     const status = interruption === 'offline' ? TaskStatus.FAILED : TaskStatus.CANCELLED;
     await vi.waitFor(() => expect(taskQueueService.getTask(task.id)?.status).toBe(status));
@@ -2394,7 +2396,7 @@ describe('task-queue-service image edit retry persistence', () => {
         };
       });
     });
-    const task = taskQueueService.createTask({ model: 'kling-4.5-preview', prompt: 'test' }, TaskType.VIDEO);
+    const task = taskQueueService.createTask({ model, prompt: 'test' }, TaskType.VIDEO);
     await vi.waitFor(() => expect(acknowledge).toBeTypeOf('function'));
     taskQueueService.cancelTask(task.id);
     taskQueueService.deleteTask(task.id);
@@ -2416,12 +2418,14 @@ describe('task-queue-service image edit retry persistence', () => {
       }
     });
     try {
-      taskQueueService.createTask({ model: 'kling-4.5-preview', prompt: 'test' }, TaskType.VIDEO);
+      taskQueueService.createTask({ model, prompt: 'test' }, TaskType.VIDEO);
       await vi.waitFor(() => expect(recover).toHaveBeenCalledWith('accepted-video'));
       expect(mocks.generateVideo).toHaveBeenCalledTimes(1);
     } finally {
       subscription.unsubscribe();
     }
+  });
+
   });
 
   it('clears the previous API submission ID when retrying an ordinary video', async () => {

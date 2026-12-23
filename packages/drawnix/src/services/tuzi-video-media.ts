@@ -162,17 +162,18 @@ export function validateHappyHorseImage(
 
 export type TuziMediaResolver = (url: string) => Promise<string>;
 
-export async function encodeTuziVideoBlob(blob: Blob): Promise<string> {
-  if (blob.size > 30 * 1024 * 1024)
+export async function encodeTuziVideoBlob(blob: Blob, maxBytes = 30 * 1024 * 1024): Promise<string> {
+  if (blob.size > maxBytes)
     throw new Error('本地参考素材大小超限，请使用公网 URL');
   return encodeTuziVideoBytes(
     new Uint8Array(await blob.arrayBuffer()),
-    blob.type
+    blob.type,
+    maxBytes
   );
 }
 
-export function encodeTuziVideoBytes(bytes: Uint8Array, mime: string): string {
-  if (bytes.length > 30 * 1024 * 1024)
+export function encodeTuziVideoBytes(bytes: Uint8Array, mime: string, maxBytes = 30 * 1024 * 1024): string {
+  if (bytes.length > maxBytes)
     throw new Error('本地参考素材大小超限，请使用公网 URL');
   let binary = '';
   for (let offset = 0; offset < bytes.length; offset += 32768)

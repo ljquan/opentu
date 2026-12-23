@@ -76,7 +76,7 @@ describe('VideoAPIService MiniMax-H3 submission', () => {
     vi.unstubAllGlobals();
   });
 
-  it.each(['gemini-omni-1.2-flash', 'wan3.0-video', 'kling-4.0', 'kling-4.5-preview', 'happyhorse-1.1-t2v', 'happyhorse-1.1-i2v', 'happyhorse-1.1-r2v'])
+  it.each(['muse-video-2.0', 'gemini-omni-1.2-flash', 'wan3.0-video', 'kling-4.0', 'kling-4.5-preview', 'happyhorse-1.1-t2v', 'happyhorse-1.1-i2v', 'happyhorse-1.1-r2v'])
   ('sends the documented JSON contract in the main-thread path: %s', async (model) => {
     const send = vi.spyOn(providerTransport, 'send').mockResolvedValue(
       new Response(JSON.stringify({ id: 'task', status: 'queued' }))
@@ -93,6 +93,7 @@ describe('VideoAPIService MiniMax-H3 submission', () => {
     expect(request.headers).toEqual({ 'Content-Type': 'application/json' });
     const body = JSON.parse(String(request.body));
     expect(body.model).toBe(model);
+    if (model === 'muse-video-2.0') expect(body).toEqual({ model, prompt: 'animate', duration: 10, resolution: '720p', ratio: '16:9' });
     if (model === 'wan3.0-video') expect(body).toMatchObject({ duration: 5, resolution: '1080P', ratio: 'adaptive' });
     if (model.startsWith('happyhorse')) expect(body.parameters).toMatchObject({ duration: 5, resolution: '1080P' });
     if (model === 'gemini-omni-1.2-flash') expect(body.seconds).toBe('10');
@@ -119,6 +120,21 @@ describe('VideoAPIService MiniMax-H3 submission', () => {
     });
     expect(onSubmitted).toHaveBeenCalledWith('task_45');
     expect(response).toMatchObject({ id: 'task_45', video_url: 'https://video.example.com/media/preview.mp4' });
+  });
+
+  it('recovers Muse content through the original provider without a second POST', async () => {
+    const model = 'muse-video-2.0';
+    const send = vi.spyOn(providerTransport, 'send')
+      .mockResolvedValueOnce(Response.json({ id: 'video_existing', model, status: 'completed', seconds: '4', video_url: 'https://cdn.example.test/out.mp4' }))
+      .mockResolvedValueOnce(new Response(new Blob(['video'], { type: 'video/mp4' })));
+    vi.spyOn(unifiedCacheService, 'cacheMediaFromBlob').mockResolvedValue(undefined);
+    const result = await videoAPIService.resumePolling('video_existing', { routeModel: model, interval: 0 });
+    expect(result).toMatchObject({ id: 'video_existing', video_url: '/__aitu_cache__/video/video_existing.mp4' });
+    expect(send.mock.calls.map(([provider, request]) => [provider.baseUrl, request.method, request.path]))
+      .toEqual([
+        [testProvider.baseUrl, 'GET', '/videos/video_existing'],
+        [testProvider.baseUrl, 'GET', '/videos/video_existing/content'],
+      ]);
   });
 
   it('submits Kling reference images as native contents in the main-thread path', async () => {

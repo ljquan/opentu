@@ -1,3 +1,4 @@
+import { isMuseVideoModel } from '../../constants/muse-video';
 import { isHappyWanModel } from '../../constants/happywan-video-models';
 import { KLING_45_MODEL, getTuziVideoModelConfig, type TuziVideoMedia } from '../../constants/tuzi-video-models';
 import type { TaskError } from '../../types/shared/core.types';
@@ -526,6 +527,8 @@ export function convertDirectGenerationToWorkflow(
         if (modelId === 'gemini-omni-1.2-flash') {
           if (selection?.audios?.length) throw new Error('Gemini Omni 视频入口不支持音频参考');
           entries.push(...(selection?.videos || []).map((url) => ({ type: 'video', url })));
+        } else if (isMuseVideoModel(modelId)) {
+          entries.push(...(selection?.videos || []).map((url, index) => ({ type: 'video', url, duration: selection?.videoDurations?.[index] })), ...(selection?.audios || []).map((url) => ({ type: 'audio', url })));
         } else if (isHappyWanModel(modelId)) {
           entries.push(...(selection?.videos || []).map((url, index) => ({ type: 'reference_videos', url, duration: selection?.videoDurations?.[index] })), ...(selection?.audios || []).map((url, index) => ({ type: 'reference_audio', url, duration: selection?.audioDurations?.[index] })));
         } else if (modelId === 'wan3.0-video') {

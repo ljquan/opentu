@@ -15,6 +15,20 @@ vi.hoisted(() => {
 });
 
 describe('ai-generation-preferences-service', () => {
+  it('keeps Muse preferences scoped and never restores media or continuation IDs', async () => {
+    const service = await import('../ai-generation-preferences-service');
+    const model = 'muse-video-2.0';
+    const controls = { size: '720p', duration: '-1', ratio: '9:16' };
+    const params = { ...controls, reference_images: '[{"image_url":"https://example.test/a.png"}]', video_media: 'old', previous_video: '{"video_id":"task_old"}', muse_previous_video: 'task_old' };
+    service.saveScopedAIInputModelParams('video', model, params, 'a::' + model);
+    expect(service.loadScopedAIInputModelParams('video', model, 'a::' + model)).toEqual(controls);
+    expect(service.loadScopedAIInputModelParams('video', model, 'b::' + model, params)).toEqual({});
+    service.saveAIVideoToolPreferences({ currentModel: model, currentSelectionKey: 'a::' + model, extraParams: params, ...controls });
+    expect(service.loadScopedAIVideoToolPreferences(model, 'a::' + model).extraParams).toEqual({ ratio: '9:16' });
+    service.saveScopedAIInputModelParams('video', model, { size: '720x1280' }, 'legacy::' + model);
+    expect(service.loadScopedAIInputModelParams('video', model, 'legacy::' + model)).toEqual({ size: '720p', ratio: '9:16' });
+  });
+
   it('keeps Kling 4.5 preferences scoped without reusing frames or charging for a saved upgrade', async () => {
     const service = await import('../ai-generation-preferences-service');
     const model = 'kling-4.5-preview';

@@ -1,3 +1,4 @@
+import { isMuseVideoModel, MUSE_VIDEO_CONFIG } from '../constants/muse-video';
 import { KLING_45_MODEL } from '../constants/tuzi-video-models';
 import { FLUX_31_MODEL_ID } from '../constants/flux-31-image';
 import { NANO_BANANA_3_MODEL_ID, usesNanoBananaImageBinding } from '../constants/nano-banana';
@@ -1302,6 +1303,28 @@ function adaptRuntimeModel(model: RemoteModelListItem): ModelConfig | null {
     return null;
   }
 
+  // The upstream models endpoint may classify Muse as a text model or omit
+  // category metadata. Its model id is an explicit video contract, so never
+  // let remote category data downgrade it during discovery.
+  if (isMuseVideoModel(model.id)) {
+    return {
+      id: MUSE_VIDEO_CONFIG.id,
+      label: MUSE_VIDEO_CONFIG.label,
+      shortLabel: MUSE_VIDEO_CONFIG.label,
+      shortCode: 'muse2',
+      description: model.description || MUSE_VIDEO_CONFIG.description || MUSE_VIDEO_CONFIG.label,
+      type: 'video',
+      vendor: ModelVendor.OTHER,
+      supportsTools: false,
+      tags: ['runtime'],
+      videoDefaults: {
+        duration: MUSE_VIDEO_CONFIG.defaultDuration,
+        size: MUSE_VIDEO_CONFIG.defaultSize,
+        aspectRatio: '16:9',
+      },
+    };
+  }
+
   const staticConfig = getStaticModelConfig(model.id);
   if (staticConfig) {
     const clonedConfig = cloneModelConfig(staticConfig);
@@ -1446,6 +1469,29 @@ function refreshPersistedModelConfig(
   model: ModelConfig,
   useRemoteDisplayName = false
 ): ModelConfig {
+  // Keep Muse's video contract stable even when a provider catalog was saved
+  // before the static model catalog was loaded (or classified it as text).
+  if (isMuseVideoModel(model.id)) {
+    const refreshed: ModelConfig = {
+      id: MUSE_VIDEO_CONFIG.id,
+      label: MUSE_VIDEO_CONFIG.label,
+      shortLabel: MUSE_VIDEO_CONFIG.label,
+      shortCode: 'muse2',
+      description: MUSE_VIDEO_CONFIG.description || MUSE_VIDEO_CONFIG.label,
+      type: 'video',
+      vendor: ModelVendor.OTHER,
+      videoDefaults: {
+        duration: MUSE_VIDEO_CONFIG.defaultDuration,
+        size: MUSE_VIDEO_CONFIG.defaultSize,
+        aspectRatio: '16:9',
+      },
+    };
+    if (useRemoteDisplayName) {
+      refreshed.label = model.id;
+      refreshed.shortLabel = model.id;
+    }
+    return refreshed;
+  }
   if (isSunoV2Model(model.id) || isSunoNativeModel(model.id)) {
     return applySunoAliasPresentation({ ...model, type: 'audio' });
   }
@@ -1491,7 +1537,7 @@ function decorateRuntimeModels(
   return models.map((model) => {
     // Refresh known image metadata even when an older catalog classified
     // the model as text. Explicit manual configurations remain authoritative.
-    if ((isGPTImage26ModelId(model.id) || model.id === FLUX_31_MODEL_ID || model.id === NANO_BANANA_3_MODEL_ID) && !(model.tags || []).includes('manual')) {
+    if ((isMuseVideoModel(model.id) || isGPTImage26ModelId(model.id) || model.id === FLUX_31_MODEL_ID || model.id === NANO_BANANA_3_MODEL_ID) && !(model.tags || []).includes('manual')) {
       return attachRuntimeSource(
         profileId,
         refreshPersistedModelConfig(model, useRemoteDisplayName)

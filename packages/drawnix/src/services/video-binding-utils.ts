@@ -1,3 +1,4 @@
+import { isMuseVideoModel, museVideoDuration } from '../constants/muse-video';
 import { KLING_45_MODEL, getTuziVideoModelConfig } from '../constants/tuzi-video-models';
 import { getViduDurationOptions, getViduVideoContract } from '../constants/vidu-video-models';
 import {
@@ -674,6 +675,10 @@ export function resolveVideoSubmission(
   binding?: ProviderModelBinding | null,
   params?: Record<string, unknown> | null
 ): ResolvedVideoSubmission {
+  if (isMuseVideoModel(modelId)) {
+    const duration = museVideoDuration(requestedDuration ?? params?.duration ?? params?.seconds ?? 10);
+    return { model: modelId, duration: String(duration), durationField: 'duration', bindingMetadata: binding?.metadata?.video ?? null };
+  }
   const metadata = getResolvedVideoBindingMetadata(modelId, binding, params);
   const durationField = metadata?.durationField || 'seconds';
   const duration =
@@ -846,7 +851,7 @@ export function resolveKling45OutputUrl(payload: Record<string, unknown>, baseUr
   if (!value) return;
   const output = new URL(value, baseUrl);
   if (!['https:', 'http:'].includes(output.protocol) || output.username || output.password)
-    throw new Error('Kling 4.5 返回的视频链接无效');
+    throw new Error('返回的视频链接无效');
   // Authenticated /content downloads must use the original provider and remote task ID.
   if (output.origin === new URL(baseUrl).origin && /\/videos\/[^/]+\/content\/?$/.test(output.pathname)) return;
   return output.href;
@@ -859,6 +864,19 @@ export async function resolveCompletedVideoUrl(
 ): Promise<string | undefined> {
   const inlineUrl = extractInlineVideoUrl(payload);
   const requestedModel = params.modelId || params.binding?.modelId;
+  if (isMuseVideoModel(requestedModel)) {
+    const fallbackUrl = resolveKling45OutputUrl(payload, params.provider.baseUrl);
+    try {
+      // Muse storage URLs may play in <video> while disallowing fetch via CORS.
+      // Use the original provider's authenticated content endpoint for caching.
+      return await downloadVideoContentToLocalUrl({ ...params, modelId: requestedModel });
+    } catch (error) {
+      params.signal?.throwIfAborted();
+      if ((error as Error)?.name === 'AbortError' || !fallbackUrl) throw error;
+      // Providers without /content still expose a usable completed video URL.
+      return fallbackUrl;
+    }
+  }
   if (requestedModel === KLING_45_MODEL)
     return resolveKling45OutputUrl(payload, params.provider.baseUrl) ||
       downloadVideoContentToLocalUrl({ ...params, modelId: requestedModel });

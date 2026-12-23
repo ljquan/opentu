@@ -37,10 +37,14 @@ export const ASSET_CONSTANTS = {
     'audio/mpeg',
     'audio/mp3',
     'audio/wav',
+    'audio/x-wav',
     'audio/ogg',
     'audio/webm',
     'audio/aac',
     'audio/flac',
+    'audio/x-flac',
+    'audio/mp4',
+    'audio/x-m4a',
   ],
 
   // UI配置

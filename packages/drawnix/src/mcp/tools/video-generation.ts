@@ -1,3 +1,5 @@
+import { isMuseVideoModel } from '../../constants/muse-video';
+import { museVideoControls } from '../../services/muse-video-request';
 import { buildKling45Request } from '../../services/tuzi-video-request';
 import { KLING_45_MODEL, allowsTuziVideoWithoutPrompt, getTuziVideoModelConfig, normalizeTuziVideoParams } from '../../constants/tuzi-video-models';
 /**
@@ -53,7 +55,7 @@ export function getCurrentVideoModel(): string {
  * 获取所有可用的视频时长选项（去重）
  */
 function getVideoDurationOptions(): string[] {
-  const durations = new Set<string>(['-1']);
+  const durations = new Set<string>(['-1', 'auto']);
   [
     ...Object.values(VIDEO_MODEL_CONFIGS),
     getVideoModelConfig('MiniMax-H3'),
@@ -293,7 +295,7 @@ export const videoGenerationTool: MCPTool = {
       params: {
         type: 'object',
         description:
-          '型号专属参数：Gemini 支持 video_media 或原生 input、video_task、previous_interaction_id；Wan 支持 reference_mode、video_media、reference_images/videos/audio、audio、prompt_extend、seed、file/link；Kling 4.5 Preview 支持 4–45 秒、首尾帧、480p 样片和 1080p 正片。仅在用户明确同意单独计费时用 draft_task_id 转正。Kling 4.0 支持 video_media 或原生 contents，以及 ratio/watermark。video_media 为素材对象列表或其 JSON 字符串；禁止混用互斥输入。旧 Kling 的 model_name/camera_* 保留。',
+          'Muse 2.0 支持 4–30 秒或 auto（界面 -1）、720p、六种比例、reference_images（image_url）、reference_videos（video_url/video_id）、reference_audios（audio_url）和 previous_video（video_url/video_id）。引用使用 @Image1/@Video1/@Audio1，video_id 必须来自当前供应商同渠道已完成的 Muse 2.0 任务。型号专属参数：Gemini 支持 video_media 或原生 input、video_task、previous_interaction_id；Wan 支持 reference_mode、video_media、reference_images/videos/audio、audio、prompt_extend、seed、file/link；Kling 4.5 Preview 支持 4–45 秒、首尾帧、480p 样片和 1080p 正片。仅在用户明确同意单独计费时用 draft_task_id 转正。Kling 4.0 支持 video_media 或原生 contents，以及 ratio/watermark。video_media 为素材对象列表或其 JSON 字符串；禁止混用互斥输入。旧 Kling 的 model_name/camera_* 保留。',
         properties: {
           first_frame: { type: 'string', description: 'Kling 4.5 公网首帧图片 URL' },
           last_frame: { type: 'string', description: 'Kling 4.5 公网尾帧图片 URL，需同时提供首帧' },
@@ -324,8 +326,10 @@ export const videoGenerationTool: MCPTool = {
           return_last_frame: { type: 'boolean' },
           output_format: { type: 'string', enum: ['mp4', 'mov'] },
           reference_mode: { type: 'string', enum: ['frames', 'mixed'] },
-          reference_images: { type: 'array', items: { type: 'string' } },
-          reference_videos: { type: 'array', items: { type: 'string' } },
+          reference_images: { type: 'array', description: 'Muse 2.0 使用 {image_url} 对象；Wan/HappyWan 使用 URL 字符串' },
+          reference_videos: { type: 'array', description: 'Muse 2.0 使用 {video_url} 或 {video_id} 对象；Wan/HappyWan 使用 URL 字符串' },
+          reference_audios: { type: 'array', items: { type: 'object', properties: { audio_url: { type: 'string' } }, required: ['audio_url'] } },
+          previous_video: { type: 'object', properties: { video_url: { type: 'string' }, video_id: { type: 'string' } }, description: 'Muse 2.0 续接来源，URL 和本站任务 ID 二选一' },
           reference_audio: { type: 'array', items: { type: 'string' } },
           audio: { type: 'boolean' }, prompt_extend: { type: 'boolean' },
           seed: { type: 'number', description: 'HappyHorse 0–2147483647；Wan -1–2147483647。' },
@@ -497,6 +501,15 @@ export const videoGenerationTool: MCPTool = {
         return mode === 'queue'
           ? createQueueTask(normalized, options || {}, getVideoQueueConfig(normalized))
           : executeAsync(normalized);
+      } catch (error) {
+        return { success: false, type: 'error', error: (error as Error).message };
+      }
+    }
+    if (isMuseVideoModel(model)) {
+      try {
+        const body = museVideoControls({ model, prompt: rawParams.prompt, duration: rawParams.seconds, size: rawParams.size, params: rawParams.params });
+        const normalized = { ...rawParams, model, size: body.resolution, seconds: String(body.duration === 'auto' ? -1 : body.duration), params: { ...rawParams.params, ratio: body.ratio } };
+        return mode === 'queue' ? createQueueTask(normalized, options || {}, getVideoQueueConfig(normalized)) : executeAsync(normalized);
       } catch (error) {
         return { success: false, type: 'error', error: (error as Error).message };
       }

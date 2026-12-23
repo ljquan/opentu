@@ -1,3 +1,4 @@
+import { isMuseVideoModel, MUSE_TRANSIENT_PARAMS } from '../constants/muse-video';
 import { NANO_BANANA_3_MODEL_ID, getBananaExtraControls, readBananaAttachments } from '../constants/nano-banana';
 import { isHappyWanModel, HAPPYWAN_UNSUPPORTED_PARAMS, HAPPYWAN_MEDIA_PARAMS } from '../constants/happywan-video-models';
 import { FLUX_31_MODEL_ID, FLUX_31_LEGACY_SIZES } from '../constants/flux-31-image';
@@ -651,6 +652,7 @@ export function loadAIInputPreferences(): AIInputPreferences {
 }
 
 function withoutTransientInputs(model: string, params: PersistedParams): PersistedParams {
+  if (isMuseVideoModel(model)) return Object.fromEntries(Object.entries(params).filter(([key]) => !MUSE_TRANSIENT_PARAMS.includes(key)));
   if (model === KLING_45_MODEL) {
     return Object.fromEntries(Object.entries(params).filter(([key]) => ['size', 'duration', 'ratio'].includes(key)));
   }
@@ -856,6 +858,7 @@ export function loadScopedAIInputModelParams(
   const scopedParams =
     stored.scopedPreferences?.[generationType]?.[preferenceKey];
   const params = asRecord(scopedParams ?? fallbackParams);
+  if (isMuseVideoModel(modelId)) return normalizeTuziVideoParams(modelId, withoutTransientInputs(modelId, scopedParams ? params : {}));
   if (modelId === KLING_45_MODEL) return withoutTransientInputs(modelId, scopedParams ? params : {});
   if (!scopedParams && modelId === NANO_BANANA_3_MODEL_ID) {
     for (const key of ['bananaOperation', 'bananaThinking', 'bananaSearch', 'bananaBackground', 'bananaMedia']) delete params[key];

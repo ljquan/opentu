@@ -1,3 +1,5 @@
+import { isMuseVideoModel } from '../constants/muse-video';
+import { buildMuseVideoRequest } from './muse-video-request';
 import { isHappyWanModel } from '../constants/happywan-video-models';
 import { buildHappyWanVideoRequest } from './happywan-video-request';
 import {
@@ -544,6 +546,7 @@ export async function buildTuziVideoRequest(
 ): Promise<Record<string, unknown> | null> {
   const config = getTuziVideoModelConfig(request.model);
   if (!config) return null;
+  if (isMuseVideoModel(request.model)) return buildMuseVideoRequest(request, resolve);
   if (config.id === KLING_45_MODEL) return buildKling45Request(request);
   if (isHappyWanModel(request.model)) return buildHappyWanVideoRequest(request, resolve);
   if (config.id === VIDU_MIX_MODEL) return buildViduMixRequest(request, resolve);
