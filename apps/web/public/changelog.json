@@ -1,6 +1,19 @@
 {
   "versions": [
     {
+      "version": "1.2.27",
+      "date": "2026-12-22",
+      "changes": {
+        "features": [
+          "add Muse 2.0 generation and cached content delivery (#363)"
+        ],
+        "fixes": [],
+        "improvements": []
+      },
+      "type": "patch",
+      "highlights": "add Muse 2.0 generation and cached content delivery (#363)"
+    },
+    {
       "version": "1.2.26",
       "date": "2026-12-21",
       "changes": {
@@ -724,21 +737,6 @@
         "fixes": [],
         "improvements": [
           "接入 Tuzi GPT Image 2.5 图片模型 (#255)"
-        ]
-      },
-      "type": "patch",
-      "highlights": "构建修复与稳定性改进"
-    },
-    {
-      "version": "1.1.7",
-      "date": "2026-09-09",
-      "changes": {
-        "features": [],
-        "fixes": [],
-        "improvements": [
-          "优化 Tuzi 账户同步与模型加载体验 (#254)",
-          "修复生产环境图片请求恢复与轮询路由 (#253)",
-          "修复 AI 生图、批量生图与视频结果无法渲染 (#252)"
         ]
       },
       "type": "patch",

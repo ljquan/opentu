@@ -1,6 +1,8 @@
 {
-  "version": "1.2.26",
-  "buildTime": "2026-12-21T07:26:06.307Z",
+  "version": "1.2.27",
+  "buildTime": "2026-12-23T04:47:03.252Z",
   "gitCommit": "unknown",
-  "changelog": []
+  "changelog": [
+    "add Muse 2.0 generation and cached content delivery (#363)"
+  ]
 }

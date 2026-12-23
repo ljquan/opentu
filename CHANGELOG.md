@@ -1,3 +1,13 @@
+## 1.2.27 (2026-12-22)
+
+### 🚀 Features
+
+- add Muse 2.0 generation and cached content delivery (#363) ([bce3b9cf](https://github.com/ljquan/opentu/commit/bce3b9cf))
+
+### ❤️  Thank You
+
+- 李泓震 <3029956183@qq.com>
+
 ## 1.2.26 (2026-12-21)
 
 ### 🚀 Features
