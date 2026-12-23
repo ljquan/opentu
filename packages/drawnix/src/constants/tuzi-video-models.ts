@@ -1,3 +1,4 @@
+import { MUSE_VIDEO_MODEL, MUSE_VIDEO_CONFIG, MUSE_VIDEO_SIZES, MUSE_TRANSIENT_PARAMS, isMuseVideoModel } from './muse-video';
 import { HAPPYWAN_VIDEO_MODEL_CONFIGS, isHappyWanModel, HAPPYWAN_UNSUPPORTED_PARAMS, HAPPYWAN_MEDIA_PARAMS } from './happywan-video-models';
 import type { VideoModelConfig } from '../types/video.types';
 import { getViduVideoContract, VIDU_VIDEO_CONTRACTS, VIDU_VIDEO_MODEL_CONFIGS } from './vidu-video-models';
@@ -14,6 +15,7 @@ export const KLING_45_MODEL = 'kling-4.5-preview';
 export const KLING_45_RATIOS = ['16:9', '4:3', '1:1', '3:4', '9:16', '21:9'];
 
 export const TUZI_VIDEO_MODEL_SHORT_CODES: Readonly<Record<string, string>> = {
+  [MUSE_VIDEO_MODEL]: 'muse2',
   'gemini-omni-1.2-flash': 'omni12',
   'wan3.0-video': 'wan30',
   happywan: 'hwan',
@@ -40,6 +42,7 @@ const resolutions = (values: string[]) =>
   }));
 
 export const TUZI_VIDEO_MODEL_CONFIGS: Record<string, VideoModelConfig> = {
+  [MUSE_VIDEO_MODEL]: MUSE_VIDEO_CONFIG,
   ...VIDU_VIDEO_MODEL_CONFIGS,
   ...HAPPYWAN_VIDEO_MODEL_CONFIGS,
   'gemini-omni-1.2-flash': {
@@ -181,6 +184,11 @@ export const OMNI_VIDEO_SIZES: Readonly<Record<string, readonly [string, string]
 
 /** Preserve legacy pixel sizes while presenting resolution and ratio separately. */
 export function normalizeTuziVideoParams<T extends Record<string, unknown>>(model: string, params: T): T {
+  if (isMuseVideoModel(model) && typeof params.size === 'string' && Object.prototype.hasOwnProperty.call(MUSE_VIDEO_SIZES, params.size)) {
+    const ratio = MUSE_VIDEO_SIZES[params.size];
+    if ((params.ratio !== undefined && params.ratio !== ratio) || (params.aspect_ratio !== undefined && params.aspect_ratio !== ratio)) return params;
+    return { ...params, size: '720p', ratio };
+  }
   if (model.toLowerCase() !== 'gemini-omni-1.2-flash') return normalizeKling4VideoParams(model, params);
   for (const [size, pixels] of Object.entries(OMNI_VIDEO_SIZES)) {
     const index = pixels.indexOf(String(params.size));
@@ -208,7 +216,7 @@ export function getTuziVideoComposerParams(
   if (!getTuziVideoModelConfig(model)) return params;
   return Object.fromEntries(
     Object.entries(params).filter(([key]) =>
-      key !== 'video_media' && !(model === KLING_45_MODEL && ['draft_task_id', 'content', 'draft', 'resolution'].includes(key)) && !(isHappyWanModel(model) && [...HAPPYWAN_UNSUPPORTED_PARAMS, ...HAPPYWAN_MEDIA_PARAMS, 'reference_mode', 'video_task', 'previous_interaction_id'].includes(key)) && !(model === 'wan3.0-video' && key === 'reference_mode')
+      key !== 'video_media' && !(isMuseVideoModel(model) && MUSE_TRANSIENT_PARAMS.filter(key => key !== 'muse_previous_video').includes(key)) && !(model === KLING_45_MODEL && ['draft_task_id', 'content', 'draft', 'resolution'].includes(key)) && !(isHappyWanModel(model) && [...HAPPYWAN_UNSUPPORTED_PARAMS, ...HAPPYWAN_MEDIA_PARAMS, 'reference_mode', 'video_task', 'previous_interaction_id'].includes(key)) && !(model === 'wan3.0-video' && key === 'reference_mode')
       && !(getViduVideoContract(model) && ['images', 'sounds', 'input_reference'].includes(key))
     )
   );
@@ -226,6 +234,7 @@ export const KLING_VIDEO_MEDIA_TYPES = [
 ];
 
 export function getTuziVideoMediaTypes(model: string) {
+  if (isMuseVideoModel(model)) return [{ value: 'image', label: '参考图片' }, { value: 'video', label: '参考视频' }, { value: 'audio', label: '参考音频' }];
   if (getViduVideoContract(model)) return [
     { value: 'image', label: '图片' },
     ...(model === 'viduq3-mix' ? [{ value: 'audio', label: '参考音频' }] : []),

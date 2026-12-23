@@ -1,3 +1,4 @@
+import { isMuseVideoModel } from '../../constants/muse-video';
 import { isHappyWanModel } from '../../constants/happywan-video-models';
 import { isPublicVideoMediaUrl } from '../../services/tuzi-video-media';
 import {
@@ -683,11 +684,12 @@ export function validateCanvasAssociationCapability({
       errors.push('当前视频模型不支持图片联想引用');
     }
     const isMiniMaxH3 = isMiniMaxH3Model(modelId);
+    if (isMuseVideoModel(modelId) && (visualCount > 20 || videoCount > 5 || audioCount > 5)) errors.push('Muse 2.0 最多支持 20 张图片、5 个视频、5 个音频');
     if (isHappyWanModel(modelId)) {
       if (videoCount > 10 || audioCount > 10 || visualCount > 50) errors.push('HappyWan 参考素材数量超限（50 图、10 视频、10 音频）');
       if (content.some(item => item.type === 'video' && !isPublicVideoMediaUrl(item.url || ''))) errors.push('HappyWan 视频仅支持公网 HTTP(S) URL');
     }
-    if (videoCount > 0 && !isSeedance2 && !isHappyHorseEdit && !isMiniMaxH3 && !isHappyWanModel(modelId)) {
+    if (videoCount > 0 && !isSeedance2 && !isHappyHorseEdit && !isMiniMaxH3 && !isHappyWanModel(modelId) && !isMuseVideoModel(modelId)) {
       errors.push('当前视频模型不支持视频联想引用');
     }
     if (isMiniMaxH3 && videoCount > 3) {
@@ -704,7 +706,7 @@ export function validateCanvasAssociationCapability({
     ) {
       errors.push('当前视频编辑模型的视频联想引用仅支持公网 HTTP(S) 地址');
     }
-    if (audioCount > 0 && !isSeedance2 && !isHappyWanModel(modelId)) {
+    if (audioCount > 0 && !isSeedance2 && !isHappyWanModel(modelId) && !isMuseVideoModel(modelId)) {
       errors.push('当前视频模型不支持音频联想引用');
     }
     if (

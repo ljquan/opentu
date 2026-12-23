@@ -136,6 +136,8 @@ export interface VideoStatusResponse {
   progress?: number;
   video_url?: string;
   url?: string;
+  /** Some providers return dimensions as a WIDTHxHEIGHT string. */
+  size?: string;
   width?: number;
   height?: number;
   seconds?: string;

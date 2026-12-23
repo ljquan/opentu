@@ -1,3 +1,4 @@
+import { isMuseVideoModel, museVideoDuration } from '../../constants/muse-video';
 import { KLING_45_MODEL } from '../../constants/tuzi-video-models';
 import { NANO_BANANA_3_MODEL_ID } from '../../constants/nano-banana';
 import { isHappyWanModel } from '../../constants/happywan-video-models';
@@ -425,14 +426,15 @@ export async function executeVideoViaAdapter(
     if (refUrls && refUrls.length > 0) {
       processedImages = await materializeReferenceImagesSequentially(refUrls, {
         ...options,
-        preserveUrl: (url) => isHappyWanModel(params.model) || !isVirtualPath(url),
+        preserveUrl: (url) => isHappyWanModel(params.model) || isMuseVideoModel(params.model) || !isVirtualPath(url),
       });
     }
     assertCurrentExecutionAttempt(options);
 
     options?.onProgress?.({ progress: 10, phase: 'submitting' });
 
-    const durationNum = params.duration
+    const museDuration = isMuseVideoModel(params.model) ? museVideoDuration(params.duration ?? params.params?.duration ?? params.params?.seconds ?? 10) : undefined;
+    const durationNum = museDuration !== undefined ? (museDuration === 'auto' ? -1 : museDuration) : params.duration
       ? parseInt(params.duration, 10)
       : undefined;
 
@@ -461,8 +463,8 @@ export async function executeVideoViaAdapter(
             });
           },
           onSubmitted: async (videoId: string, apiRequestId?: string) => {
-            // Only Kling 4.5 can attach a late receipt to a cancelled attempt.
-            if (params.model !== KLING_45_MODEL &&
+            // Accepted video tasks can attach a late receipt to a cancelled attempt.
+            if (params.model !== KLING_45_MODEL && !isMuseVideoModel(params.model) &&
                 (options?.signal?.aborted || options?.isCurrentAttempt?.() === false)) return;
             const route = createTaskInvocationRouteSnapshot(
               'video',

@@ -1,3 +1,4 @@
+import { isMuseVideoModel, museVideoDuration } from '../../constants/muse-video';
 import { getTuziVideoResultMetadata } from '../tuzi-video-result';
 import { FLUX_31_MODEL_ID } from '../../constants/flux-31-image';
 import { tuziFlux31ImageAdapter } from './tuzi-flux-31-image-adapter';
@@ -324,7 +325,7 @@ export const geminiVideoAdapter: VideoModelAdapter = {
         )
       : undefined;
     const kling45 = model === KLING_45_MODEL;
-    const seconds = durationEncoded || (kling45 && request.duration == null)
+    const seconds = isMuseVideoModel(model) ? String(museVideoDuration(request.duration ?? adapterParams?.duration ?? adapterParams?.seconds ?? 10)) : durationEncoded || (kling45 && request.duration == null)
       ? undefined
       : request.duration
       ? String(request.duration)

@@ -341,8 +341,7 @@ describe('runtime-model-discovery', () => {
       .toBe('models-endpoint');
   });
 
-  it('keeps Kling 4.5 video identity for stale cached models and conflicting remote categories', async () => {
-    const id = 'kling-4.5-preview';
+  it.each(['kling-4.5-preview', 'muse-video-2.0'])('keeps %s video identity for stale cached models and conflicting remote categories', async id => {
     const profileId = 'kling-preview';
     const baseUrl = 'https://api.tu-zi.com';
     const listeners = { addListener: vi.fn(), removeListener: vi.fn() };
@@ -362,8 +361,8 @@ describe('runtime-model-discovery', () => {
       settingsManager: { ...listeners, getSetting: () => ({}) },
     }));
     const { runtimeModelDiscovery, getConfiguredSelectableModels } = await import('../runtime-model-discovery');
-    const expected = expect.objectContaining({ id, type: 'video', vendor: 'KLING',
-      videoDefaults: { duration: '5', size: '1080p', aspectRatio: '16:9' } });
+    const expected = expect.objectContaining({ id, type: 'video', vendor: id === 'muse-video-2.0' ? 'OTHER' : 'KLING',
+      videoDefaults: { duration: id === 'muse-video-2.0' ? '10' : '5', size: id === 'muse-video-2.0' ? '720p' : '1080p', aspectRatio: '16:9' } });
     expect(getConfiguredSelectableModels('video')).toEqual([expected]);
     expect(await runtimeModelDiscovery.discover(profileId, baseUrl, 'test-key')).toEqual([expected]);
   });

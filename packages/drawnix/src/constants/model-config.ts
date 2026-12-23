@@ -1,3 +1,4 @@
+import { isMuseVideoModel, MUSE_VIDEO_RATIOS } from './muse-video';
 import { isHappyWanModel, HAPPYWAN_RATIOS } from './happywan-video-models';
 import { FLUX_31_MODEL_ID, FLUX_31_RATIO_SIZES, FLUX_31_RESOLUTIONS, FLUX_31_OUTPUT_FORMATS, FLUX_31_RESPONSE_FORMATS } from './flux-31-image';
 import { NANO_BANANA_3_IMAGE_SIZES, NANO_BANANA_3_MODEL_ID } from './nano-banana';
@@ -1355,7 +1356,7 @@ const BUILT_IN_VIDEO_MODELS: ModelConfig[] = [
     id: config.id, label: config.label, description: config.description || config.label,
     shortCode: TUZI_VIDEO_MODEL_SHORT_CODES[config.id],
     type: 'video',
-    vendor: config.provider === 'happyhorse' ? ModelVendor.HAPPYHORSE
+    vendor: config.provider === 'muse' ? ModelVendor.OTHER : config.provider === 'happyhorse' ? ModelVendor.HAPPYHORSE
       : config.provider === 'kling' ? ModelVendor.KLING
       : config.provider === 'wan' || config.provider === 'happywan' ? ModelVendor.QWEN
       : config.provider === 'vidu' ? ModelVendor.VIDU : ModelVendor.GEMINI,
@@ -3070,6 +3071,14 @@ export const VIDEO_PARAMS: ParamConfig[] = [
       { ...common, id: 'size', label: '视频尺寸', shortLabel: '尺寸', valueType: 'enum',
         options: config.sizeOptions.map((option) => ({ value: option.value, label: option.label })), defaultValue: config.defaultSize },
     ];
+    if (isMuseVideoModel(config.id)) {
+      params[0].description = '智能时长按最多 30 秒输出预扣；参考视频另按最多 30 秒输入预扣，最终以服务端结算为准。';
+      params.push(
+        { ...common, id: 'ratio', label: '视频比例', shortLabel: '比例', valueType: 'enum', defaultValue: '16:9', options: MUSE_VIDEO_RATIOS.map(value => ({ value, label: value })) },
+        { ...common, id: 'muse_previous_video', label: '续接视频 URL 或任务 ID', valueType: 'string', advanced: true, description: '填写公网视频直链或本人同渠道已完成的 Muse 2.0 task_ / video_ 任务 ID；仅生成新片段。参考素材直接添加到输入框，按类型顺序使用 @Image1、@Video1、@Audio1。输入视频需 24fps、与输出同尺寸，每段至少 4 秒，合计最多 30 秒。' },
+      );
+      return params;
+    }
     if (config.id === KLING_45_MODEL) {
       params[1].description = '480p 样片可在任务列表转为 1080p 正片，转正单独计费。';
       params.push(

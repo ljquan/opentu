@@ -1,3 +1,4 @@
+import { isMuseVideoModel } from '../constants/muse-video';
 import { normalizeKling45Submission } from './tuzi-video-result';
 import { encodeTuziVideoBlob } from './tuzi-video-media';
 import { KLING_45_MODEL, getTuziVideoModelConfig } from '../constants/tuzi-video-models';
@@ -34,6 +35,7 @@ import {
   downloadVideoContentToLocalUrl,
   extractInlineVideoUrl,
   resolveKling45OutputUrl,
+  resolveCompletedVideoUrl,
   isMiniMaxH3Model,
   normalizeMiniMaxH3VideoResponse,
   resolveVideoPollPathForModel,
@@ -216,7 +218,7 @@ class VideoAPIService {
     }, async (url) => {
       const blob = await unifiedCacheService.getCachedBlob(url);
       if (!blob) throw new Error('本地参考素材读取失败，请重新选择文件');
-      return encodeTuziVideoBlob(blob);
+      return encodeTuziVideoBlob(blob, isMuseVideoModel(params.model) ? 128 * 1024 * 1024 : undefined);
     });
     const formData = new FormData();
     formData.append('model', submission.model);
@@ -713,7 +715,14 @@ class VideoAPIService {
     const { providerContext, binding } = resolveVideoPlanContext(
       routeModel || status.model
     );
-    const modelId = status.model || (typeof routeModel === 'string' ? routeModel : routeModel?.modelId);
+    const routeModelId = typeof routeModel === 'string' ? routeModel : routeModel?.modelId;
+    const modelId = isMuseVideoModel(routeModelId) ? routeModelId : status.model || routeModelId;
+    if (isMuseVideoModel(modelId)) {
+      const url = await resolveCompletedVideoUrl(status as unknown as Record<string, unknown>, {
+        videoId, provider: providerContext, binding, modelId, cacheKey: videoId,
+      });
+      return { ...status, id: videoId, url, video_url: url };
+    }
     const kling45 = modelId === KLING_45_MODEL;
     const inlineUrl = kling45
       ? resolveKling45OutputUrl(status as unknown as Record<string, unknown>, providerContext.baseUrl)

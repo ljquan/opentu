@@ -22,6 +22,21 @@ vi.mock('../../services/model-adapters', () => ({
 afterEach(() => vi.clearAllMocks());
 
 describe('Tuzi MCP video generation', () => {
+  it.each(['async', 'queue'] as const)('normalizes Muse auto duration before %s dispatch', async mode => {
+    mocks.generate.mockResolvedValue({ url: 'https://example.test/result.mp4', duration: 6.5, videoTaskId: 'task_done' });
+    mocks.create.mockImplementation((params, type) => {
+      expect(validateGenerationParams(params, type).valid).toBe(true);
+      expect(sanitizeGenerationParams(params).duration).toBe(-1);
+      return { id: 'local', params };
+    });
+    const params = { previous_video: { video_id: 'task_previous' }, ratio: '9:16' };
+    const result = await videoGenerationTool.execute({ model: 'muse-video-2.0', prompt: 'continue', seconds: 'auto', params }, { mode });
+    expect(result.success).toBe(true);
+    const submitted = mode === 'async' ? mocks.generate.mock.calls[0][1] : mocks.create.mock.calls[0][0];
+    expect(submitted).toMatchObject({ model: 'muse-video-2.0', duration: -1, size: '720p', params });
+    expect((await videoGenerationTool.execute({ model: 'muse-video-2.0', prompt: 'continue', seconds: '3' }, { mode })).success).toBe(false);
+  });
+
   it.each(['async', 'queue'] as const)('validates Kling 4.5 before %s dispatch and supports promptless upgrade', async mode => {
     const model = 'kling-4.5-preview';
     mocks.generate.mockResolvedValue({ url: 'https://example.org/sample.mp4', videoTaskId: 'task_1' });

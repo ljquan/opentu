@@ -1,3 +1,4 @@
+import { isMuseVideoModel } from '../../constants/muse-video';
 import { getBananaProvider } from './nano-banana-provider';
 import { isHappyWanModel } from '../../constants/happywan-video-models';
 import { FLUX_31_MODEL_ID, FLUX_31_GENERATION_SCHEMA, FLUX_31_EDIT_SCHEMA, FLUX_31_MAX_REFERENCES } from '../../constants/flux-31-image';
@@ -789,7 +790,7 @@ function inferVideoBindings(
             video: {
               allowedDurations: [...tuziConfig.durationOptions.map((option) => option.value), ...(model.id === 'wan3.0-video' ? ['-1'] : [])],
               defaultDuration: tuziConfig.defaultDuration,
-              durationField: model.id === 'wan3.0-video' || isHappyWanModel(model.id) || tuziConfig.provider === 'vidu' || model.id === KLING_45_MODEL ? 'duration' : 'seconds',
+              durationField: isMuseVideoModel(model.id) || model.id === 'wan3.0-video' || isHappyWanModel(model.id) || tuziConfig.provider === 'vidu' || model.id === KLING_45_MODEL ? 'duration' : 'seconds',
               strictDurationValidation: true,
               downloadPathTemplate: '/videos/{taskId}/content',
             },

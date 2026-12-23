@@ -1,3 +1,4 @@
+import { isMuseVideoModel } from '../constants/muse-video';
 import { KLING_45_MODEL } from '../constants/tuzi-video-models';
 import {
   getHappyWanResultMetadata,
@@ -16,6 +17,11 @@ export function getTuziVideoResultMetadata(
   params?: Record<string, unknown>,
   baseUrl?: string
 ): TuziVideoResultMetadata {
+  if (isMuseVideoModel(model)) {
+    const id = response.id || response.task_id;
+    const seconds = Number(response.seconds ?? response.duration);
+    return { ...(typeof id === 'string' && id ? { videoTaskId: id } : {}), duration: Number.isFinite(seconds) && seconds > 0 ? seconds : undefined };
+  }
   if (model !== KLING_45_MODEL)
     return getHappyWanResultMetadata(model, response, params, baseUrl);
   const metadata = response.metadata as Record<string, unknown> | undefined;
@@ -38,12 +44,12 @@ export function normalizeKling45Submission<T extends Record<string, unknown>>(
   model: string,
   data: T
 ): T {
-  if (model !== KLING_45_MODEL) return data;
+  if (model !== KLING_45_MODEL && !isMuseVideoModel(model)) return data;
   const id = data.id || data.task_id;
   if (data.status === 'failed' || data.status === 'error' || data.error) {
     return { ...data, id, status: 'failed' };
   }
   if (typeof id !== 'string' || !id.trim())
-    throw new Error('Kling 4.5 未返回任务 ID，请先核对服务端记录');
+    throw new Error('视频提交未返回任务 ID，请先核对服务端记录');
   return { ...data, id };
 }

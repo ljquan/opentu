@@ -1,3 +1,4 @@
+import { isMuseVideoModel } from '../../constants/muse-video';
 import { getTuziVideoResultMetadata, normalizeKling45Submission } from '../tuzi-video-result';
 import { encodeTuziVideoBytes } from '../tuzi-video-media';
 import { getTuziVideoModelConfig } from '../../constants/tuzi-video-models';
@@ -27,6 +28,7 @@ import type {
 import {
   buildProviderContextFromApiConfig,
   normalizeApiBase,
+  parseSize,
   parseErrorMessage,
   sleep,
 } from './utils';
@@ -47,6 +49,19 @@ const DURATION_IN_MODEL_PREFIX = 'sora-2-';
 const PROVIDER_ERROR_PREVIEW_LIMIT = 1000;
 const durationEncodedInModel = (model?: string | null) =>
   Boolean(model && model.startsWith(DURATION_IN_MODEL_PREFIX));
+
+function resolveVideoDimensions(result: VideoStatusResponse): {
+  width?: number;
+  height?: number;
+} {
+  if (typeof result.width === 'number' && typeof result.height === 'number') {
+    return { width: result.width, height: result.height };
+  }
+  const parsed = typeof result.size === 'string'
+    ? parseSize(result.size)
+    : null;
+  return parsed || {};
+}
 
 /**
  * 视频生成业务失败错误
@@ -213,7 +228,8 @@ export async function submitVideoGeneration(
   }, async (url) => {
     const response = await fetchFn(url, { signal });
     if (!response.ok) throw new Error('参考图片读取失败');
-    return encodeTuziVideoBytes(new Uint8Array(await response.arrayBuffer()), response.headers.get('Content-Type')?.split(';')[0] || 'application/octet-stream');
+    if (isMuseVideoModel(model) && Number(response.headers.get('Content-Length')) > 128 * 1024 * 1024) throw new Error('Muse 2.0 本地素材超过 128 MiB');
+    return encodeTuziVideoBytes(new Uint8Array(await response.arrayBuffer()), response.headers.get('Content-Type')?.split(';')[0] || 'application/octet-stream', isMuseVideoModel(model) ? 128 * 1024 * 1024 : undefined);
   });
 
   // 构建 FormData
@@ -559,16 +575,17 @@ export async function generateVideo(
     binding: config.binding,
     modelId: params.model || result.model,
     signal: signal,
+    fetcher: config.fetchImpl,
   });
   if (!videoUrl) {
     throw new Error('No video URL in completed response');
   }
+  const dimensions = resolveVideoDimensions(result);
 
   return {
     url: videoUrl,
     format: 'mp4',
-    width: result.width,
-    height: result.height,
+    ...dimensions,
     duration: result.seconds ? parseInt(result.seconds, 10) : undefined,
     ...getTuziVideoResultMetadata(params.model || result.model, result as unknown as Record<string, unknown>, params.params, config.baseUrl),
   };
@@ -595,16 +612,17 @@ export async function resumeVideoPolling(
     binding: config.binding,
     modelId: config.defaultModel || result.model,
     signal: options.signal,
+    fetcher: config.fetchImpl,
   });
   if (!videoUrl) {
     throw new Error('No video URL in completed response');
   }
+  const dimensions = resolveVideoDimensions(result);
 
   return {
     url: videoUrl,
     format: 'mp4',
-    width: result.width,
-    height: result.height,
+    ...dimensions,
     duration: result.seconds ? parseInt(result.seconds, 10) : undefined,
     ...getTuziVideoResultMetadata(config.defaultModel || result.model, result as unknown as Record<string, unknown>, config.params, config.baseUrl),
   };

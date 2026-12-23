@@ -1,3 +1,4 @@
+import { isMuseVideoModel } from '../constants/muse-video';
 import { KLING_45_MODEL } from '../constants/tuzi-video-models';
 /**
  * Task Queue Service
@@ -1226,7 +1227,7 @@ class TaskQueueService {
           invocationRoute: NonNullable<Task['invocationRoute']>,
           apiRequestId?: string
         ) => {
-          if (!remoteId || (invocationRoute.modelId || task.params.model) !== KLING_45_MODEL) return;
+          if (!remoteId || ((invocationRoute.modelId || task.params.model) !== KLING_45_MODEL && !isMuseVideoModel(invocationRoute.modelId || task.params.model))) return;
           if (!isCurrentExecutionAttempt()) {
             const token = this.cancelledKlingAttempts.get(abortController);
             const cancelled = this.tasks.get(task.id);
@@ -1295,7 +1296,7 @@ class TaskQueueService {
               ...(progress.phase && {
                 executionPhase:
                   progress.phase === 'submitting' && localTask.remoteId &&
-                  localTask.params.model === KLING_45_MODEL
+                  (localTask.params.model === KLING_45_MODEL || isMuseVideoModel(localTask.params.model))
                     ? TaskExecutionPhase.POLLING
                     : progress.phase as Task['executionPhase'],
               }),
@@ -1661,7 +1662,7 @@ class TaskQueueService {
           this.tasks.set(task.id, acceptedTask);
           this.persistTask(acceptedTask);
           if (task.type === TaskType.VIDEO &&
-              (task.invocationRoute?.modelId || task.params.model) === KLING_45_MODEL) {
+              ((task.invocationRoute?.modelId || task.params.model) === KLING_45_MODEL || isMuseVideoModel(task.invocationRoute?.modelId || task.params.model))) {
             acceptedVideoForRecovery = acceptedTask;
           } else {
             this.emitEvent('taskUpdated', acceptedTask);
@@ -2975,7 +2976,7 @@ class TaskQueueService {
     const active = this.executingTasks.get(taskId);
     const cancelledToken = this.renewTaskExecutionToken(taskId);
     if (active && task.type === TaskType.VIDEO && !task.remoteId &&
-        (task.invocationRoute?.modelId || task.params.model) === KLING_45_MODEL) {
+        ((task.invocationRoute?.modelId || task.params.model) === KLING_45_MODEL || isMuseVideoModel(task.invocationRoute?.modelId || task.params.model))) {
       this.cancelledKlingAttempts.set(active, cancelledToken);
     }
     this.abortTaskExecution(taskId);
@@ -3020,7 +3021,7 @@ class TaskQueueService {
 
     // The provider may still accept a POST after local cancellation.
     if (task.status === TaskStatus.CANCELLED && task.type === TaskType.VIDEO &&
-        !task.remoteId && (task.invocationRoute?.modelId || task.params.model) === KLING_45_MODEL) {
+        !task.remoteId && ((task.invocationRoute?.modelId || task.params.model) === KLING_45_MODEL || isMuseVideoModel(task.invocationRoute?.modelId || task.params.model))) {
       return;
     }
     const canRetryCompleted =
@@ -3166,7 +3167,7 @@ class TaskQueueService {
       task.type === TaskType.VIDEO &&
       !canRetryCompleted &&
       Boolean(task.remoteId) &&
-      (existingRouteModelRef?.modelId || nextParams.modelRef?.modelId || nextParams.model) === KLING_45_MODEL
+      ((existingRouteModelRef?.modelId || nextParams.modelRef?.modelId || nextParams.model) === KLING_45_MODEL || isMuseVideoModel(existingRouteModelRef?.modelId || nextParams.modelRef?.modelId || nextParams.model))
     );
     const retryRemoteId = resumeAcceptedVideo ? task.remoteId : pptExplainerRemoteId;
     const retryParams =

@@ -1,3 +1,4 @@
+import { isMuseVideoModel, getMuseFileMime, MUSE_MEDIA_MIMES } from '../../constants/muse-video';
 import { mergeBananaCanvasVideos } from './nano-banana-canvas-media';
 import { getBananaControls } from './nano-banana-controls';
 import { BananaMediaInput } from './BananaMediaInput';
@@ -4491,6 +4492,18 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
         const newContent: SelectedContent[] = [];
 
         for (const [index, file] of fileList.entries()) {
+          if (generationType === 'video' && isMuseVideoModel(selectedModel)) {
+            const mime = getMuseFileMime(file);
+            const kind = Object.keys(MUSE_MEDIA_MIMES).find(kind => mime && MUSE_MEDIA_MIMES[kind].includes(mime));
+            if (!mime || !kind) { MessagePlugin.error('Muse 2.0 支持 JPEG/PNG/GIF/WebP 图片、MP4/MOV 视频和 MP3/WAV/OGG/FLAC/M4A 音频'); continue; }
+            if (file.size > (kind === 'image' ? 50 : 128) * 1024 * 1024) { MessagePlugin.error('Muse 2.0 本地素材过大，请使用公网 URL'); continue; }
+            try {
+              const mediaFile = new File([file], file.name, { type: mime });
+              const asset = await addAsset(mediaFile, kind === 'image' ? AssetType.IMAGE : kind === 'video' ? AssetType.VIDEO : AssetType.AUDIO, AssetSource.LOCAL, file.name);
+              newContent.push({ type: kind as 'image' | 'video' | 'audio', url: asset.url, name: file.name });
+            } catch { MessagePlugin.error('Muse 2.0 素材导入失败，请重新选择'); }
+            continue;
+          }
           const isImage = file.type.startsWith('image/');
           const videoMime = getSupportedVideoFileMimeType(file);
           const isVideo = Boolean(videoMime);
@@ -5055,11 +5068,11 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
         if (
           activeElement === inputRef.current &&
           generationType === 'video' &&
-          (selectedModel === VIDU_MIX_MODEL || isHappyWanModel(selectedModel))
+          (selectedModel === VIDU_MIX_MODEL || isHappyWanModel(selectedModel) || isMuseVideoModel(selectedModel))
         ) {
           const link = e.clipboardData?.getData('text/plain').trim() || '';
           if (
-            (mediaMimeFromUrl(link) === 'audio/mpeg' || (isHappyWanModel(selectedModel) && ['audio/wav', 'video/mp4', 'video/quicktime'].includes(mediaMimeFromUrl(link) || ''))) &&
+            ((isMuseVideoModel(selectedModel) && /\.(mp4|mov|mp3|wav|ogg|flac|m4a)(?:[?#]|$)/i.test(link)) || mediaMimeFromUrl(link) === 'audio/mpeg' || (isHappyWanModel(selectedModel) && ['audio/wav', 'video/mp4', 'video/quicktime'].includes(mediaMimeFromUrl(link) || ''))) &&
             !/\s/.test(link) &&
             isPublicVideoMediaUrl(link)
           ) {
@@ -9102,7 +9115,7 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept={generationType === 'video' && isHappyWanModel(selectedModel) ? 'image/png,image/jpeg,image/webp,image/bmp,audio/wav,audio/mpeg,.wav,.mp3' : 'image/*,video/*'}
+                  accept={generationType === 'video' && isMuseVideoModel(selectedModel) ? '.png,.jpg,.jpeg,.gif,.webp,.mp4,.mov,.mp3,.wav,.ogg,.flac,.m4a' : generationType === 'video' && isHappyWanModel(selectedModel) ? 'image/png,image/jpeg,image/webp,image/bmp,audio/wav,audio/mpeg,.wav,.mp3' : 'image/*,video/*'}
                   multiple
                   onChange={handleFileChange}
                   style={{ display: 'none' }}

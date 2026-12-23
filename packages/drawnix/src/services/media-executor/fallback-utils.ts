@@ -1,3 +1,4 @@
+import { isMuseVideoModel } from '../../constants/muse-video';
 import { TASK_TIMEOUT } from '../../constants/TASK_CONSTANTS';
 import { KLING_45_MODEL } from '../../constants/tuzi-video-models';
 import { getTuziVideoResultMetadata, type TuziVideoResultMetadata } from '../tuzi-video-result';
@@ -163,7 +164,7 @@ export async function pollVideoStatus(
   isCurrentAttempt: () => boolean = () => true
 ): Promise<{ url: string } & TuziVideoResultMetadata> {
   // Even a 4-second draft may take over ten minutes. Match main-thread polling.
-  const kling45 = config.model === KLING_45_MODEL;
+  const kling45 = config.model === KLING_45_MODEL || isMuseVideoModel(config.model);
   const interval = 5000; // 5 秒轮询间隔
   const maxAttempts = kling45 ? Math.ceil(TASK_TIMEOUT.VIDEO / interval) : 120;
   const maxConsecutiveErrors = 3; // 连续 HTTP 错误超过此数才放弃
