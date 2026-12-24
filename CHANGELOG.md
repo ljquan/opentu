@@ -1,3 +1,14 @@
+## 1.2.28 (2026-12-24)
+
+
+### 🩹 Fixes
+
+- **image:** allow large Nano Banana 3 responses ([#364](https://github.com/ljquan/opentu/pull/364))
+
+### ❤️  Thank You
+
+- 李泓震 @AiW520
+
 ## 1.2.27 (2026-12-22)
 
 ### 🚀 Features

@@ -1,8 +1,8 @@
 {
-  "version": "1.2.27",
-  "buildTime": "2026-12-23T04:47:03.252Z",
+  "version": "1.2.28",
+  "buildTime": "2026-12-24T00:00:00.000Z",
   "gitCommit": "unknown",
   "changelog": [
-    "add Muse 2.0 generation and cached content delivery (#363)"
+    "allow large Nano Banana 3 responses (#364)"
   ]
 }
