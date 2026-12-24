@@ -270,6 +270,8 @@ export interface ProviderTransportRequest {
   allowImageSubmissionRetry?: boolean;
   /** 响应体将通过 provider transport 的有界 reader 读取。 */
   controlledResponseBody?: boolean;
+  /** 已知大响应接口的成功响应上限覆盖值（字节）。 */
+  maxSuccessResponseBytes?: number;
   /** Observe the final response before its body is consumed. */
   onResponse?: (response: Response) => void | Promise<void>;
 }

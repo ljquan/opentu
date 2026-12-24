@@ -192,6 +192,7 @@ interface ProviderResponseReadContext {
   didTimeout: () => boolean;
   cleanup: () => void;
   allowImageSubmissionOutcomeUnknown: boolean;
+  maxSuccessResponseBytes?: number;
 }
 
 const providerResponseReads = new WeakMap<
@@ -215,10 +216,16 @@ function createRequestAbortError(signal: AbortSignal): unknown {
   return abortError;
 }
 
-function getProviderResponseByteLimit(response: Response): number {
-  return response.ok
-    ? MAX_PROVIDER_SUCCESS_RESPONSE_BYTES
-    : MAX_PROVIDER_ERROR_RESPONSE_BYTES;
+function getProviderResponseByteLimit(
+  response: Response,
+  maxSuccessResponseBytes?: number
+): number {
+  if (!response.ok) return MAX_PROVIDER_ERROR_RESPONSE_BYTES;
+  return typeof maxSuccessResponseBytes === 'number' &&
+    Number.isSafeInteger(maxSuccessResponseBytes) &&
+    maxSuccessResponseBytes > 0
+    ? maxSuccessResponseBytes
+    : MAX_PROVIDER_SUCCESS_RESPONSE_BYTES;
 }
 
 function getDeclaredContentLength(response: Response): number | undefined {
@@ -231,12 +238,6 @@ function getDeclaredContentLength(response: Response): number | undefined {
   return Number.isSafeInteger(parsed) ? parsed : Number.POSITIVE_INFINITY;
 }
 
-function createResponseTooLargeError(response: Response): Error {
-  return new ProviderResponseTooLargeError(
-    getProviderResponseByteLimit(response)
-  );
-}
-
 async function readProviderResponseBody(response: Response): Promise<string> {
   const bodyAlreadyUsed = response.bodyUsed;
   const context = providerResponseReads.get(response);
@@ -245,14 +246,17 @@ async function readProviderResponseBody(response: Response): Promise<string> {
   }
 
   try {
-    const maxBytes = getProviderResponseByteLimit(response);
+    const maxBytes = getProviderResponseByteLimit(
+      response,
+      context?.maxSuccessResponseBytes
+    );
     const declaredContentLength = getDeclaredContentLength(response);
     if (
       declaredContentLength !== undefined &&
       declaredContentLength > maxBytes
     ) {
       discardResponseBody(response);
-      throw createResponseTooLargeError(response);
+      throw new ProviderResponseTooLargeError(maxBytes);
     }
 
     let result: string;
@@ -270,7 +274,7 @@ async function readProviderResponseBody(response: Response): Promise<string> {
             const chunk = readResult.value;
             const nextTotalBytes = totalBytes + chunk.byteLength;
             if (nextTotalBytes > maxBytes) {
-              const error = createResponseTooLargeError(response);
+              const error = new ProviderResponseTooLargeError(maxBytes);
               void reader.cancel(error).catch(() => undefined);
               throw error;
             }
@@ -786,6 +790,7 @@ export class ProviderTransport {
         didTimeout: timeoutControl.didTimeout,
         cleanup: timeoutControl.cleanup,
         allowImageSubmissionOutcomeUnknown,
+        maxSuccessResponseBytes: request.maxSuccessResponseBytes,
       });
       responseCleanupDeferred = true;
       return response;

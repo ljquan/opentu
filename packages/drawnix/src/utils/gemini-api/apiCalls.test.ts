@@ -103,6 +103,7 @@ describe('callGoogleGenerateContentRaw', () => {
     const [provider, req] = sendMock.mock.calls[0];
     expect(provider.authType).toBe('bearer');
     expect(req.path).toBe('/v1beta/models/gemini-nano-banana-3:generateContent');
+    expect(req.maxSuccessResponseBytes).toBe(256 * 1024 * 1024);
     const body = JSON.parse(req.body);
     expect(body.contents[0].parts).toEqual([{ text: 'draw' }, ...refs.map(url => ({
       inline_data: { mime_type: 'image/jpeg', data: url.split(',')[1] },
@@ -133,6 +134,18 @@ describe('callGoogleGenerateContentRaw', () => {
       sendMock.mockImplementation(async () => Response.json({ candidates: [{ content: { parts } }] }));
     }
     function body() { return JSON.parse(sendMock.mock.lastCall![1].body); }
+    it.each([gateway, tuzi])('keeps 8K transparent output and its larger response limit on %s', async (base) => {
+      respond([{ inlineData: { mimeType: 'image/png', data: 'AAAA' } }]);
+      const result = await submit(base, {
+        imageSize: '8K', bananaBackground: 'TRANSPARENT',
+      });
+
+      expect(body().generationConfig.imageConfig).toEqual({
+        imageSize: '8K', background: 'TRANSPARENT',
+      });
+      expect(sendMock.mock.lastCall![1].maxSuccessResponseBytes).toBe(256 * 1024 * 1024);
+      expect(result.data[0].url).toBe('data:image/png;base64,AAAA');
+    });
     it.each([
       ['web', {}], ['image', { searchTypes: { imageSearch: {} } }],
       ['web_image', { searchTypes: { webSearch: {}, imageSearch: {} } }],
@@ -312,6 +325,7 @@ describe('callGoogleGenerateContentRaw', () => {
     const [provider, request] = sendMock.mock.calls[0];
     expect(provider.authType).toBe('bearer');
     expect(request.path).toBe('/v1beta/models/gemini-nano-banana-2.1:generateContent');
+    expect(request).not.toHaveProperty('maxSuccessResponseBytes');
     expect(request.baseUrlStrategy).toBe('trim-v1');
     expect(JSON.parse(request.body)).toMatchObject({
       contents: [{ parts: [{ text: 'edit' }, { inline_data: { mime_type: 'image/jpeg', data: 'AAAA' } }] }],

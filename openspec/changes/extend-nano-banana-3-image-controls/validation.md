@@ -1,5 +1,17 @@
 # Nano Banana 3 验收记录
 
+## 大响应接收修复
+
+Nano Banana 3 的非流式原生 `generateContent` 请求使用 256 MiB 成功响应上限，避免 8K 图片或多图层内联数据超过通用 64 MiB 上限而被客户端丢弃。其他模型仍采用原默认上限，错误响应仍限制为 1 MiB；声明长度及实际流字节继续分别检查，超限取消读取，原有超时和取消逻辑保留。
+
+新增的 `maxSuccessResponseBytes` 仅为可选的内存请求选项，不写入供应商请求体、数据库、任务记录或用户配置；未设置的旧调用继续使用 64 MiB，无需迁移或历史数据补齐。
+
+本地验证：`provider-routing.test.ts` 和 `apiCalls.test.ts` 共 185 项测试通过，Drawnix 与 Web 类型检查通过，`git diff --check` 通过。新增回归覆盖实际 65 MiB 内联数据在有、无 `Content-Length` 时的完整读取、256 MiB 声明超限、流式实际超限取消、无效上限回退到默认保护、错误响应保留 1 MiB、Nano Banana 2.1 不获得新上限，以及 Tuzi / AI Gateway 同时传递 8K 与透明背景参数。
+
+真实链路验收：2026-12-24 通过项目 `generateImageDirect()` 与正式 provider transport 向 Tuzi 原生 `generateContent` 提交一次 Nano Banana 3 请求，设置 `imageSize: 8K`、`background: TRANSPARENT`。HTTP 200；约 91.7 秒收到响应头，约 102.8 秒完成解码。响应体为 121,950,427 字节（116.30 MiB），超过修复前的 64 MiB 默认限制，应用读取器成功完整接收；仅发出 1 次 POST。返回 PNG 为 8192×8192 RGBA，文件 91,462,493 字节；alpha 范围 0–255，其中 45,903,611 个像素完全透明、2,406,268 个像素半透明、18,798,985 个像素不透明。四角采样区域均包含完全透明像素；棋盘格预览显示完整红狐主体和透明背景。此次真实结果验证了 8K 请求参数、超过 64 MiB 的响应读取、输出分辨率及 PNG alpha。仍有 256 MiB 成功响应硬上限，超过该值的响应仍会失败；较大响应也会增加浏览器内存占用。
+
+## 原功能验收
+
 2026-12-15 在 macOS 本地验证，提交 PR 时的基线为 `485876c1`。使用锁文件依赖、Vitest、jsdom 和隔离的真实浏览器会话。模拟请求检查原生 JSON；另向 Tuzi `default` 分组做了 1 次实际透明背景生成。
 
 | 验收项 | 实际结果 |
