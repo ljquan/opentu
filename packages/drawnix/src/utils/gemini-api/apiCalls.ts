@@ -30,7 +30,11 @@ import {
   renderTemplate,
 } from '../../services/provider-routing/manual-http-template';
 import { unifiedCacheService } from '../../services/unified-cache-service';
+import { NANO_BANANA_3_MODEL_ID } from '../../constants/nano-banana';
 import { isVirtualMediaUrl } from '../virtual-media-url';
+
+// High-resolution PNGs and multi-layer inline output can exceed the 64 MiB default.
+const MAX_NANO_BANANA_3_RESPONSE_BYTES = 256 * 1024 * 1024;
 
 type GoogleInlineData = {
   mime_type?: string;
@@ -637,6 +641,9 @@ export async function callGoogleGenerateContentRaw(
       signal: timeoutControl.signal,
       fetcher: options.fetcher,
       controlledResponseBody: true,
+      ...(!options.stream && model === NANO_BANANA_3_MODEL_ID
+        ? { maxSuccessResponseBytes: MAX_NANO_BANANA_3_RESPONSE_BYTES }
+        : {}),
       onResponse: options.onResponse,
     });
 

@@ -1193,6 +1193,129 @@ describe('provider routing', () => {
     expect(cancelBody).toHaveBeenCalledTimes(1);
   });
 
+  it('uses a request-specific success response limit when configured', async () => {
+    const response = new Response('{"ok":true}', {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json',
+        'Content-Length': String(128 * 1024 * 1024),
+      },
+    });
+    const received = await sendRecoverableTuzi({
+      path: '/v1beta/models/gemini-nano-banana-3:generateContent',
+      method: 'POST',
+      controlledResponseBody: true,
+      maxSuccessResponseBytes: 256 * 1024 * 1024,
+      fetcher: vi.fn<typeof fetch>().mockResolvedValue(response),
+    });
+
+    await expect(readProviderResponseJson(received)).resolves.toEqual({
+      ok: true,
+    });
+  });
+
+  it.each([true, false])(
+    'reads more than 64 MiB of inline image data with the larger limit (Content-Length: %s)',
+    async (withContentLength) => {
+      const encoder = new TextEncoder();
+      const prefix = encoder.encode('{"data":[{"b64_json":"');
+      const suffix = encoder.encode('"}]}');
+      const chunk = new Uint8Array(1024 * 1024).fill(65);
+      let index = 0;
+      const received = await sendTuzi({
+        path: '/v1beta/models/gemini-nano-banana-3:generateContent',
+        method: 'POST',
+        controlledResponseBody: true,
+        maxSuccessResponseBytes: 256 * 1024 * 1024,
+        fetcher: vi.fn<typeof fetch>().mockResolvedValue(new Response(
+          new ReadableStream<Uint8Array>({
+            pull(controller) {
+              if (index === 0) controller.enqueue(prefix);
+              else if (index <= 65) controller.enqueue(chunk);
+              else {
+                controller.enqueue(suffix);
+                controller.close();
+              }
+              index += 1;
+            },
+          }),
+          { headers: withContentLength ? {
+            'Content-Length': String(prefix.byteLength + 65 * chunk.byteLength + suffix.byteLength),
+          } : {} }
+        )),
+      });
+      const result = await readProviderResponseJson<{
+        data: Array<{ b64_json: string }>;
+      }>(received);
+
+      expect(result.data[0].b64_json.length).toBe(65 * 1024 * 1024);
+      expect(result.data[0].b64_json.startsWith('AAAA')).toBe(true);
+      expect(result.data[0].b64_json.endsWith('AAAA')).toBe(true);
+    }
+  );
+
+  it('cancels streamed responses that exceed a request-specific success limit', async () => {
+    const cancel = vi.fn();
+    const received = await sendTuzi({
+      path: '/v1beta/models/gemini-nano-banana-3:generateContent',
+      method: 'POST',
+      controlledResponseBody: true,
+      maxSuccessResponseBytes: 1024 * 1024,
+      fetcher: vi.fn<typeof fetch>().mockResolvedValue(new Response(
+        new ReadableStream<Uint8Array>({
+          pull(controller) { controller.enqueue(new Uint8Array(600 * 1024)); },
+          cancel,
+        })
+      )),
+    });
+
+    await expect(readProviderResponseText(received)).rejects.toMatchObject({
+      code: 'PROVIDER_RESPONSE_TOO_LARGE',
+    });
+    expect(cancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects a request-specific response that exceeds its configured limit', async () => {
+    const response = new Response('{"ok":true}', {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json',
+        'Content-Length': String(256 * 1024 * 1024 + 1),
+      },
+    });
+    const received = await sendRecoverableTuzi({
+      path: '/v1beta/models/gemini-nano-banana-3:generateContent',
+      method: 'POST',
+      controlledResponseBody: true,
+      maxSuccessResponseBytes: 256 * 1024 * 1024,
+      fetcher: vi.fn<typeof fetch>().mockResolvedValue(response),
+    });
+
+    await expect(readProviderResponseJson(received)).rejects.toMatchObject({
+      name: 'ProviderResponseTooLargeError',
+      code: 'PROVIDER_RESPONSE_TOO_LARGE',
+      message: '供应商响应超过 256 MiB 限制',
+    });
+  });
+
+  it('falls back to the safe default for an invalid request-specific limit', async () => {
+    const response = new Response('{"ok":true}', {
+      status: 200,
+      headers: { 'Content-Length': String(64 * 1024 * 1024 + 1) },
+    });
+    const received = await sendRecoverableTuzi({
+      path: '/v1beta/models/gemini-nano-banana-3:generateContent',
+      method: 'POST',
+      controlledResponseBody: true,
+      maxSuccessResponseBytes: Number.POSITIVE_INFINITY,
+      fetcher: vi.fn<typeof fetch>().mockResolvedValue(response),
+    });
+
+    await expect(readProviderResponseJson(received)).rejects.toMatchObject({
+      message: '供应商响应超过 64 MiB 限制',
+    });
+  });
+
   it('rejects an error response when streamed bytes exceed the smaller limit', async () => {
     const chunk = new Uint8Array(600 * 1024);
     const cancelBody = vi.fn();
@@ -1215,6 +1338,26 @@ describe('provider routing', () => {
       code: 'PROVIDER_RESPONSE_TOO_LARGE',
     });
     expect(cancelBody).toHaveBeenCalledTimes(1);
+  });
+
+  it('retains the 1 MiB error limit even when the success limit is raised', async () => {
+    const response = new Response('error', {
+      status: 500,
+      headers: { 'Content-Length': String(1024 * 1024 + 1) },
+    });
+    const cancel = spyOnResponseBodyCancel(response);
+    const received = await sendTuzi({
+      path: '/v1beta/models/gemini-nano-banana-3:generateContent',
+      method: 'POST',
+      controlledResponseBody: true,
+      maxSuccessResponseBytes: 256 * 1024 * 1024,
+      fetcher: vi.fn<typeof fetch>().mockResolvedValue(response),
+    });
+
+    await expect(readProviderResponseText(received)).rejects.toMatchObject({
+      message: '供应商响应超过 1 MiB 限制',
+    });
+    expect(cancel).toHaveBeenCalledTimes(1);
   });
 
   it('preserves a response stream error when image recovery is explicitly disabled', async () => {
