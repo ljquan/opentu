@@ -28,4 +28,4 @@
 - [x] 4.4 Verify live Seedance API generation, MP4 downloads, full audio/video decode and billing records
 - [x] 4.5 Complete standard (720p) and Flash (480p) live API acceptance at 4 seconds
 - [x] 4.6 Verify one Flash canvas job, automatic insertion, preview, playback and refresh recovery
-- [ ] 4.7 Verify Muse Image 2.0 live generation before deployment (separate approval required)
+- [x] 4.7 Verify one Muse Image 2.0 live generation in the OpenTu canvas; confirm one completed 1152×2048 image, canvas insertion, preview, and restoration after refresh. Image editing remains mock-tested only.

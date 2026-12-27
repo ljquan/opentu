@@ -52,8 +52,12 @@ requests for standard (1280×720) and Flash (854×480) produced 4-second MP4s.
 Both downloaded files passed full H.264 and AAC decoding. Separately, one
 Flash job submitted from the OpenTu canvas at 480p, 16:9 and 4 seconds
 completed, populated the canvas and played through after reload. The task
-list still contained one completed job. Muse Image 2.0 has mock coverage
-only; live generation remains a pre-deployment check.
+list still contained one completed Flash job.
+
+One `muse-image-2.0` text-to-image request submitted from the OpenTu canvas
+completed in 12 seconds. The 1152×2048 image appeared on the canvas, opened
+in the preview and loaded again after refresh with one completed image task.
+Multipart editing and masking have mock coverage only.
 
 ## Risks / Trade-offs
 
