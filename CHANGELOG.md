@@ -1,3 +1,13 @@
+## 1.2.29 (2026-12-27)
+
+### 🚀 Features
+
+- 适配 Tuzi Seedance 2.6 标准版、Flash 和 Muse Image 2.0 (#365) ([d4e689d1](https://github.com/ljquan/opentu/commit/d4e689d1))
+
+### ❤️  Thank You
+
+- 李泓震 <3029956183@qq.com>
+
 ## 1.2.28 (2026-12-24)
 
 
