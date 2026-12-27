@@ -23,6 +23,26 @@ afterEach(() => {
 });
 
 describe('video binding utils', () => {
+  it.each(['doubao-seedance-2-6-261215', 'doubao-seedance-2-6-flash-261215'])(
+    'keeps the effective panel and submission consistent for %s', model => {
+      const [binding] = inferBindingsForProviderModel({
+        id: 'tuzi', name: 'Tuzi', providerType: 'openai-compatible',
+        baseUrl: 'https://api.tu-zi.com/v1', apiKey: 'test', authType: 'bearer',
+      }, getStaticModelConfig(model)!);
+      const params = getEffectiveVideoCompatibleParams(model, model, null, binding);
+      expect(params.map(param => param.id).sort()).toEqual(['duration', 'ratio', 'size', 'watermark']);
+      expect(params.find(param => param.id === 'size')?.options?.map(option => option.value))
+        .toEqual(model.includes('flash') ? ['1080p', '720p', '480p'] : ['1080p', '720p']);
+      expect(resolveVideoSubmission(model, undefined, binding)).toMatchObject({ model, duration: '8', durationField: 'duration' });
+      for (const duration of ['4', '30']) {
+        expect(resolveVideoSubmission(model, duration, binding)).toMatchObject({ model, duration });
+      }
+      for (const duration of ['3', '4.5', '31']) {
+        expect(() => resolveVideoSubmission(model, duration, binding)).toThrow('不受支持');
+      }
+    }
+  );
+
   it('shows all Veo advanced controls without a channel declaration', () => {
     const params = getEffectiveVideoCompatibleParams('veo3.1', 'veo3.1', null);
     expect(params.map((param) => param.id)).toEqual(expect.arrayContaining([

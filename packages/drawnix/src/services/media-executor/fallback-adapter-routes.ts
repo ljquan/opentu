@@ -3,6 +3,7 @@ import { KLING_45_MODEL } from '../../constants/tuzi-video-models';
 import { NANO_BANANA_3_MODEL_ID } from '../../constants/nano-banana';
 import { isHappyWanModel } from '../../constants/happywan-video-models';
 import { preferredImageEditSchema } from '../model-adapters/image-request-schemas';
+import { MUSE_IMAGE_20_MODEL_ID, MUSE_IMAGE_EDIT_SCHEMA } from '../../constants/muse-image';
 import { FLUX_31_MODEL_ID, FLUX_31_EDIT_SCHEMA } from '../../constants/flux-31-image';
 import { isWanImageModel } from '../../constants/wan-image';
 /**
@@ -15,6 +16,7 @@ import { isWanImageModel } from '../../constants/wan-image';
 import { toImageTaskError } from '../../utils/image-error-details';
 import { SEEDREAM_55_MODEL_ID } from '../../constants/model-config';
 import { isPublicHttpMediaUrl, isVirtualMediaUrl } from '../../utils/virtual-media-url';
+import { isSeedance26ModelId } from '../../utils/seedance-model';
 
 import type { ModelRef } from '../../utils/settings-manager';
 import type {
@@ -208,7 +210,7 @@ export async function executeImageViaAdapter(
           ...options,
           preserveUrl: (imgUrl) =>
             // These adapters read the original files themselves.
-            requestModel === SEEDREAM_FLASH_MODEL_ID || requestModel === FLUX_31_MODEL_ID || requestModel === NANO_BANANA_3_MODEL_ID || isWanImageModel(requestModel) ||
+            requestModel === MUSE_IMAGE_20_MODEL_ID || requestModel === SEEDREAM_FLASH_MODEL_ID || requestModel === FLUX_31_MODEL_ID || requestModel === NANO_BANANA_3_MODEL_ID || isWanImageModel(requestModel) ||
             // Mask coordinates require the original image dimensions.
             (adapter.id === 'tuzi-gpt-image-adapter' &&
               !!(params.maskImage?.trim() ||
@@ -262,7 +264,7 @@ export async function executeImageViaAdapter(
         size: params.size,
         generationMode:
           params.generationMode ||
-          (preferredRequestSchema === FLUX_31_EDIT_SCHEMA || isGPTImageEditRequestSchema(preferredRequestSchema)
+          (preferredRequestSchema === MUSE_IMAGE_EDIT_SCHEMA || preferredRequestSchema === FLUX_31_EDIT_SCHEMA || isGPTImageEditRequestSchema(preferredRequestSchema)
             ? 'image_to_image'
             : 'text_to_image'),
         referenceImages: processedImages,
@@ -435,7 +437,9 @@ export async function executeVideoViaAdapter(
 
     const museDuration = isMuseVideoModel(params.model) ? museVideoDuration(params.duration ?? params.params?.duration ?? params.params?.seconds ?? 10) : undefined;
     const durationNum = museDuration !== undefined ? (museDuration === 'auto' ? -1 : museDuration) : params.duration
-      ? parseInt(params.duration, 10)
+      ? isSeedance26ModelId(params.model)
+        ? Number(params.duration)
+        : parseInt(params.duration, 10)
       : undefined;
 
     const result = await adapter.generateVideo(

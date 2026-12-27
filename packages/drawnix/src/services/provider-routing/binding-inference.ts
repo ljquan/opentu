@@ -21,6 +21,7 @@ import type { PricingEndpointInfo } from '../../utils/model-pricing-types';
 import {
   getSeedance2Capabilities,
   isSeedance2ModelId,
+  isSeedance26ModelId,
 } from '../../utils/seedance-model';
 import type { ImageApiCompatibility } from '../../utils/settings-types';
 import {
@@ -29,6 +30,7 @@ import {
   TUZI_GPT_IMAGE_EDIT_REQUEST_SCHEMA,
 } from '../model-adapters/image-request-schemas';
 import { isTuziCompatibleBaseUrl } from './tuzi-api-endpoints';
+import { MUSE_IMAGE_EDIT_SCHEMA, MUSE_IMAGE_GENERATION_SCHEMA, MUSE_IMAGE_20_MODEL_ID } from '../../constants/muse-image';
 import { inferAllBindingHintsFromEndpoints } from './endpoint-binding-inference';
 import { getSunoV2Action, isSunoV2Model } from '../suno-v2';
 import type { ProviderModelBinding, ProviderProfileSnapshot } from './types';
@@ -742,7 +744,8 @@ function inferVideoBindings(
 
   if (
     profile.providerType === 'openai-compatible' ||
-    profile.providerType === 'custom'
+    profile.providerType === 'custom' ||
+    (isSeedance26ModelId(model.id) && isTuziProfile(profile))
   ) {
     const seedance2Capabilities = getSeedance2Capabilities(model.id);
     const seedance2Metadata = seedance2Capabilities
@@ -776,7 +779,7 @@ function inferVideoBindings(
 
     bindings.push(
       buildBinding(profile, model, {
-        baseUrlStrategy: tuziConfig ? 'ensure-v1' : undefined,
+        baseUrlStrategy: tuziConfig || (isSeedance26ModelId(model.id) && isTuziProfile(profile)) ? 'ensure-v1' : undefined,
         protocol: 'openai.async.video',
         requestSchema: tuziConfig ? 'tuzi.video.generation-json'
           : isSeedance2Model(model)
@@ -962,21 +965,27 @@ export function inferBindingsForProviderModel(
   model: ModelConfig,
   endpointHints?: Record<string, PricingEndpointInfo> | null
 ): ProviderModelBinding[] {
-  if (isTuziProfile(profile) && model.id === FLUX_31_MODEL_ID) {
+  if (isTuziProfile(profile) && isSeedance26ModelId(model.id)) {
+    return inferVideoBindings(profile, { ...model, type: 'video', vendor: ModelVendor.DOUBAO });
+  }
+  const museImage = model.id === MUSE_IMAGE_20_MODEL_ID;
+  if (isTuziProfile(profile) && (model.id === FLUX_31_MODEL_ID || museImage)) {
     // Marketplace metadata also lists chat and async-video endpoints for this image ID.
     const imageModel: ModelConfig = { ...model, type: 'image' };
     const shared = { responseSchema: 'openai.image.data', baseUrlStrategy: 'ensure-v1',
       confidence: 'high', source: 'template' } as const;
     return [
       buildBinding(profile, imageModel, {
-        ...shared, protocol: 'openai.images.generations', requestSchema: FLUX_31_GENERATION_SCHEMA,
+        ...shared, protocol: 'openai.images.generations',
+        requestSchema: museImage ? MUSE_IMAGE_GENERATION_SCHEMA : FLUX_31_GENERATION_SCHEMA,
         submitPath: '/images/generations', priority: 631,
         metadata: { image: { action: 'generation', supportsMask: false } },
       }),
       buildBinding(profile, imageModel, {
-        ...shared, protocol: 'openai.images.edits', requestSchema: FLUX_31_EDIT_SCHEMA,
+        ...shared, protocol: 'openai.images.edits',
+        requestSchema: museImage ? MUSE_IMAGE_EDIT_SCHEMA : FLUX_31_EDIT_SCHEMA,
         submitPath: '/images/edits', priority: 630,
-        metadata: { image: { action: 'edit', maxImageCount: FLUX_31_MAX_REFERENCES, supportsMask: true } },
+        metadata: { image: { action: 'edit', maxImageCount: museImage ? 1 : FLUX_31_MAX_REFERENCES, supportsMask: true } },
       }),
     ];
   }

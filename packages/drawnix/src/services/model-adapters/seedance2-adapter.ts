@@ -32,8 +32,10 @@ import {
   getSeedance2Capabilities,
   getSeedance2Label,
   isSeedance25ModelId,
+  isSeedance26ModelId,
   isSeedance2ModelId,
   normalizeSeedanceRatio,
+  seedance26Controls,
   SEEDANCE_2_RESOLUTIONS,
 } from '../../utils/seedance-model';
 
@@ -348,13 +350,16 @@ async function blobToDataUrlAtRequestTime(blob: Blob): Promise<string> {
   return `data:${blob.type};base64,${btoa(binary)}`;
 }
 
-async function prepareSeedance25Image(
+async function prepareSeedanceImage(
   url: string,
+  modelLabel: string,
+  upscale: boolean,
   signal?: AbortSignal
 ): Promise<string> {
   // Remote URLs and provider asset IDs must remain accessible to the provider.
   const virtual = isVirtualMediaUrl(url);
   const inline = url.startsWith('data:image/');
+  if (inline && !upscale) return url;
   if (!virtual && !inline && !url.startsWith('blob:')) return url;
 
   const { blobToDataUrl, dataUrlToBlob, upscaleImageBlobToMinEdge } = await import('@aitu/utils');
@@ -366,10 +371,11 @@ async function prepareSeedance25Image(
     blob = dataUrlToBlob(url);
   } else {
     const response = await fetch(url, { signal });
-    if (!response.ok) throw new Error('Seedance 2.5 参考图读取失败');
+    if (!response.ok) throw new Error(`${modelLabel} 参考图读取失败`);
     blob = await response.blob();
   }
-  if (!blob?.size) throw new Error('Seedance 2.5 参考图不可用，请重新选择图片');
+  if (!blob?.size) throw new Error(`${modelLabel} 参考图不可用，请重新选择图片`);
+  if (!upscale) return blobToDataUrl(blob);
 
   const prepared = await upscaleImageBlobToMinEdge(blob, 300, 6000);
   signal?.throwIfAborted();
@@ -393,8 +399,8 @@ async function buildContent(
     { type: 'text', text: request.prompt },
   ];
   for (const url of request.referenceImages || []) {
-    const imageUrl = isSeedance25ModelId(request.model)
-      ? await prepareSeedance25Image(url, signal)
+    const imageUrl = isSeedance25ModelId(request.model) || isSeedance26ModelId(request.model)
+      ? await prepareSeedanceImage(url, modelLabel, isSeedance25ModelId(request.model), signal)
       : url;
     content.push({
       type: 'image_url',
@@ -538,39 +544,31 @@ export async function submitSeedance2Request(
     }
     const modelLabel = getSeedance2Label(model);
     const provider = buildProviderContextFromAdapterContext(context);
-    const { resolution, ratio, duration } = resolveVideoOptions(
-      request,
-      capabilities,
-      modelLabel
-    );
+    const { resolution, ratio, duration } = isSeedance26ModelId(model)
+      ? seedance26Controls({ ...request, model })
+      : resolveVideoOptions(request, capabilities, modelLabel);
     const seed = capabilities.supportsAdvancedControls
       ? parseOptionalInteger(request.params?.seed, '随机种子', modelLabel)
       : undefined;
     const cameraFixed = capabilities.supportsAdvancedControls
     ? parseOptionalBoolean(request.params?.camera_fixed, '固定镜头', modelLabel)
       : undefined;
-  const is25 = isSeedance25ModelId(model);
-  const extra: Record<string, unknown> = {};
-  if (is25) {
-    const outputFormat = request.params?.output_format || 'mp4';
-    if (outputFormat !== 'mp4' && outputFormat !== 'mov') {
-      throw new Error(`${modelLabel} 输出格式必须为 mp4 或 mov`);
+    const extra: Record<string, unknown> = {};
+    if (isSeedance25ModelId(model) || isSeedance26ModelId(model)) {
+      extra.watermark = parseBoolean(request.params?.watermark, false, '水印', modelLabel);
     }
-    Object.assign(extra, {
-      watermark: parseBoolean(
-        request.params?.watermark,
-        false,
-        '水印',
-        modelLabel
-      ),
-      output_format: outputFormat,
-    });
-  }
+    if (isSeedance25ModelId(model)) {
+      const outputFormat = request.params?.output_format || 'mp4';
+      if (outputFormat !== 'mp4' && outputFormat !== 'mov') {
+        throw new Error(`${modelLabel} 输出格式必须为 mp4 或 mov`);
+      }
+      extra.output_format = outputFormat;
+    }
     const submitBody = {
       model,
       content: await buildContent(request, capabilities, modelLabel, context.signal),
-    resolution,
-    ...extra,
+      resolution,
+      ...extra,
       ratio,
       duration,
       generate_audio: parseBoolean(
@@ -605,7 +603,7 @@ export async function submitSeedance2Request(
     }
     const taskId = submitted.task_id || submitted.id;
     if (!taskId) {
-      throw withVideoRequestId(new Error('Seedance 2.0 API 未返回任务 ID'), apiRequestId);
+      throw withVideoRequestId(new Error(`${modelLabel} API 未返回任务 ID`), apiRequestId);
     }
 
     return { taskId, submitted, model, provider, duration, apiRequestId };
@@ -735,7 +733,7 @@ export const seedance2VideoAdapter: VideoModelAdapter = {
       }
     }
 
-    throw new Error('Seedance 2.0 视频生成超时');
+    throw new Error(`${getSeedance2Label(model)} 视频生成超时`);
   },
 };
 

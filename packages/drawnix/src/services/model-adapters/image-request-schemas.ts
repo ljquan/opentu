@@ -1,4 +1,5 @@
 import { FLUX_31_EDIT_SCHEMA, FLUX_31_MODEL_ID } from '../../constants/flux-31-image';
+import { MUSE_IMAGE_20_MODEL_ID, MUSE_IMAGE_EDIT_SCHEMA } from '../../constants/muse-image';
 
 export const OFFICIAL_GPT_IMAGE_EDIT_REQUEST_SCHEMA =
   'openai.image.gpt-edit-form';
@@ -78,7 +79,9 @@ export const GPT_IMAGE_EDIT_REQUEST_SCHEMAS = [
 ] as const;
 
 export function preferredImageEditSchema(modelId?: string | null) {
-  return modelId === FLUX_31_MODEL_ID ? FLUX_31_EDIT_SCHEMA : GPT_IMAGE_EDIT_REQUEST_SCHEMAS;
+  if (modelId === FLUX_31_MODEL_ID) return FLUX_31_EDIT_SCHEMA;
+  if (modelId === MUSE_IMAGE_20_MODEL_ID) return MUSE_IMAGE_EDIT_SCHEMA;
+  return GPT_IMAGE_EDIT_REQUEST_SCHEMAS;
 }
 
 export function isGPTImageEditRequestSchema(

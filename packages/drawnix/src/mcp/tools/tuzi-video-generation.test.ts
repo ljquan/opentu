@@ -22,6 +22,39 @@ vi.mock('../../services/model-adapters', () => ({
 afterEach(() => vi.clearAllMocks());
 
 describe('Tuzi MCP video generation', () => {
+  it.each(['async', 'queue'] as const)('validates both Seedance 2.6 IDs before %s dispatch', async mode => {
+    mocks.generate.mockResolvedValue({ url: 'https://example.test/result.mp4' });
+    mocks.create.mockImplementation((params) => ({ id: 'local', params }));
+    for (const model of ['doubao-seedance-2-6-261215', 'doubao-seedance-2-6-flash-261215']) {
+      vi.clearAllMocks();
+      for (const invalid of [
+        { seconds: '0' }, { seconds: '1.5' }, { seconds: '30.9' }, { size: 'unknown' },
+        ...(model.includes('flash') ? [] : [{ size: '480p' }]),
+        { params: { resolution: '4k' } }, { params: { generate_audio: 'yes' } },
+        { params: { generate_audio: false } }, { params: { generate_audio: 'false' } },
+        { params: { return_last_frame: true } }, { params: { audio: false } },
+        { referenceImages: ['one', 'two'] }, { params: { input_audios: ['audio'] } },
+        { seconds: '1' }, { seconds: '3' }, { seconds: '4.5' }, { seconds: 'auto' },
+        { seconds: '31' }, { size: '4k' }, { size: 720 }, { params: { ratio: '4:3' } },
+        { params: { ratio: '16:9', aspect_ratio: '9:16' } },
+        { params: { input_video: 'https://example.test/video.mp4' } },
+        { params: { reference_audio: 'https://example.test/audio.mp3' } },
+        { params: { seed: 4 } }, { params: { camera_fixed: true } },
+        { params: { draft: true } }, { params: { output_format: 'mov' } },
+      ]) {
+        const result = await videoGenerationTool.execute({ model, prompt: 'animate', ...invalid }, { mode });
+        expect(result.success, `${model} ${mode} ${JSON.stringify(invalid)}`).toBe(false);
+      }
+      expect(mocks.generate).not.toHaveBeenCalled();
+      expect(mocks.create).not.toHaveBeenCalled();
+      for (const [seconds, size] of [[undefined, undefined], ['4', model.includes('flash') ? '480p' : '720p'], ['8', '720p'], ['30', '1080p']]) {
+        const result = await videoGenerationTool.execute({ model, prompt: 'animate', seconds, size }, { mode });
+        expect(result.success).toBe(true);
+        const sent = mode === 'async' ? mocks.generate.mock.calls.at(-1)![1] : mocks.create.mock.calls.at(-1)![0];
+        expect(sent).toMatchObject({ model, duration: Number(seconds ?? '8'), size: size ?? '720p' });
+      }
+    }
+  });
   it.each(['async', 'queue'] as const)('normalizes Muse auto duration before %s dispatch', async mode => {
     mocks.generate.mockResolvedValue({ url: 'https://example.test/result.mp4', duration: 6.5, videoTaskId: 'task_done' });
     mocks.create.mockImplementation((params, type) => {

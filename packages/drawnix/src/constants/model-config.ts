@@ -13,14 +13,23 @@ import { WAN_IMAGE_MODEL_IDS, isWanImageModel } from './wan-image';
  */
 
 import {
+  getSeedance2Label,
   isSeedance25ModelId,
+  isSeedance26ModelId,
   SEEDANCE_25_MODEL_ID,
+  SEEDANCE_26_MODEL_ID,
+  SEEDANCE_26_FLASH_MODEL_ID,
+  SEEDANCE_26_MODEL_IDS,
+  SEEDANCE_26_CAPABILITIES,
+  SEEDANCE_26_DURATION_OPTIONS,
+  getSeedanceResolutions,
 } from '../utils/seedance-model';
 import { isSunoV2Model, isUnavailableSunoModel } from '../services/suno-v2';
 import { isSunoNativeModel } from '../services/suno-native';
 import { getSunoNativeParams } from '../services/suno-native-params';
 import { getSunoV2Params } from '../services/suno-v2-params';
 import { SEEDREAM_FLASH_MODEL_ID, SEEDREAM_FLASH_SIZES } from './seedream-flash';
+import { MUSE_IMAGE_20_MODEL_ID } from './muse-image';
 import { KLING_45_MODEL, KLING_45_RATIOS, KLING_4_RATIO_OPTIONS, TUZI_VIDEO_MODEL_CONFIGS, TUZI_VIDEO_MODEL_SHORT_CODES } from './tuzi-video-models';
 import { getViduVideoContract, VIDU_ACTION_LABELS, VIDU_MIX_MODEL, VIDU_MIX_RATIOS } from './vidu-video-models';
 
@@ -338,6 +347,7 @@ const BUILT_IN_MODEL_RECOMMENDATION_SCORES: Readonly<Record<string, number>> = {
   'gpt-image-2': 95,
   'gpt-image-2.5-sunburst': 99,
   'gpt-image-2.5-flare': 98,
+  [MUSE_IMAGE_20_MODEL_ID]: 97,
   'gemini-2.5-flash-image': 95,
   'doubao-seedream-4-0-250828': 94,
   'gemini-3.1-flash-image-preview': 93,
@@ -357,6 +367,8 @@ const BUILT_IN_MODEL_RECOMMENDATION_SCORES: Readonly<Record<string, number>> = {
   'gemini-3-pro-image-preview-4k': 41,
 
   kling_video: 98,
+  [SEEDANCE_26_MODEL_ID]: 104,
+  [SEEDANCE_26_FLASH_MODEL_ID]: 103,
   [SEEDANCE_25_MODEL_ID]: 102,
   'doubao-seedance-2-0-260128': 101,
   'doubao-seedance-2-0-fast-260128': 100,
@@ -592,6 +604,18 @@ export const IMAGE_MODEL_MORE_OPTIONS: ModelConfig[] = [
     supportsTools: true,
     imageDefaults: IMAGE_DEFAULT_PARAMS,
     tags: ['new'],
+  },
+  {
+    id: MUSE_IMAGE_20_MODEL_ID,
+    label: 'Muse Image 2.0',
+    shortLabel: 'Muse Image 2.0',
+    shortCode: 'musei2',
+    description: 'Muse Image 2.0 文生图与图片编辑模型',
+    type: 'image',
+    vendor: ModelVendor.OTHER,
+    supportsTools: false,
+    imageDefaults: IMAGE_DEFAULT_PARAMS,
+    tags: ['new', 'muse', 'image-edit'],
   },
   {
     id: 'gpt-image-2.6',
@@ -1058,6 +1082,16 @@ const BUILT_IN_VIDEO_MODELS: ModelConfig[] = [
     supportsTools: true,
     videoDefaults: KLING_DEFAULT_PARAMS,
   },
+  ...SEEDANCE_26_MODEL_IDS.map((id): ModelConfig => ({
+    id,
+    label: getSeedance2Label(id),
+    shortCode: id === SEEDANCE_26_FLASH_MODEL_ID ? 'sc26f' : 'sc26',
+    description: '支持文生视频、参考图和同步音频，时长 4–30 秒',
+    type: 'video',
+    vendor: ModelVendor.DOUBAO,
+    videoDefaults: { ...SEEDANCE_DEFAULT_PARAMS, duration: String(SEEDANCE_26_CAPABILITIES.defaultDuration) },
+    tags: ['new', 'seedance', 'seedance-2'],
+  })),
   {
     id: SEEDANCE_25_MODEL_ID,
     label: 'Seedance 2.5',
@@ -2297,7 +2331,7 @@ const SEEDANCE_20_MODEL_IDS = [
   'doubao-seedance-2-0-mini-260615',
 ];
 
-const SEEDANCE_2_MODEL_IDS = [...SEEDANCE_20_MODEL_IDS, SEEDANCE_25_MODEL_ID];
+const SEEDANCE_2_MODEL_IDS = [...SEEDANCE_20_MODEL_IDS, SEEDANCE_25_MODEL_ID, ...SEEDANCE_26_MODEL_IDS];
 
 const SEEDANCE_25_DURATION_OPTIONS = Array.from({ length: 27 }, (_, index) => {
   const value = String(index + 4);
@@ -2387,6 +2421,7 @@ const GEMINI_IMAGE_MODEL_IDS = IMAGE_MODELS.filter(
   (m) =>
     m.id !== FLUX_3_IMAGE_MODEL_ID &&
     m.id !== FLUX_31_MODEL_ID &&
+    m.id !== MUSE_IMAGE_20_MODEL_ID &&
     !GPT_IMAGE_MODEL_IDS.includes(m.id) &&
     !SEEDREAM_IMAGE_MODEL_IDS.includes(m.id) &&
     !MJ_IMAGE_MODEL_IDS.includes(m.id)
@@ -2591,7 +2626,7 @@ export const VIDEO_PARAMS: ParamConfig[] = [
       { value: 'true', label: '开启' },
     ],
     defaultValue: 'false',
-    compatibleModels: [SEEDANCE_25_MODEL_ID],
+    compatibleModels: [SEEDANCE_25_MODEL_ID, ...SEEDANCE_26_MODEL_IDS],
     modelType: 'video',
   },
   {
@@ -2643,7 +2678,7 @@ export const VIDEO_PARAMS: ParamConfig[] = [
     id: 'ratio',
     label: '视频比例',
     shortLabel: '比例',
-    description: 'Seedance 2.0 ratio',
+    description: 'Seedance 视频画面比例',
     valueType: 'enum',
     options: [
       { value: '16:9', label: '16:9 横屏' },
@@ -2662,14 +2697,14 @@ export const VIDEO_PARAMS: ParamConfig[] = [
     id: 'generate_audio',
     label: '生成音频',
     shortLabel: '音频',
-    description: '是否为 Seedance 2.0 生成同步音频',
+    description: '是否为 Seedance 视频生成同步音频',
     valueType: 'enum',
     options: [
       { value: 'true', label: '开启' },
       { value: 'false', label: '关闭' },
     ],
     defaultValue: 'true',
-    compatibleModels: SEEDANCE_2_MODEL_IDS,
+    compatibleModels: [...SEEDANCE_20_MODEL_IDS, SEEDANCE_25_MODEL_ID],
     modelType: 'video',
   },
   {
@@ -4214,6 +4249,21 @@ export function getCompatibleParams(modelId: string): ParamConfig[] {
       : param);
   }
 
+  if (isSeedance26ModelId(modelId)) {
+    return compatibleParams.map((param) => {
+      if (param.id === 'size') return {
+        ...param, options: param.options?.filter(({ value }) => getSeedanceResolutions(modelId).includes(value)),
+      };
+      if (param.id === 'duration') return {
+        ...param, options: SEEDANCE_26_DURATION_OPTIONS,
+        defaultValue: String(SEEDANCE_26_CAPABILITIES.defaultDuration),
+      };
+      if (param.id === 'ratio') return {
+        ...param, options: param.options?.filter(({ value }) => SEEDANCE_26_CAPABILITIES.ratios.includes(value)),
+      };
+      return param;
+    });
+  }
   if (!isSeedance25ModelId(modelId)) {
     return compatibleParams;
   }

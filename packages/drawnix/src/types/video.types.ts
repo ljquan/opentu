@@ -49,6 +49,8 @@ export type KnownVideoModel =
   | 'doubao-seedance-2-0-fast-260128'
   | 'doubao-seedance-2-0-mini-260615'
   | 'doubao-seedance-2-5-260628'
+  | 'doubao-seedance-2-6-261215'
+  | 'doubao-seedance-2-6-flash-261215'
   | 'happyhorse-1.0-t2v'
   | 'happyhorse-1.0-i2v'
   | 'happyhorse-1.0-r2v'

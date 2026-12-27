@@ -10,6 +10,8 @@ describe('seedance model identifiers', () => {
   it('matches the supported 2.0 family and exact 2.5 model', () => {
     expect(isSeedance2ModelId('doubao-seedance-2-0-fast-260128')).toBe(true);
     expect(isSeedance2ModelId('doubao-seedance-2-5-260628')).toBe(true);
+    expect(isSeedance2ModelId('doubao-seedance-2-6-261215')).toBe(true);
+    expect(isSeedance2ModelId('doubao-seedance-2-6-flash-261215')).toBe(true);
     expect(isSeedance25ModelId('doubao-seedance-2-5-260628')).toBe(true);
     expect(isSeedance2ModelId('doubao-seedance-2-6-260701')).toBe(false);
     expect(isSeedance2ModelId('seedance-1.5-pro')).toBe(false);

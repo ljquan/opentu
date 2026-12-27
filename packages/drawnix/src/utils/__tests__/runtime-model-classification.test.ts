@@ -49,6 +49,18 @@ describe('marketplace output classification', () => {
     vi.unstubAllGlobals();
   });
 
+  it('repairs stale Muse Image and Seedance 2.6 entries without changing manual models', async () => {
+    const ids = ['muse-image-2.0', 'doubao-seedance-2-6-261215', 'doubao-seedance-2-6-flash-261215', 'manual-custom-model'];
+    const models = ids.map((id) => ({ id, label: id, vendor: 'OTHER', type: 'text', tags: [id === 'manual-custom-model' ? 'manual' : 'runtime'] }));
+    mockSettings([{ profileId, discoverySource: 'models-endpoint', selectedModelIds: ids,
+      discoveredModels: models as ProviderCatalog['discoveredModels'] }]);
+    const { runtimeModelDiscovery } = await import('../runtime-model-discovery');
+    const saved = runtimeModelDiscovery.getState(profileId).models;
+    expect(saved.map(({ type }) => type)).toEqual(['image', 'video', 'video', 'text']);
+    expect(saved[0].imageDefaults).toBeDefined();
+    expect(saved[2].videoDefaults?.duration).toBe('8');
+  });
+
   it('keeps runtime Vidu models classified as Vidu video models', async () => {
     mockSettings();
     const { runtimeModelDiscovery } = await import('../runtime-model-discovery');
@@ -79,6 +91,9 @@ describe('marketplace output classification', () => {
       { id: 'vision-chat', category: 'text,image,video,audio', type: 'text' },
       { id: 'vision-reasoner', category: '图像,推理,代码', type: 'text' },
       { id: 'gpt-image-2.6', category: '文本', type: 'image' },
+      { id: 'muse-image-2.0', category: '文本', type: 'image' },
+      { id: 'doubao-seedance-2-6-261215', category: '文本', type: 'video' },
+      { id: 'doubao-seedance-2-6-flash-261215', category: '文本', type: 'video' },
       {
         id: 'mixed-image-generator',
         category: '文本,生图',

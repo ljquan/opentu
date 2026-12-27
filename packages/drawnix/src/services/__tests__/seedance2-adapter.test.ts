@@ -48,6 +48,69 @@ function createContext(fetcher: typeof fetch): AdapterContext {
 }
 
 describe('seedance 2.0 video adapter', () => {
+  it.each([
+    'doubao-seedance-2-6-261215',
+    'doubao-seedance-2-6-flash-261215',
+  ])('submits the exact Seedance 2.6 ID and verified defaults for %s', async (model) => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ id: 'accepted' }));
+    await submitSeedance2Request(createContext(fetcher), { model, prompt: 'A paper kite' });
+    const body = JSON.parse(String(fetcher.mock.calls[0][1]?.body));
+    expect(body).toMatchObject({
+      model,
+      duration: 8,
+      resolution: '720p',
+      ratio: '16:9',
+      generate_audio: true,
+      watermark: false,
+      content: [{ type: 'text', text: 'A paper kite' }],
+    });
+    expect(body).not.toHaveProperty('output_format');
+    await expect(submitSeedance2Request(createContext(fetcher), {
+      model, prompt: 'A paper kite', duration: 31,
+    })).rejects.toThrow('4-30 秒');
+    await expect(submitSeedance2Request(createContext(fetcher), {
+      model, prompt: 'A paper kite', params: { ratio: '4:3' },
+    })).rejects.toThrow('不支持的宽高比');
+  });
+  it.each(['doubao-seedance-2-6-261215', 'doubao-seedance-2-6-flash-261215'])(
+    'validates inputs and downloads the completed %s task without resubmission', async (model) => {
+      const fetcher = vi.fn<typeof fetch>()
+        .mockResolvedValueOnce(jsonResponse({ task_id: 'video26', status: 'queued' }))
+        .mockResolvedValueOnce(jsonResponse({ status: 'completed' }))
+        .mockResolvedValueOnce(new Response('video', { headers: { 'Content-Type': 'video/mp4' } }));
+      const context = createContext(fetcher);
+      context.binding = { ...context.binding!, modelId: model };
+      const url = 'https://example.test/ref.png';
+      const request = { model, prompt: 'pan', duration: 30, size: '1080p', referenceImages: [url] };
+      for (const invalid of [
+        { duration: 0 }, { duration: 1 }, { duration: 3 }, { duration: 4.5 }, { size: '4k' }, { referenceImages: [url, url] },
+        { params: { reference_videos: [url] } }, { params: { video_media: [{ type: 'audio', url }] } },
+        { params: { duration: 4 } }, { params: { resolution: '720p' } },
+        { params: { generate_audio: false } }, { params: { generate_audio: 'FALSE' } },
+        { params: { return_last_frame: true } }, { params: { audio: false } },
+        { params: { output_format: 'mov' } }, { params: { input_video: 'https://example.test/v.mp4' } },
+        { params: { input_audio: 'https://example.test/a.mp3' } }, { params: { watermark: 'yes' } },
+      ]) {
+        await expect(submitSeedance2Request(context, { ...request, ...invalid })).rejects.toThrow('Seedance 2.6');
+      }
+      expect(fetcher).not.toHaveBeenCalled();
+      const onSubmitted = vi.fn();
+      const result = seedance2VideoAdapter.generateVideo(context, {
+        ...request, params: { ratio: '9:16', generate_audio: 'true', watermark: 'true', onSubmitted },
+      });
+      await vi.advanceTimersByTimeAsync(5000);
+      expect((await result).url).toBe('/__aitu_cache__/video/video26.mp4');
+      expect(onSubmitted).toHaveBeenCalledWith('video26', undefined);
+      expect(fetcher.mock.calls.map(([path]) => new URL(String(path)).pathname)).toEqual([
+        '/v1/videos', '/v1/videos/video26', '/v1/videos/video26/content',
+      ]);
+      expect(JSON.parse(String(fetcher.mock.calls[0][1]?.body))).toEqual({
+        model, duration: 30, resolution: '1080p', ratio: '9:16', generate_audio: true, watermark: true,
+        content: [{ type: 'text', text: 'pan' }, { type: 'image_url', role: 'reference_image', image_url: { url } }],
+      });
+    }
+  );
+
   beforeEach(() => {
     vi.useFakeTimers();
     getCachedBlob.mockReset();
@@ -279,7 +342,8 @@ describe('seedance 2.0 video adapter', () => {
       }
     );
 
-    it('validates and caches the complete video, retrying only the interrupted range', async () => {
+    it.each(['doubao-seedance-2-5-260628', 'doubao-seedance-2-6-261215', 'doubao-seedance-2-6-flash-261215'])(
+      'validates and caches the complete %s video, retrying only the interrupted range', async model => {
       // Node's fetch returns Node Blobs, while jsdom supplies a separate Blob constructor.
       const { Blob: FetchBlob } = await import('node:buffer');
       vi.stubGlobal('Blob', FetchBlob);
@@ -298,7 +362,8 @@ describe('seedance 2.0 video adapter', () => {
         } });
       });
       const { context, fetcher } = createDeliveryContext(download);
-      const result = seedance2VideoAdapter.generateVideo(context, request);
+      context.binding = { ...context.binding!, modelId: model };
+      const result = seedance2VideoAdapter.generateVideo(context, { ...request, model });
       await vi.advanceTimersByTimeAsync(6000);
       await expect(result).resolves.toHaveProperty('url', '/__aitu_cache__/video/completed-task.mp4');
       expect(ranges).toEqual(['bytes=0-1048575', 'bytes=1048576-1048579', 'bytes=1048576-1048579']);
