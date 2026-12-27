@@ -106,6 +106,83 @@ describe('image routing to default registered adapters', () => {
     );
   });
 
+  it('infers exact Tuzi Muse Image 2.0 generation and edit bindings', () => {
+    const bindings = inferBindingsForProviderModel(tuziProfile, {
+      id: 'muse-image-2.0',
+      label: 'Muse Image 2.0',
+      type: 'image',
+      vendor: ModelVendor.OTHER,
+    });
+    expect(bindings).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        protocol: 'openai.images.generations',
+        requestSchema: 'openai.image.muse-generation-json',
+        submitPath: '/images/generations',
+      }),
+      expect.objectContaining({
+        protocol: 'openai.images.edits',
+        requestSchema: 'openai.image.muse-edit-form',
+        submitPath: '/images/edits',
+        metadata: { image: { action: 'edit', maxImageCount: 1, supportsMask: true } },
+      }),
+    ]));
+  });
+
+  it.each([
+    ['generation', 'openai.image.muse-generation-json', '/images/generations', false],
+    ['edit', 'openai.image.muse-edit-form', '/images/edits', true],
+  ] as const)(
+    'executes Muse Image 2.0 %s with the real adapter and exact Tuzi contract',
+    async (_operation, schema, path, edit) => {
+      const model = {
+        id: 'muse-image-2.0',
+        label: 'Muse Image 2.0',
+        type: 'image' as const,
+        vendor: ModelVendor.OTHER,
+      };
+      const binding = imageBindingBySchema(tuziProfile, model, schema);
+      const adapter = resolveAdapterForBinding(binding, 'image');
+      expect(adapter).toBe(gptImageAdapter);
+      const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(
+        JSON.stringify({ data: [{ url: 'https://example.com/muse.png', width: 1024, height: 768 }] }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      ));
+      const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==';
+      const result = await adapter!.generateImage({
+        baseUrl: tuziProfile.baseUrl,
+        apiKey: tuziProfile.apiKey,
+        authType: 'bearer',
+        binding,
+        fetcher,
+      }, {
+        model: model.id,
+        prompt: 'A paper boat on a quiet lake',
+        ...(edit ? { referenceImages: [png], maskImage: png } : {}),
+      });
+
+      expect(new URL(String(fetcher.mock.calls[0]?.[0])).pathname).toBe(`/v1${path}`);
+      expect(result).toMatchObject({ url: 'https://example.com/muse.png', width: 1024, height: 768 });
+      const init = fetcher.mock.calls[0]?.[1];
+      if (edit) {
+        expect(init?.body).toBeInstanceOf(FormData);
+        const form = init?.body as FormData;
+        expect(form.get('model')).toBe(model.id);
+        expect(form.get('image')).toBeInstanceOf(Blob);
+        expect(form.get('mask')).toBeInstanceOf(Blob);
+        expect(form.has('image[]')).toBe(false);
+      } else {
+        expect(JSON.parse(String(init?.body))).toMatchObject({ model: model.id, prompt: 'A paper boat on a quiet lake' });
+      }
+    }
+  );
+
+  it('does not infer Muse-specific bindings for another provider', () => {
+    const bindings = inferBindingsForProviderModel(openaiProfile, {
+      id: 'muse-image-2.0', label: 'Muse Image 2.0', type: 'image', vendor: ModelVendor.OTHER,
+    });
+    expect(bindings.some((binding) => binding.requestSchema?.startsWith('openai.image.muse-'))).toBe(false);
+  });
+
   it.each(['gpt-image2-vip', 'gpt-image2', 'image-2.5'])(
     'routes the GPT Image 2 alias %s to the Tuzi adapter',
     (modelId) => {

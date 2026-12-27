@@ -10,7 +10,7 @@ import { KLING_45_MODEL } from '../constants/tuzi-video-models';
  * via taskStorageWriter to ensure data persistence.
  */
 
-import { isSeedance25ModelId } from '../utils/seedance-model';
+import { usesSeedanceContentProxy } from '../utils/seedance-model';
 import { toImageTaskError } from '../utils/image-error-details';
 
 import { Subject, Observable } from 'rxjs';
@@ -3158,7 +3158,7 @@ class TaskQueueService {
       task.type === TaskType.VIDEO &&
       task.status === TaskStatus.FAILED &&
       Boolean(task.remoteId) &&
-      isSeedance25ModelId(existingRouteModelRef?.modelId || nextParams.model) &&
+      usesSeedanceContentProxy(existingRouteModelRef?.modelId || nextParams.model) &&
       (task.error?.code === 'VIDEO_CONTENT_PROXY_UNAVAILABLE' ||
         /^视频内容下载失败: 502\b/.test(task.error?.message || ''));
     // Once Kling has accepted a paid job, retry may only query that job.

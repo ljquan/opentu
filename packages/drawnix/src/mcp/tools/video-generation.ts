@@ -30,6 +30,7 @@ import {
 import { getDefaultVideoModel } from '../../constants/model-config';
 import { geminiSettings, type ModelRef } from '../../utils/settings-manager';
 import { normalizeToClosestVideoSize } from '../../services/media-api/utils';
+import { isSeedance26ModelId, seedance26Controls } from '../../utils/seedance-model';
 import {
   getAdapterContextFromSettings,
   resolveAdapterForInvocation,
@@ -206,7 +207,10 @@ function getVideoQueueConfig(params: VideoGenerationParams) {
   const modelConfig = getVideoModelConfig(model);
   const uploadedImages = toUploadedImages(params.referenceImages);
   const duration = model === KLING_45_MODEL && params.params?.draft_task_id
-    ? undefined : parseInt(params.seconds || modelConfig.defaultDuration, 10);
+    ? undefined
+    : isSeedance26ModelId(model)
+      ? Number(params.seconds || modelConfig.defaultDuration)
+      : parseInt(params.seconds || modelConfig.defaultDuration, 10);
 
   return {
     taskType: TaskType.VIDEO,
@@ -484,6 +488,20 @@ export const videoGenerationTool: MCPTool = {
     // 按实际模型补齐默认值，并将 size 规范化为该模型支持的值
     const model = (rawParams.model || 'veo3') as VideoModel;
     const modelConfig = getVideoModelConfig(model);
+    if (isSeedance26ModelId(model)) {
+      try {
+        const controls = seedance26Controls({ ...rawParams, model, duration: rawParams.seconds });
+        const normalized = {
+          ...rawParams, model, prompt: rawParams.prompt ?? '',
+          seconds: String(controls.duration), size: controls.resolution,
+        };
+        return mode === 'queue'
+          ? createQueueTask(normalized, options || {}, getVideoQueueConfig(normalized))
+          : executeAsync(normalized);
+      } catch (error) {
+        return { success: false, type: 'error', error: (error as Error).message };
+      }
+    }
     if (model === KLING_45_MODEL) {
       try {
         const body = buildKling45Request({

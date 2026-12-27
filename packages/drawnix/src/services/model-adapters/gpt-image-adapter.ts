@@ -25,6 +25,7 @@ import {
 } from './gpt-image-26-request';
 import { isVirtualMediaUrl } from '../../utils/virtual-media-url';
 import { buildImageRequestPrompt } from './image-request-prompt';
+import { MUSE_IMAGE_EDIT_SCHEMA, MUSE_IMAGE_GENERATION_SCHEMA, MUSE_IMAGE_20_MODEL_ID } from '../../constants/muse-image';
 import type {
   ImageGenerationRequest,
   ImageGenerationResult,
@@ -209,6 +210,9 @@ function applyCommonGPTImageOptions(
 export function buildGPTImageGenerationBody(
   request: ImageGenerationRequest
 ): Record<string, unknown> {
+  if (request.model === MUSE_IMAGE_20_MODEL_ID) {
+    return { model: request.model, prompt: request.prompt };
+  }
   request = normalizeGPTImage26Request(request);
   if (!request.model) {
     throw new Error('GPT Image 请求缺少模型 ID');
@@ -301,7 +305,8 @@ export async function imageInputToBlob(
 
 export async function buildGPTImageEditFormData(
   request: ImageGenerationRequest,
-  fetcher?: typeof fetch
+  fetcher?: typeof fetch,
+  signal?: AbortSignal
 ): Promise<FormData> {
   request = normalizeGPTImage26Request(request);
   if (!request.model) {
@@ -309,6 +314,10 @@ export async function buildGPTImageEditFormData(
   }
 
   const referenceImages = request.referenceImages || [];
+  const muse = request.model === MUSE_IMAGE_20_MODEL_ID;
+  if (muse && referenceImages.length !== 1) {
+    throw new Error('Muse Image 2.0 编辑需要一张原图');
+  }
   if (referenceImages.length === 0) {
     throw new Error('GPT Image 编辑请求缺少参考图片');
   }
@@ -321,7 +330,23 @@ export async function buildGPTImageEditFormData(
   );
   const maskImage =
     getStringFieldOrParam(request.maskImage, params, 'maskImage') ||
-    getStringParam(params, 'mask_image');
+    getStringParam(params, 'mask_image') || (muse ? getStringParam(params, 'mask') : undefined);
+  if (muse) {
+    const form = new FormData();
+    form.append('model', request.model);
+    form.append('prompt', request.prompt);
+    const original = await imageInputToBlob(referenceImages[0], 'image', fetcher, signal, 'Muse Image 2.0');
+    if (!original.blob.size || !['image/png', 'image/jpeg', 'image/webp'].includes(original.blob.type)) {
+      throw new Error('Muse Image 2.0 原图仅支持 PNG、JPEG 或 WebP');
+    }
+    form.append('image', original.blob, original.filename);
+    if (maskImage) {
+      const mask = await imageInputToBlob(maskImage, 'mask', fetcher, signal, 'Muse Image 2.0');
+      if (!mask.blob.size || mask.blob.type !== 'image/png') throw new Error('Muse Image 2.0 蒙版需要 PNG 图片');
+      form.append('mask', mask.blob, mask.filename);
+    }
+    return form;
+  }
   const fields: Record<string, unknown> = {
     model: request.model,
     prompt: buildImageRequestPrompt(request),
@@ -370,6 +395,11 @@ function isGPTImageEditRequest(
   request: ImageGenerationRequest,
   requestSchema?: string
 ): boolean {
+  if (request.model === MUSE_IMAGE_20_MODEL_ID) {
+    return requestSchema === MUSE_IMAGE_EDIT_SCHEMA || !!request.referenceImages?.length ||
+      !!request.maskImage || !!request.params?.maskImage || !!request.params?.mask_image || !!request.params?.mask ||
+      request.generationMode === 'image_edit' || request.generationMode === 'image_to_image';
+  }
   const hasReferenceImages =
     (request.referenceImages && request.referenceImages.length > 0) ||
     request.maskImage;
@@ -395,7 +425,8 @@ function resolveGPTImagePath(
   const binding = context.binding;
 
   if (isEditRequest) {
-    return binding?.requestSchema === 'openai.image.gpt-edit-form' &&
+    return (binding?.requestSchema === 'openai.image.gpt-edit-form' ||
+      binding?.requestSchema === MUSE_IMAGE_EDIT_SCHEMA) &&
       binding.submitPath
       ? binding.submitPath
       : '/images/edits';
@@ -593,6 +624,8 @@ export const gptImageAdapter: ImageModelAdapter = {
   matchRequestSchemas: [
     'openai.image.gpt-generation-json',
     'openai.image.gpt-edit-form',
+    MUSE_IMAGE_GENERATION_SCHEMA,
+    MUSE_IMAGE_EDIT_SCHEMA,
   ],
   defaultModel: 'gpt-image-2',
   async generateImage(context, request) {
@@ -620,7 +653,7 @@ export const gptImageAdapter: ImageModelAdapter = {
     const buildRequestBody = async (model: string | undefined) => {
       const normalizedRequest = { ...request, model };
       return isEditRequest
-        ? await buildGPTImageEditFormData(normalizedRequest, context.fetcher)
+        ? await buildGPTImageEditFormData(normalizedRequest, context.fetcher, context.signal)
         : JSON.stringify(buildGPTImageGenerationBody(normalizedRequest));
     };
     let requestBody = await buildRequestBody(requestModel);

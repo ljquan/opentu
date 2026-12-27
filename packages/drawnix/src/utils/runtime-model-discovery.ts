@@ -1,6 +1,8 @@
 import { isMuseVideoModel, MUSE_VIDEO_CONFIG } from '../constants/muse-video';
 import { KLING_45_MODEL } from '../constants/tuzi-video-models';
 import { FLUX_31_MODEL_ID } from '../constants/flux-31-image';
+import { MUSE_IMAGE_20_MODEL_ID } from '../constants/muse-image';
+import { isSeedance26ModelId } from './seedance-model';
 import { NANO_BANANA_3_MODEL_ID, usesNanoBananaImageBinding } from '../constants/nano-banana';
 import { isSunoNativeModel } from '../services/suno-native';
 import {
@@ -1334,6 +1336,8 @@ function adaptRuntimeModel(model: RemoteModelListItem): ModelConfig | null {
       staticConfig.id === KLING_45_MODEL ||
       staticConfig.id === FLUX_31_MODEL_ID ||
       isGPTImage26ModelId(staticConfig.id) ||
+      staticConfig.id === MUSE_IMAGE_20_MODEL_ID ||
+      isSeedance26ModelId(staticConfig.id) ||
       usesNanoBananaImageBinding(staticConfig.id)
     ) {
       return clonedConfig;
@@ -1537,7 +1541,10 @@ function decorateRuntimeModels(
   return models.map((model) => {
     // Refresh known image metadata even when an older catalog classified
     // the model as text. Explicit manual configurations remain authoritative.
-    if ((isMuseVideoModel(model.id) || isGPTImage26ModelId(model.id) || model.id === FLUX_31_MODEL_ID || model.id === NANO_BANANA_3_MODEL_ID) && !(model.tags || []).includes('manual')) {
+    if ((isMuseVideoModel(model.id) || model.id === MUSE_IMAGE_20_MODEL_ID ||
+      isSeedance26ModelId(model.id) || isGPTImage26ModelId(model.id) ||
+      model.id === FLUX_31_MODEL_ID || model.id === NANO_BANANA_3_MODEL_ID) &&
+      !(model.tags || []).includes('manual')) {
       return attachRuntimeSource(
         profileId,
         refreshPersistedModelConfig(model, useRemoteDisplayName)

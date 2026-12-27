@@ -64,6 +64,8 @@ const gptImageAdapter: ImageModelAdapter = {
   matchRequestSchemas: [
     'openai.image.gpt-generation-json',
     'openai.image.gpt-edit-form',
+    'openai.image.muse-generation-json',
+    'openai.image.muse-edit-form',
   ],
   async generateImage() {
     throw new Error('not implemented');
@@ -203,6 +205,19 @@ describe('model adapter registry', () => {
     expect(adapter?.id).toBe('gpt-image');
   });
 
+  it('routes Muse Image 2.0 generation and edit schemas to the multipart-capable image adapter', () => {
+    expect(resolveAdapterForBinding(createBinding({
+      modelId: 'muse-image-2.0',
+      requestSchema: 'openai.image.muse-generation-json',
+    }), 'image')?.id).toBe('gpt-image');
+    expect(resolveAdapterForBinding(createBinding({
+      modelId: 'muse-image-2.0',
+      protocol: 'openai.images.edits',
+      requestSchema: 'openai.image.muse-edit-form',
+      submitPath: '/images/edits',
+    }), 'image')?.id).toBe('gpt-image');
+  });
+
   it('routes official GPT Image edit schemas to the dedicated adapter', () => {
     const adapter = resolveAdapterForBinding(
       createBinding({
@@ -273,6 +288,26 @@ describe('model adapter registry', () => {
 
     expect(adapter?.id).toBe('seedance-2-video-adapter');
   });
+
+  it.each(['doubao-seedance-2-6-261215', 'doubao-seedance-2-6-flash-261215'])(
+    'selects only the Seedance JSON route despite generic discovery for %s', (id) => {
+      const bindings = inferBindingsForProviderModel(
+        { id: 'tuzi', name: 'Tuzi', providerType: 'openai-compatible',
+          baseUrl: 'https://api.tu-zi.com', apiKey: 'test', authType: 'bearer' },
+        { id, label: id, type: 'text', vendor: ModelVendor.OTHER },
+        { video: { path: '/v1/videos', method: 'POST', scenario: 'video' } }
+      );
+      expect(bindings).toHaveLength(1);
+      expect(bindings[0]).toMatchObject({
+        modelId: id, operation: 'video', requestSchema: 'doubao.seedance-2.video.content-json',
+        baseUrlStrategy: 'ensure-v1', submitPath: '/videos', pollPathTemplate: '/videos/{taskId}',
+        metadata: { video: { defaultDuration: '8', durationField: 'duration',
+          allowedDurations: Array.from({ length: 27 }, (_, index) => String(index + 4)),
+          downloadPathTemplate: '/videos/{taskId}/content' } },
+      });
+      expect(resolveAdapterForBinding(bindings[0], 'video')).toBe(seedance2VideoAdapter);
+    }
+  );
 
   it('routes Seedance 2.5 content-json bindings to the dedicated adapter', () => {
     const adapter = resolveAdapterForBinding(

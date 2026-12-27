@@ -16,7 +16,7 @@ import { isSunoNativeModel, getSunoNativeAction } from '../../services/suno-nati
 
 import type { ParsedGenerationParams } from '../../utils/ai-input-parser';
 import { getSunoV2Action, isSunoV2Model, isUnavailableSunoModel } from '../../services/suno-v2';
-import { isSeedance2ModelId } from '../../utils/seedance-model';
+import { isSeedance2ModelId, isSeedance26ModelId, SEEDANCE_26_CAPABILITIES } from '../../utils/seedance-model';
 import { isMiniMaxH3Model } from '../../services/video-binding-utils';
 import {
   cleanLLMResponse,
@@ -445,7 +445,7 @@ export function convertDirectGenerationToWorkflow(
           prompt,
           model: modelId,
           modelRef,
-          seconds: duration || '5',
+          seconds: duration || (isSeedance26ModelId(modelId) ? String(SEEDANCE_26_CAPABILITIES.defaultDuration) : '5'),
           workflowId,
           // 批量生成参数直接放在 args 中
           batchId,
@@ -477,7 +477,7 @@ export function convertDirectGenerationToWorkflow(
         videoArgs.boundTargetFollowControlled = true;
       }
       // 透传额外参数（如 ratio）
-      const videoParams: Record<string, unknown> = getTuziVideoModelConfig(modelId) ? { ...adapterVideoParams } : Object.fromEntries(
+      const videoParams: Record<string, unknown> = getTuziVideoModelConfig(modelId) || isSeedance26ModelId(modelId) ? { ...adapterVideoParams } : Object.fromEntries(
         Object.entries(extraParams || {}).filter(
           (entry): entry is [string, string] => typeof entry[1] === 'string'
         )

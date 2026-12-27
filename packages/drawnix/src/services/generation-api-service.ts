@@ -37,7 +37,7 @@ import {
   getAdapterContextFromSettings,
   resolveAdapterForInvocation,
 } from './model-adapters';
-import { GPT_IMAGE_EDIT_REQUEST_SCHEMAS } from './model-adapters';
+import { preferredImageEditSchema } from './model-adapters/image-request-schemas';
 import type { ModelRef } from '../utils/settings-manager';
 import type { AdapterContext, ImageModelAdapter } from './model-adapters/types';
 import {
@@ -444,7 +444,7 @@ class GenerationAPIService {
       const shouldUseEditSchema = isImageEditRequest(params, referenceImages);
       const invocationOptions = {
         preferredRequestSchema: shouldUseEditSchema
-          ? GPT_IMAGE_EDIT_REQUEST_SCHEMAS
+          ? preferredImageEditSchema(requestedModelRef?.modelId || requestedModel)
           : undefined,
       };
       const adapter = resolveAdapterForInvocation(

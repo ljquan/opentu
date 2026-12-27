@@ -34,7 +34,7 @@ import {
   loadScopedAIVideoToolPreferences,
   saveAIVideoToolPreferences,
 } from '../../services/ai-generation-preferences-service';
-import { isSeedance2ModelId } from '../../utils/seedance-model';
+import { getSeedance2Capabilities, isSeedance2ModelId } from '../../utils/seedance-model';
 import { promptStorageService } from '../../services/prompt-storage-service';
 import { useTaskQueue } from '../../hooks/useTaskQueue';
 import { TaskType, type KnowledgeContextRef } from '../../types/task.types';
@@ -1056,7 +1056,7 @@ const AIVideoGeneration = ({
     if (generatingLockRef.current) return;
     generatingLockRef.current = true;
     try {
-      const activeReferenceAudioUrl = isSeedance2ModelId(currentModel)
+      const activeReferenceAudioUrl = getSeedance2Capabilities(currentModel)?.maxReferenceAudios
         ? referenceAudioUrl.trim()
         : '';
       if (
@@ -1442,7 +1442,7 @@ const AIVideoGeneration = ({
               />
             )}
 
-            {isSeedance2ModelId(currentModel) && (
+            {!!getSeedance2Capabilities(currentModel)?.maxReferenceAudios && (
               <div className="seedance-reference-audio">
                 <Music2 size={16} aria-hidden="true" />
                 <input

@@ -2266,9 +2266,11 @@ describe('task-queue-service image edit retry persistence', () => {
   });
 
   it.each([
-    ['EXECUTION_ERROR', '视频内容下载失败: 502 - Bad Gateway'],
-    ['VIDEO_CONTENT_PROXY_UNAVAILABLE', '代理暂不可用'],
-  ])('keeps the accepted Seedance task on delivery retry (%s)', async (code, message) => {
+    ['doubao-seedance-2-5-260628', 'EXECUTION_ERROR', '视频内容下载失败: 502 - Bad Gateway'],
+    ['doubao-seedance-2-5-260628', 'VIDEO_CONTENT_PROXY_UNAVAILABLE', '代理暂不可用'],
+    ['doubao-seedance-2-6-261215', 'VIDEO_CONTENT_PROXY_UNAVAILABLE', '代理暂不可用'],
+    ['doubao-seedance-2-6-flash-261215', 'VIDEO_CONTENT_PROXY_UNAVAILABLE', '代理暂不可用'],
+  ])('keeps the accepted Seedance task on delivery retry (%s, %s)', async (model, code, message) => {
     const { taskQueueService, mocks, storedTasks } = await setupTaskQueueServiceHarness([]);
     const task: Task = {
       id: 'video-delivery-retry',
@@ -2276,7 +2278,7 @@ describe('task-queue-service image edit retry persistence', () => {
       status: TaskStatus.FAILED,
       remoteId: 'accepted-video',
       apiRequestId: 'submission-id',
-      params: { prompt: 'test', model: 'doubao-seedance-2-5-260628' },
+      params: { prompt: 'test', model },
       createdAt: 1,
       updatedAt: 1,
       error: { code, message },

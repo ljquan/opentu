@@ -630,6 +630,16 @@ describe('workflow-converter', () => {
         });
       });
 
+      it.each(['doubao-seedance-2-6-261215', 'doubao-seedance-2-6-flash-261215'])('保留 %s 布尔参数以便提交前校验', modelId => {
+        const workflow = convertDirectGenerationToWorkflow(createMockParams({
+          generationType: 'video', modelId, duration: undefined,
+          extraParams: { generate_audio: false, watermark: true },
+        }));
+        expect(workflow.steps[0].args).toMatchObject({
+          seconds: '8', params: { generate_audio: false, watermark: true },
+        });
+      });
+
       it('Seedance 2.0 应该独立透传分辨率与比例', () => {
         const params = createMockParams({
           generationType: 'video',

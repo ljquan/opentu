@@ -6,6 +6,7 @@ import {
   parseGPTImageResponse,
   resolveGeneratedImageDimensions,
 } from '../model-adapters/gpt-image-adapter';
+import { MUSE_IMAGE_20_MODEL_ID } from '../../constants/muse-image';
 
 const tinyPngDataUrl =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
@@ -13,6 +14,31 @@ const tinyPngBase64Only =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
 describe('gpt-image-adapter', () => {
+  it('uses Muse generation JSON and its single-image multipart edit contract', async () => {
+    expect(buildGPTImageGenerationBody({
+      model: MUSE_IMAGE_20_MODEL_ID,
+      prompt: 'A clean product image',
+      size: '16x9',
+      params: { quality: 'max', output_format: 'webp', response_format: 'url' },
+    })).toEqual({ model: MUSE_IMAGE_20_MODEL_ID, prompt: 'A clean product image' });
+
+    const edit = await buildGPTImageEditFormData({
+      model: MUSE_IMAGE_20_MODEL_ID,
+      prompt: 'Replace the background',
+      referenceImages: [tinyPngDataUrl],
+      params: { mask: tinyPngDataUrl },
+    });
+    expect(edit.get('model')).toBe(MUSE_IMAGE_20_MODEL_ID);
+    expect(edit.get('prompt')).toBe('Replace the background');
+    expect(edit.get('image')).toBeInstanceOf(Blob);
+    expect(edit.get('mask')).toBeInstanceOf(Blob);
+    expect(edit.has('image[]')).toBe(false);
+    await expect(buildGPTImageEditFormData({
+      model: MUSE_IMAGE_20_MODEL_ID,
+      prompt: 'Edit',
+      referenceImages: [tinyPngDataUrl, tinyPngDataUrl],
+    })).rejects.toThrow('编辑需要一张原图');
+  });
   it('accepts saved compression values and rejects transparent JPEG output', () => {
     expect(buildGPTImageGenerationBody({ model: 'gpt-image-2', prompt: 'Test',
       params: { output_format: 'webp', output_compression: '0' },

@@ -11,7 +11,7 @@ import { useProviderProfiles } from '../../hooks/use-provider-profiles';
 import { initializeAssetIntegration } from '../../services/asset-integration-service';
 import { fontManagerService } from '../../services/font-manager-service';
 import { modelPricingService } from '../../utils/model-pricing-service';
-import { isSeedance25ModelId } from '../../utils/seedance-model';
+import { usesSeedanceContentProxy } from '../../utils/seedance-model';
 import { isPptExplainerTask } from '../../services/ppt-explainer/validation';
 
 export interface DrawnixDeferredRuntimeProps {
@@ -155,7 +155,7 @@ export function DrawnixDeferredRuntime({
               if (isPptExplainerTask(task)) return false;
               const modelId = task.invocationRoute?.modelId || task.params.model;
               // Let the live adapter finish polling before recovery takes ownership.
-              const ownsPolling = isSeedance25ModelId(modelId) || modelId === KLING_45_MODEL;
+              const ownsPolling = usesSeedanceContentProxy(modelId) || modelId === KLING_45_MODEL;
               return !ownsPolling || !taskQueueService.isTaskExecutionActive(task.id);
             }),
             (taskId) => {

@@ -24,6 +24,25 @@ describe('model-config image size options', () => {
     ]);
   });
 
+  it.each(['doubao-seedance-2-6-261215', 'doubao-seedance-2-6-flash-261215'])(
+    'exposes verified Seedance 2.6 options for %s',
+    (id) => {
+      expect(getStaticModelConfig(id)).toMatchObject({ type: 'video', videoDefaults: { duration: '8' } });
+      const params = getCompatibleParams(id);
+      expect(params.find(({ id: paramId }) => paramId === 'duration')?.options?.map(({ value }) => value))
+        .toEqual(Array.from({ length: 27 }, (_, index) => String(index + 4)));
+      expect(params.find(({ id: paramId }) => paramId === 'ratio')?.options?.map(({ value }) => value))
+        .toEqual(['16:9', '1:1', '9:16']);
+      expect(params.map((param) => param.id).sort()).toEqual(['duration', 'ratio', 'size', 'watermark']);
+      const config = getVideoModelConfig(id);
+      expect(config).toMatchObject({ id, defaultDuration: '8', defaultSize: '720p', imageUpload: { maxCount: 1 } });
+      const sizes = id.includes('flash') ? ['1080p', '720p', '480p'] : ['1080p', '720p'];
+      expect(config.sizeOptions.map(({ value }) => value)).toEqual(sizes);
+      expect(params.find(param => param.id === 'size')?.options?.map(option => option.value)).toEqual(sizes);
+      expect(config.durationOptions).toEqual(params.find(param => param.id === 'duration')?.options);
+    }
+  );
+
   it('exposes four Nano Banana 3 resolutions and the extended aspect ratios', () => {
     const id = 'gemini-nano-banana-3';
     expect(getStaticModelConfig(id)).toMatchObject({ shortCode: 'nb3', type: 'image' });
