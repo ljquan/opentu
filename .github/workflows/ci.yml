@@ -58,7 +58,12 @@ jobs:
           else
             echo "affected=false" >> "$GITHUB_OUTPUT"
           fi
-      - run: npx nx affected -t test build --base=${{ steps.affected-base.outputs.base }} --verbose
+      # Keep CPU-heavy test workers separate from application/library builds.
+      # Stream Nx output so failed suites retain their final diagnostics.
+      - name: Run affected tests
+        run: npx nx affected -t test --base=${{ steps.affected-base.outputs.base }} --parallel=2 --output-style=stream --verbose
+      - name: Build affected projects
+        run: npx nx affected -t build --base=${{ steps.affected-base.outputs.base }} --parallel=2 --output-style=stream --verbose
       - run: npx nx affected -t lint --exclude=drawnix --base=${{ steps.affected-base.outputs.base }} --verbose
       - name: Verify startup bundle
         if: steps.affected-web.outputs.affected == 'true'
