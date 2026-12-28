@@ -1,0 +1,5 @@
+- [x] Remove the restrictive desktop width cap and support resizing from the boundary control.
+- [x] Add accessible maximize and restore controls that retain the prior normal width.
+- [x] Preserve existing width preference compatibility and mobile full-screen behavior.
+- [x] Add resize, restore, viewport, and persistence regression coverage.
+- [x] Run typecheck, production build, and focused production E2E tests.

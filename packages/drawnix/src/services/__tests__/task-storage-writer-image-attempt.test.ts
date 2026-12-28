@@ -246,6 +246,40 @@ describe('task-storage-writer image attempt guards', () => {
     }
   );
 
+  it('allows only one cross-tab claim for a failed image attempt', async () => {
+    const failedTask = createImageTask('request-failed', 'failed');
+    await taskStorageWriter.saveTask(failedTask);
+    const firstRetry: SWTask = {
+      ...failedTask,
+      status: 'processing',
+      updatedAt: 2,
+      params: { ...failedTask.params, submissionRequestId: 'request-retry-a' },
+    };
+    const secondRetry: SWTask = {
+      ...firstRetry,
+      params: { ...firstRetry.params, submissionRequestId: 'request-retry-b' },
+    };
+
+    const claims = await Promise.all([
+      taskStorageWriter.claimFailedImageRetry(
+        failedTask.id,
+        'request-failed',
+        firstRetry
+      ),
+      taskStorageWriter.claimFailedImageRetry(
+        failedTask.id,
+        'request-failed',
+        secondRetry
+      ),
+    ]);
+
+    expect(claims.filter(Boolean)).toHaveLength(1);
+    expect(await taskStorageWriter.getTask(failedTask.id)).toMatchObject({
+      status: 'processing',
+      params: { submissionRequestId: expect.stringMatching(/^request-retry-/) },
+    });
+  });
+
   it('keeps the first terminal write for the same attempt', async () => {
     const completedTask = createImageTask('request-current', 'completed');
     completedTask.result = {

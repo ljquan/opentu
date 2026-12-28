@@ -1,3 +1,4 @@
+import { mode, setBridgeMode, type BridgeMode } from './tuzi-bridge-mode';
 import type { TuziProviderVerification } from './tuzi-provider-reuse-state';
 import { resetTuziProviderVerification } from './tuzi-provider-reuse-state';
 import {
@@ -35,13 +36,11 @@ export interface TuziBridgeProvider {
   rotatedAt: number;
 }
 
-type BridgeMode = 'unknown' | 'tuzi' | 'standalone';
 type MessagePayload = Record<string, unknown>;
 
 // Only created after validating the parent window, origin, protocol and request ID.
 class TuziParentResponseError extends Error {}
 
-let mode: BridgeMode = 'unknown';
 let context: TuziBridgeContext | null = null;
 let parentOrigin: string | null = null;
 let contextRequest: Promise<TuziBridgeContext | null> | null = null;
@@ -267,7 +266,7 @@ export async function requestTuziParentContext(options?: {
         /* Do not persist credentials when storage is unavailable. */
       }
       context = nextContext;
-      mode = 'tuzi';
+      setBridgeMode('tuzi');
       connectionError = null;
       setTuziBridgeCredentials(
         nextContext.userId,
@@ -281,12 +280,12 @@ export async function requestTuziParentContext(options?: {
       if (mode === 'tuzi' || error instanceof TuziParentResponseError) {
         // A temporary failure cannot change the identity of a verified host.
         // Keep bridge credentials active but empty to prevent legacy fallback.
-        mode = 'tuzi';
+        setBridgeMode('tuzi');
         connectionError = '暂时无法连接 Tuzi 账户，请重试';
         resetTuziProviderVerification();
         setTuziBridgeCredentials('', '');
       } else {
-        mode = 'standalone';
+        setBridgeMode('standalone');
         clearTuziBridgeCredentials();
       }
       notify();
@@ -417,9 +416,7 @@ export async function verifyTuziProviders(
   return payload.providers as TuziProviderVerification[];
 }
 
-export function isTuziBridgeConnected(): boolean {
-  return mode === 'tuzi';
-}
+export { isTuziBridgeConnected } from './tuzi-bridge-mode';
 
 export function getTuziBridgeContext(): TuziBridgeContext | null {
   return context;
@@ -442,7 +439,7 @@ export function getTuziTokenManagementUrl(): string {
 
 export function resetTuziBridgeForTests(): void {
   resetTuziProviderVerification();
-  mode = 'unknown';
+  setBridgeMode('unknown');
   context = null;
   parentOrigin = null;
   contextRequest = null;

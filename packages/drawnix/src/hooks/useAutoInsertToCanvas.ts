@@ -1526,6 +1526,22 @@ export function useAutoInsertToCanvas(
           pendingMap.set(promptKey, [...deferredInserts, ...existing]);
         }
 
+        // Claim the persisted insertion slot before touching the canvas. This
+        // prevents two tabs from inserting the same completed task twice.
+        const claimedInserts: PendingInsert[] = [];
+        for (const pendingInsert of inserts) {
+          const claimed = await getTaskQueueService().claimCanvasInsertion?.(
+            pendingInsert.task.id
+          );
+          if (claimed === false) {
+            releaseTaskInsertion(pendingInsert.task.id);
+            continue;
+          }
+          claimedInserts.push(pendingInsert);
+        }
+        inserts.splice(0, inserts.length, ...claimedInserts);
+        if (inserts.length === 0) continue promptGroupLoop;
+
         // console.log(`[AutoInsert] Processing prompt group "${promptKey.substring(0, 30)}..." with ${inserts.length} tasks`);
 
         const firstInsertTask = inserts[0]?.task;

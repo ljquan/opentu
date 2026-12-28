@@ -89,6 +89,9 @@ import {
 import './task-queue.scss';
 import { HoverTip } from '../shared';
 import { createMiniMaxH3RegenerationTask } from '../../services/minimax-h3-regeneration-service';
+import { TuziGallerySubmitDialog } from './TuziGallerySubmitDialog';
+import { useTuziGalleryAccess, type GalleryAccess } from '../../hooks/useTuziGalleryAccess';
+import { galleryResultUrls } from '../../services/tuzi-gallery-media';
 
 const { TabPanel } = Tabs;
 
@@ -175,6 +178,8 @@ export const TaskQueuePanel: React.FC<TaskQueuePanelProps> = ({
     'all' | 'image' | 'video' | 'audio' | 'text' | 'character'
   >('all');
   const [previewTaskId, setPreviewTaskId] = useState<string | null>(null);
+  const galleryAccess = useTuziGalleryAccess(expanded);
+  const [galleryDraft, setGalleryDraft] = useState<{ task: Task; access: GalleryAccess } | null>(null);
   const [previewVisible, setPreviewVisible] = useState(false);
   const [previewInitialIndex, setPreviewInitialIndex] = useState<
     number | number[]
@@ -544,6 +549,19 @@ export const TaskQueuePanel: React.FC<TaskQueuePanelProps> = ({
       MessagePlugin.error('下载失败，请稍后重试');
     }
   };
+
+  const handleSubmitToGallery = useCallback(async (taskId: string) => {
+    const task = (await taskStorageReader.getTask(taskId).catch(() => null)) || tasks.find((item) => item.id === taskId);
+    if (!galleryAccess?.client.isCurrentGalleryAccount()) {
+      MessagePlugin.warning('请重新绑定兔子账户后再投稿');
+      return;
+    }
+    if (!task || !galleryResultUrls(task).length) {
+      MessagePlugin.warning('未找到可投稿的已完成任务');
+      return;
+    }
+    setGalleryDraft({ task, access: galleryAccess });
+  }, [tasks, galleryAccess]);
 
   const handleCopy = async (taskId: string) => {
     const task = tasks.find((t) => t.id === taskId);
@@ -1398,6 +1416,7 @@ export const TaskQueuePanel: React.FC<TaskQueuePanelProps> = ({
             filters={taskFilters}
             onPreviewOpen={handlePreviewOpen}
             onDownload={handleDownload}
+            onSubmitToGallery={galleryAccess ? handleSubmitToGallery : undefined}
             className="task-queue-panel__list"
           />
         ) : (
@@ -1410,6 +1429,7 @@ export const TaskQueuePanel: React.FC<TaskQueuePanelProps> = ({
             onRetry={handleRetry}
             onDelete={handleDelete}
             onDownload={handleDownload}
+            onSubmitToGallery={galleryAccess ? handleSubmitToGallery : undefined}
             onInsert={handleInsert}
             onCopy={handleCopy}
             onEdit={handleEdit}
@@ -1504,6 +1524,14 @@ export const TaskQueuePanel: React.FC<TaskQueuePanelProps> = ({
         showThumbnails={true}
         onEdit={handlePreviewEdit}
       />
+
+      {galleryDraft && (
+        <TuziGallerySubmitDialog
+          key={galleryDraft.task.id}
+          {...galleryDraft}
+          onClose={() => setGalleryDraft(null)}
+        />
+      )}
 
       {/* 图片编辑器 - 任务场景只支持插入画布和下载 */}
       {imageEditorVisible && imageEditorUrl && (

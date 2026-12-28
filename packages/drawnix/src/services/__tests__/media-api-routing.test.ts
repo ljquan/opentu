@@ -108,14 +108,17 @@ describe('media-api provider routing', () => {
     const fetchImpl = vi.fn(
       async (input: RequestInfo | URL, init?: RequestInit) => {
         if (String(input) === 'data:image/png;base64,abc123') {
-          return new Response(new Blob(['ref'], { type: 'image/png' }), {
-            status: 200,
-          });
+          const blob = new Blob(['ref'], { type: 'image/png' });
+          const response = new Response('ref', { status: 200 });
+          // Node Response and jsdom FormData have different Blob realms.
+          vi.spyOn(response, 'blob').mockResolvedValue(blob);
+          return response;
         }
         if (String(input) === 'data:image/png;base64,mask123') {
-          return new Response(new Blob(['mask'], { type: 'image/png' }), {
-            status: 200,
-          });
+          const blob = new Blob(['mask'], { type: 'image/png' });
+          const response = new Response('mask', { status: 200 });
+          vi.spyOn(response, 'blob').mockResolvedValue(blob);
+          return response;
         }
 
         if (String(input) === 'https://gateway.example.com/v1/videos') {

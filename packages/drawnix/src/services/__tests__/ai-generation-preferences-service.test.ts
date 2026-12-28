@@ -794,7 +794,7 @@ describe('ai-generation-preferences-service', () => {
     });
   });
 
-  it('迁移 Seedance 2.5 的旧组合偏好时移除不受支持的分辨率', async () => {
+  it('迁移 Seedance 2.5 的旧组合偏好时保留支持的分辨率并拆出比例', async () => {
     const { loadScopedAIVideoToolPreferences, saveScopedAIInputModelParams } =
       await import('../ai-generation-preferences-service');
 
@@ -815,7 +815,7 @@ describe('ai-generation-preferences-service', () => {
       )
     ).toMatchObject({
       duration: '30',
-      size: '',
+      size: '1080p',
       extraParams: expect.objectContaining({ ratio: '1:1' }),
     });
   });

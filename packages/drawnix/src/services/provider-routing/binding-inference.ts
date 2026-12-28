@@ -877,7 +877,7 @@ function inferAudioBindings(
               lyrics: '/suno/submit/lyrics',
             },
             versionField: 'mv',
-            versionOptions: ['chirp-v6', 'chirp-v6-wild', 'chirp-v6-mini'],
+            versionOptions: ['chirp-v6', 'chirp-v6-wild', 'chirp-v6-mini', 'chirp-v6-1'],
             defaultVersion: 'chirp-v6',
             supportsContinuation: true,
             supportsUploadContinuation: true,

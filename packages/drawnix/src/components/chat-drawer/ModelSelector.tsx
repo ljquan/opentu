@@ -19,7 +19,7 @@ import { ChevronDownIcon, SearchIcon } from 'tdesign-icons-react';
 import {
   DEFAULT_TEXT_MODEL_ID,
   type ModelConfig,
-  type ModelVendor,
+  ModelVendor,
   VENDOR_NAMES,
 } from '../../constants/model-config';
 import { ModelVendorMark } from '../shared/ModelVendorBrand';
@@ -31,11 +31,16 @@ import { useModelPriceText, useModelMeta } from '../../hooks/use-model-pricing';
 import { Z_INDEX } from '../../constants/z-index';
 import { useSelectableModels } from '../../hooks/use-runtime-models';
 import {
+  findExactSelectableModel,
   findMatchingSelectableModel,
   getSelectionKey,
   getSelectionKeyForModel,
 } from '../../utils/model-selection';
-import { createModelRef, type ModelRef } from '../../utils/settings-manager';
+import {
+  createModelRef,
+  resolveInvocationRoute,
+  type ModelRef,
+} from '../../utils/settings-manager';
 import { getPinnedSelectableModel } from '../../utils/runtime-model-discovery';
 
 export interface ModelSelectorProps {
@@ -73,9 +78,7 @@ const ModelDescFallback: React.FC<{ model: ModelConfig }> = React.memo(
   ({ model }) => {
     const meta = useModelMeta(model.sourceProfileId, model.id);
     if (!meta?.description) return null;
-    return (
-      <div className="model-selector__item-desc">{meta.description}</div>
-    );
+    return <div className="model-selector__item-desc">{meta.description}</div>;
   }
 );
 
@@ -107,9 +110,18 @@ export const ModelSelector: React.FC<ModelSelectorProps> = React.memo(
     const [internalModelRef, setInternalModelRef] = useState<ModelRef | null>(
       () => createModelRef(null, defaultModelId)
     );
-    const selectedModel = value ?? internalModel;
-    const selectedModelRef =
-      valueRef === undefined ? internalModelRef : valueRef;
+    const requestedModel = valueRef || value;
+    const route = resolveInvocationRoute('text', requestedModel);
+    const hasControlledSelection =
+      value !== undefined || valueRef !== undefined;
+    const selectedModel = hasControlledSelection
+      ? route.modelId
+      : internalModel;
+    const selectedModelRef = hasControlledSelection
+      ? createModelRef(route.profileId, selectedModel)
+      : internalModelRef;
+    const { profileId, profileName } = route;
+    const configuredRoute = Boolean(route.apiKey);
 
     const [isOpen, setIsOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
@@ -158,7 +170,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = React.memo(
     }, [selectedModel, selectedModelRef]);
 
     const selectableModels = useMemo(() => {
-      const currentMatch = findMatchingSelectableModel(
+      const currentMatch = findExactSelectableModel(
         baseSelectableModels,
         selectedModel,
         selectedModelRef
@@ -172,10 +184,32 @@ export const ModelSelector: React.FC<ModelSelectorProps> = React.memo(
         selectedModel,
         selectedModelRef
       );
+      if (hasControlledSelection && configuredRoute) {
+        const configuredModel: ModelConfig = {
+          ...pinnedModel,
+          id: selectedModel,
+          label: pinnedModel?.label || selectedModel,
+          description: '当前配置的模型，供应商目录暂未列出',
+          type: 'text',
+          vendor: pinnedModel?.vendor || ModelVendor.OTHER,
+          sourceProfileId: profileId,
+          sourceProfileName: profileName || '供应商模型',
+          selectionKey: getSelectionKey(selectedModel, selectedModelRef),
+        };
+        return [configuredModel, ...baseSelectableModels];
+      }
       return pinnedModel
         ? [pinnedModel, ...baseSelectableModels]
         : baseSelectableModels;
-    }, [baseSelectableModels, selectedModel, selectedModelRef]);
+    }, [
+      baseSelectableModels,
+      configuredRoute,
+      hasControlledSelection,
+      profileId,
+      profileName,
+      selectedModel,
+      selectedModelRef,
+    ]);
 
     const currentModel = useMemo(
       () =>
@@ -286,14 +320,21 @@ export const ModelSelector: React.FC<ModelSelectorProps> = React.memo(
           placement === 'top'
             ? spaceAbove - 16
             : windowHeight - rect.bottom - 16;
+        const menuWidth = Math.min(
+          window.innerWidth - 24,
+          variant === 'form' ? Math.max(360, rect.width) : 360
+        );
 
         setPortalPosition({
           top: rect.top,
-          left: rect.left,
-          width: rect.width,
+          left: Math.max(
+            12,
+            Math.min(rect.left, window.innerWidth - menuWidth - 12)
+          ),
+          width: menuWidth,
           bottom: rect.bottom,
           placement,
-          maxHeight: Math.min(Math.max(availableHeight, 200), 600),
+          maxHeight: Math.max(0, Math.min(availableHeight, 600)),
         });
       };
 
@@ -305,7 +346,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = React.memo(
         window.removeEventListener('resize', updatePosition);
         window.removeEventListener('scroll', updatePosition, true);
       };
-    }, [isOpen]);
+    }, [isOpen, variant]);
 
     const renderMenu = () => {
       if (!isOpen) return null;
@@ -326,8 +367,9 @@ export const ModelSelector: React.FC<ModelSelectorProps> = React.memo(
               portalPosition.placement === 'top'
                 ? window.innerHeight - portalPosition.top + 8
                 : 'auto',
-            minWidth: 360,
-            width: variant === 'form' ? portalPosition.width : 'auto',
+            minWidth: 0,
+            width: portalPosition.width,
+            maxWidth: 'calc(100vw - 24px)',
             maxHeight: portalPosition.maxHeight,
             visibility: portalPosition.width === 0 ? 'hidden' : 'visible',
             transformOrigin:
@@ -359,7 +401,11 @@ export const ModelSelector: React.FC<ModelSelectorProps> = React.memo(
           >
             <div className="model-selector__list">
               {filteredModels.length === 0 ? (
-                <div className="model-selector__empty">未找到匹配的模型</div>
+                <div className="model-selector__empty">
+                  {searchQuery.trim()
+                    ? '未找到匹配的模型'
+                    : '暂无可选模型，请检查供应商设置'}
+                </div>
               ) : (
                 filteredModels.map((model) => {
                   const modelKey = getSelectionKeyForModel(model);
@@ -460,7 +506,9 @@ export const ModelSelector: React.FC<ModelSelectorProps> = React.memo(
               className="model-selector__trigger-health"
             />
             <span className="model-selector__trigger-text">
-              {currentModel?.shortLabel || currentModel?.label || '选择模型'}
+              {currentModel?.shortLabel ||
+                currentModel?.label ||
+                (configuredRoute ? selectedModel : '选择模型')}
             </span>
           </div>
           <ChevronDownIcon

@@ -104,6 +104,7 @@ export interface SWTask {
   imageRecovery?: ImageRecoveryInfo;
   savedToLibrary?: boolean;
   insertedToCanvas?: boolean;
+  canvasInsertionClaimUntil?: number;
   /** 是否从远程同步（不应被恢复执行） */
   syncedFromRemote?: boolean;
   /** 是否已归档（不参与活跃加载） */
@@ -600,6 +601,58 @@ class TaskStorageWriter {
     );
   }
 
+  /** Atomically claim one failed image attempt before any retry can start. */
+  async claimFailedImageRetry(
+    taskId: string,
+    expectedRequestId: string | undefined,
+    retryTask: SWTask,
+    allowCompleted = false
+  ): Promise<boolean> {
+    if (!taskId || this.writesPaused) return false;
+
+    const db = await this.getDB();
+    if (this.writesPaused) return false;
+
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(TASKS_STORE, 'readwrite');
+      const store = transaction.objectStore(TASKS_STORE);
+      const request = store.get(taskId);
+      let claimed = false;
+      let claimError: unknown;
+
+      request.onsuccess = () => {
+        const stored = request.result as SWTask | undefined;
+        if (
+          !stored ||
+          stored.type !== 'image' ||
+          (stored.status !== 'failed' &&
+            stored.status !== 'cancelled' &&
+            !(allowCompleted && stored.status === 'completed')) ||
+          stored.params.submissionRequestId !== expectedRequestId ||
+          retryTask.id !== taskId ||
+          retryTask.type !== 'image' ||
+          retryTask.status !== 'processing' ||
+          !retryTask.params.submissionRequestId ||
+          retryTask.params.submissionRequestId === expectedRequestId
+        ) return;
+
+        try {
+          store.put(retryTask);
+          claimed = true;
+        } catch (error) {
+          claimError = error;
+          transaction.abort();
+        }
+      };
+
+      transaction.oncomplete = () => resolve(claimed);
+      transaction.onerror = () =>
+        reject(claimError || transaction.error || request.error);
+      transaction.onabort = () =>
+        reject(claimError || transaction.error || new Error('Task retry claim aborted'));
+    });
+  }
+
   async markImageSubmissionAttempted(
     taskId: string,
     expectedRequestId: string,
@@ -1013,9 +1066,36 @@ class TaskStorageWriter {
     const task = await this.getTask(taskId);
     if (task) {
       task.insertedToCanvas = true;
+      task.canvasInsertionClaimUntil = undefined;
       task.updatedAt = Date.now();
       await this.saveTask(task);
     }
+  }
+
+  /** Atomically reserves the canvas insertion slot across browser tabs. */
+  async claimCanvasInsertion(taskId: string): Promise<boolean> {
+    if (!taskId || this.writesPaused) return false;
+    const db = await this.getDB();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(TASKS_STORE, 'readwrite');
+      const store = transaction.objectStore(TASKS_STORE);
+      const request = store.get(taskId);
+      let claimed = false;
+      request.onsuccess = () => {
+        const task = request.result as SWTask | undefined;
+        if (
+          !task || task.insertedToCanvas ||
+          (task.canvasInsertionClaimUntil || 0) > Date.now()
+        ) return;
+        task.canvasInsertionClaimUntil = Date.now() + 60_000;
+        task.updatedAt = Date.now();
+        store.put(task);
+        claimed = true;
+      };
+      transaction.oncomplete = () => resolve(claimed);
+      transaction.onerror = () => reject(transaction.error || request.error);
+      transaction.onabort = () => reject(transaction.error || new Error('Canvas insertion claim aborted'));
+    });
   }
 
   /**

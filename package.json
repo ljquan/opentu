@@ -76,7 +76,10 @@
     "check:cycles:types": "node scripts/check-cycles.js --include-types",
     "verify:startup": "node scripts/validate-startup-bundle.js",
     "deploy:upload": "node scripts/upload-and-deploy.js",
-    "deploy:nginx": "node scripts/upload-nginx-config.js"
+    "deploy:nginx": "node scripts/upload-nginx-config.js",
+    "codex:bridge": "npm --prefix tools/codex-bridge start --",
+    "codex:bridge:install": "npm ci --prefix tools/codex-bridge --ignore-scripts",
+    "codex:bridge:test": "npm test --prefix tools/codex-bridge"
   },
   "private": true,
   "dependencies": {

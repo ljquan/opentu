@@ -95,6 +95,35 @@ function setup(deferred = false) {
 }
 
 describe('generation editor synchronization', () => {
+  it('keeps display defaults out of history but persists them with the next user edit', async () => {
+    const { board, hook } = setup();
+    await act(async () => {
+      addSelectedElement(board, board.children[1]);
+      await flush();
+    });
+    await waitFor(() => expect(hook.result.current.editor.activeId).toBe('n'));
+    const normalized = { ...hook.result.current.value, params: { size: 'auto' } };
+    await act(async () => {
+      hook.result.current.editor.acceptEditorNormalization(normalized);
+      hook.result.current.setValue(normalized);
+      await flush();
+    });
+    expect(board.history.undos).toHaveLength(0);
+    expect(board.children[1].generationNode.params).toEqual({});
+    await act(async () => {
+      hook.result.current.setValue({ ...normalized, prompt: 'user edit' });
+      await flush();
+    });
+    expect(board.children[1].generationNode).toMatchObject({
+      prompt: 'user edit', params: { size: 'auto' },
+    });
+    expect(board.history.undos).toHaveLength(1);
+    await act(async () => { board.undo(); await flush(); });
+    expect(board.children[1].generationNode).toEqual(data);
+    expect(board.history.redos).toHaveLength(1);
+    hook.unmount();
+  });
+
   it('reopens a dismissed selected card on a deliberate click without editing canvas data', async () => {
     const { board, hook } = setup();
     await act(async () => {

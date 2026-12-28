@@ -1,0 +1,9 @@
+{
+  "name": "opentu-codex-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node server.mjs", "test": "node --test *.test.mjs" },
+  "dependencies": { "@openai/codex": "0.180.0" }
+}

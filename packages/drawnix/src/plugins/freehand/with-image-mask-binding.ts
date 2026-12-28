@@ -30,6 +30,11 @@ function getMaskOwner(board: PlaitBoard, mask: Freehand) {
   return images.length === 1 ? images[0] : undefined;
 }
 
+/** Includes legacy strokes whose owner is resolved by intersection. */
+export function hasImageMask(board: PlaitBoard, id: string) {
+  return board.children.some(element => isMask(element) && getMaskOwner(board, element)?.id === id);
+}
+
 function getNewMaskOwner(board: PlaitBoard, mask: Freehand) {
   const images = board.children.filter(
     (element) => isMaskBrushEligibleImage(element) && RectangleClient.isPointInRectangle(

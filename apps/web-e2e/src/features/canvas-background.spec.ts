@@ -41,6 +41,7 @@ test('其他主题保留原背景', async ({ page }) => {
   const board = page.locator('.plait-board-container');
   await expect(board).toBeVisible({ timeout: 60000 });
   const themes = await board.evaluate((element) => {
+    if (!(element instanceof HTMLElement)) throw new Error('Expected an HTML board container');
     const originalClass = element.className;
     const svg = element.querySelector('.board-host-svg')!;
     const result: Record<string, { background: string; image: string }> = {};

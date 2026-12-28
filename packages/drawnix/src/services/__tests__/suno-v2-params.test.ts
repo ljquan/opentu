@@ -10,14 +10,15 @@ describe('Suno input bar parameters', () => {
     expect(getCompatibleParams('suno/upload').map((p) => p.id)).toEqual(['audio_url', 'is_async']);
     expect(getCompatibleParams('suno_persona_unknown')).toEqual([]);
     expect(getCompatibleParams('suno_act_unknown_midi')).toEqual([]);
-    expect(getCompatibleParams('suno/create-voice')).toEqual([]);
-    expect(getCompatibleParams('suno/add-instrumental')).toEqual([]);
-    expect(getCompatibleParams('suno/add-vocals')).toEqual([]);
+    expect(getCompatibleParams('suno/create-voice').map((p) => p.id)).toContain('audio_url');
+    expect(getCompatibleParams('suno/add-instrumental').map((p) => p.id)).toContain('music_id');
+    expect(getCompatibleParams('suno/add-vocals').map((p) => p.id)).toContain('music_id');
     expect(getCompatibleParams('suno_music').some((p) => p.id === 'sunoAction')).toBe(true);
   });
 
-  it('blocks unavailable voice cloning and reuses existing same-profile personas', () => {
-    expect(() => buildSunoV2InputParams('suno/create-voice', { audio_url: 'https://cdn.test/voice.wav' }, '', 'p', [])).toThrow('不可用');
+  it('allows voice cloning and reuses existing same-profile personas', () => {
+    expect(buildSunoV2InputParams('suno/create-voice', { audio_url: 'https://cdn.test/voice.wav' }, '', 'p', []).sunoV2Body)
+      .toEqual({ audio_url: 'https://cdn.test/voice.wav' });
     const personas = [{ id: 'voice', kind: 'persona_id' as const, profileId: 'p' }];
     expect(getSunoV2Params('suno/music', personas).find((p) => p.id === 'persona_id')?.options).toEqual([{ value: 'voice', label: 'voice' }]);
     const values = { custom: 'true', instrumental: 'false', persona_id: 'voice' };

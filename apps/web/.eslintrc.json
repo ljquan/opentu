@@ -1,10 +1,29 @@
 {
   "extends": ["plugin:@nx/react", "../../.eslintrc.json"],
-  "ignorePatterns": ["!**/*"],
+  "ignorePatterns": [
+    "!**/*",
+    "/public/sw.js",
+    "/public/sw-debug/jszip.min.js",
+    "/public/sw-debug/postmessage-duplex.js"
+  ],
   "overrides": [
     {
       "files": ["*.ts", "*.tsx", "*.js", "*.jsx"],
-      "rules": {}
+      "rules": {
+        "@nx/enforce-module-boundaries": [
+          "error",
+          {
+            "enforceBuildableLibDependency": true,
+            "allow": ["tdesign-react", "tdesign-react/*"],
+            "checkDynamicDependenciesExceptions": [
+              "@drawnix/drawnix/runtime",
+              "@drawnix/drawnix/task-types",
+              "@aitu/utils/security"
+            ],
+            "depConstraints": [{ "sourceTag": "*", "onlyDependOnLibsWithTags": ["*"] }]
+          }
+        ]
+      }
     },
     {
       "files": ["*.ts", "*.tsx"],
@@ -12,6 +31,7 @@
     },
     {
       "files": ["*.js", "*.jsx"],
+      "env": { "es2020": true },
       "rules": {}
     }
   ]

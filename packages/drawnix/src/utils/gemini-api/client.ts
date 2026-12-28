@@ -108,9 +108,10 @@ export class GeminiClient {
     messages: GeminiMessage[],
     onChunk?: (content: string) => void,
     signal?: AbortSignal,
-    temporaryModel?: string | ModelRef | null
+    temporaryModel?: string | ModelRef | null,
+    responseFormat?: 'json_object'
   ) {
-    return sendChatWithGemini(messages, onChunk, signal, temporaryModel);
+    return sendChatWithGemini(messages, onChunk, signal, temporaryModel, undefined, responseFormat);
   }
 
   /**

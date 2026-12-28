@@ -13,6 +13,12 @@ import {
   executeCanvasInsertion as executeSharedCanvasInsertion,
   type InsertionItem as SharedInsertionItem,
 } from '../../services/canvas-operations/canvas-insertion';
+import {
+  getCanvasBoard as readCanvasBoard,
+  getCanvasBoardBinding,
+  setCanvasBoard as bindCanvasBoard,
+} from '../../services/canvas-operations/canvas-board-ref';
+import type { MCPExecuteOptions } from '../types';
 
 /**
  * 内容类型
@@ -49,15 +55,14 @@ export interface CanvasInsertionParams {
   verticalGap?: number;
   /** 水平间距（默认20px） */
   horizontalGap?: number;
+  /** Internal cancellation propagated from the creative run. */
+  signal?: AbortSignal;
 }
 
 /**
  * Board 引用持有器
  * 由于 MCP 工具是无状态的，需要外部设置 board 引用
  */
-let boardRef: PlaitBoard | null = null;
-let boardBindingVersion = 0;
-
 function readStringMetadata(
   metadata: Record<string, unknown> | undefined,
   key: string
@@ -129,24 +134,26 @@ function attachGenerationMetadataToInsertedElements(
 /**
  * 设置 Board 引用
  */
-export function setCanvasBoard(board: PlaitBoard | null): void {
-  boardRef = board;
-  boardBindingVersion += 1;
-  // console.log('[CanvasInsertion] Board reference set:', !!board);
+let mcpBindingVersion = 0;
+export function setCanvasBoard(board: PlaitBoard | null, boardId?: string | null): void {
+  mcpBindingVersion += 1;
+  bindCanvasBoard(board, boardId);
 }
 
 /**
  * 获取 Board 引用
  */
 export function getCanvasBoard(): PlaitBoard | null {
-  return boardRef;
+  return readCanvasBoard();
 }
 
 async function executeCanvasInsertion(
-  params: CanvasInsertionParams
+  params: CanvasInsertionParams,
+  options?: MCPExecuteOptions
 ): Promise<MCPResult> {
-  const board = boardRef;
-  const bindingVersion = boardBindingVersion;
+  const binding = getCanvasBoardBinding();
+  const version = mcpBindingVersion;
+  const board = binding?.board || null;
   if (!board) {
     return {
       success: false,
@@ -158,8 +165,12 @@ async function executeCanvasInsertion(
   return executeSharedCanvasInsertion({
     ...params,
     board,
+    signal: options?.signal,
     boardGuard: () =>
-      boardRef === board && boardBindingVersion === bindingVersion,
+      !options?.signal?.aborted &&
+      mcpBindingVersion === version &&
+      getCanvasBoardBinding()?.board === board &&
+      getCanvasBoardBinding() === binding,
     items: params.items as SharedInsertionItem[],
   });
 }
@@ -234,8 +245,11 @@ export const canvasInsertionTool: MCPTool = {
     required: ['items'],
   },
 
-  execute: async (params: Record<string, unknown>): Promise<MCPResult> => {
-    return executeCanvasInsertion(params as unknown as CanvasInsertionParams);
+  execute: async (params: Record<string, unknown>, options): Promise<MCPResult> => {
+    return executeCanvasInsertion(
+      params as unknown as CanvasInsertionParams,
+      options
+    );
   },
 };
 

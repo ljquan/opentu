@@ -1,3 +1,4 @@
+import { portableChatRecord } from '../canvas-director/history';
 import localforage from 'localforage';
 import { LS_KEYS, LS_KEYS_TO_MIGRATE } from '../../constants/storage-keys';
 import {
@@ -188,7 +189,7 @@ export async function exportEnvironmentData(
     },
     localForage: {
       chatSessions: await readLocalForageRecords(CHAT_DB_NAME, 'sessions'),
-      chatMessages: await readLocalForageRecords(CHAT_DB_NAME, 'messages'),
+      chatMessages: (await readLocalForageRecords(CHAT_DB_NAME, 'messages')).map(portableChatRecord),
       audioPlaylists: await readLocalForageRecords(AUDIO_PLAYLIST_DB_NAME, 'audio_playlists'),
       audioPlaylistItems: await readLocalForageRecords(AUDIO_PLAYLIST_DB_NAME, 'audio_playlist_items'),
       characters: characterStorageService.getCharacters(),
@@ -525,11 +526,27 @@ async function restoreEnvironmentSecrets(
 async function restoreChat(
   stores: EnvironmentBackupData['localForage']
 ): Promise<number> {
-  return (
-    await writeLocalForageRecords(CHAT_DB_NAME, 'sessions', stores.chatSessions || [])
-  ) + (
-    await writeLocalForageRecords(CHAT_DB_NAME, 'messages', stores.chatMessages || [])
+  const sessions = await writeLocalForageRecords(
+    CHAT_DB_NAME, 'sessions', stores.chatSessions || []
   );
+  const rows = stores.chatMessages || [];
+  if (!rows.length) return sessions;
+  const messages = localforage.createInstance({ name: CHAT_DB_NAME, storeName: 'messages' });
+  // A merge from an older client must not downgrade an existing checkpoint
+  // or erase a workflow claim. Replace mode has already cleared this store.
+  const existing = new Set(await messages.keys());
+  let imported = 0;
+  for (const row of rows) {
+    if (!row?.key) continue;
+    if (existing.has(row.key)) {
+      const local = await messages.getItem<{ director?: unknown }>(row.key);
+      if (local?.director || row.key.startsWith('director-media:')) continue;
+    }
+    await messages.setItem(row.key, portableChatRecord(row).value);
+    existing.add(row.key);
+    imported++;
+  }
+  return sessions + imported;
 }
 
 async function restoreAudio(

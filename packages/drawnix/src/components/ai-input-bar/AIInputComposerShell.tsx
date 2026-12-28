@@ -10,6 +10,7 @@ export interface AIInputComposerShellProps {
   disabled?: boolean;
   className?: string;
   preview?: React.ReactNode;
+  topTools?: React.ReactNode;
   textarea: React.ReactNode;
   leftTools?: React.ReactNode;
   controls?: React.ReactNode;
@@ -27,6 +28,7 @@ export const AIInputComposerShell: React.FC<AIInputComposerShellProps> = ({
   disabled = false,
   className,
   preview,
+  topTools,
   textarea,
   leftTools,
   controls,
@@ -84,6 +86,9 @@ export const AIInputComposerShell: React.FC<AIInputComposerShellProps> = ({
           }
         )}
       >
+        {topTools ? (
+          <div className="ai-input-composer-shell__top-tools">{topTools}</div>
+        ) : null}
         {preview ? (
           <div className="ai-input-bar__content-preview ai-input-composer-shell__preview">
             {preview}

@@ -26,6 +26,25 @@ afterEach(() => {
 });
 
 describe('useTabSync acknowledgement', () => {
+  it('keeps multiple saves when a later tab overwrites the notification key', async () => {
+    const onSyncNeeded = vi.fn().mockResolvedValue(true);
+    renderHook(() => useTabSync({ onSyncNeeded, currentBoardId: 'board-a' }));
+
+    localStorage.setItem(
+      syncKey,
+      JSON.stringify({
+        events: [
+          { version: 2, boardId: 'board-a', tabId: 'tab-b', eventId: 'b-2' },
+          { version: 3, boardId: 'board-a', tabId: 'tab-c', eventId: 'c-3' },
+        ],
+      })
+    );
+    await act(() => vi.advanceTimersByTimeAsync(500));
+    await act(() => vi.advanceTimersByTimeAsync(500));
+
+    expect(onSyncNeeded).toHaveBeenCalledTimes(2);
+  });
+
   it('retries a busy notification until it is acknowledged', async () => {
     const onSyncNeeded = vi
       .fn()

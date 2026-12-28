@@ -11,6 +11,8 @@ import {
   Transforms,
 } from '@plait/core';
 import {
+  type GenerationOrigin,
+  readGenerationOrigin,
   GenerationNodeData,
   GenerationNodeElement,
   isGenerationNode,
@@ -20,20 +22,7 @@ import {
 import type { AIInputPrefillEventDetail } from './ai-input-ui-events';
 import { resolveImageGenerationAnchorAvailablePosition } from '../utils/image-generation-anchor-placement';
 
-/** Canvas-only input snapshot, never interpreted as a new task on load. */
-export interface GenerationOrigin {
-  version: 1;
-  draft: GenerationNodeElement;
-}
-
-export function readGenerationOrigin(
-  element: PlaitElement | undefined
-): GenerationOrigin | undefined {
-  const origin = element?.generationOrigin;
-  return origin?.version === 1 && isGenerationNode(origin.draft)
-    ? origin
-    : undefined;
-}
+export { readGenerationOrigin, type GenerationOrigin } from './generation-node';
 
 export function isGenerationProgress(element: PlaitElement): boolean {
   return (

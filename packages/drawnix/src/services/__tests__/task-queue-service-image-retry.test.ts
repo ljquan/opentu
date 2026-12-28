@@ -69,6 +69,20 @@ async function setupTaskQueueServiceHarness(
         return true;
       }
     ),
+    claimFailedImageRetry: vi.fn(
+      async (taskId: string, expectedRequestId: string | undefined, retryTask: any, allowCompleted = false) => {
+        const task = storedTasks.get(taskId);
+        if (
+          !task ||
+          task.type !== 'image' ||
+          (task.status !== 'failed' && task.status !== 'cancelled' && !(allowCompleted && task.status === 'completed')) ||
+          task.params.submissionRequestId !== expectedRequestId ||
+          retryTask.params.submissionRequestId === expectedRequestId
+        ) return false;
+        storedTasks.set(taskId, clone(retryTask));
+        return true;
+      }
+    ),
     markImageSubmissionAttempted: vi.fn(
       async (
         taskId: string,
@@ -245,6 +259,7 @@ async function setupTaskQueueServiceHarness(
       },
       saveTask: mocks.saveTask,
       getTask: mocks.getStoredTask,
+      claimFailedImageRetry: mocks.claimFailedImageRetry,
       updateStatus: mocks.updateStatus,
       markImageSubmissionAttempted: mocks.markImageSubmissionAttempted,
       markImageAttemptRecovering: mocks.markImageAttemptRecovering,
@@ -470,6 +485,7 @@ async function setupTaskQueueServiceHarness(
     parseLyricsRewriteResult: vi.fn(),
   }));
 
+  let generatedTaskIdCount = 0;
   vi.doMock('../../utils/task-utils', async (importOriginal) => {
     const actual = await importOriginal<
       typeof import('../../utils/task-utils')
@@ -477,7 +493,10 @@ async function setupTaskQueueServiceHarness(
 
     return {
       ...actual,
-      generateTaskId: () => 'task-image-edit-1',
+      generateTaskId: () =>
+        generatedTaskIdCount++ === 0
+          ? 'task-image-edit-1'
+          : `task-image-edit-retry-${generatedTaskIdCount}`,
     };
   });
 
@@ -1824,7 +1843,7 @@ describe('task-queue-service image edit retry persistence', () => {
     );
     expect(taskQueueService.getTask(task.id)?.result).toBeTruthy();
 
-    taskQueueService.retryTask(task.id, { allowCompleted: true });
+    await taskQueueService.retryTask(task.id, { allowCompleted: true });
 
     expect(taskQueueService.getTask(task.id)?.status).toBe(
       TaskStatus.PROCESSING

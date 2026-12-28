@@ -12,6 +12,8 @@ export interface GeminiConfig {
   apiKey: string;
   baseUrl: string;
   modelName?: string;
+  /** Request-local hint for structured text, never stored in provider settings. */
+  responseFormat?: 'json_object';
   timeout?: number;
   authType?: ProviderAuthStrategy;
   providerType?: string;
@@ -69,6 +71,7 @@ export interface VideoGenerationOptions {
 export interface GeminiResponse {
   images?: Array<{ url: string; b64_json?: string; mime_type?: string }>;
   choices: Array<{
+    finish_reason?: string | null;
     message: {
       role: string;
       content: string;

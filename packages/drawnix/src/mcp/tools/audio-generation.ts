@@ -224,7 +224,7 @@ export const audioGenerationTool: MCPTool = {
       mv: {
         type: 'string',
         description:
-          'Suno 版本字段：chirp-v6（默认）、chirp-v6-wild 或 chirp-v6-mini',
+          'Suno 版本字段：chirp-v6（默认）、chirp-v6-wild、chirp-v6-mini 或 chirp-v6-1',
       },
       continueClipId: {
         type: 'string',

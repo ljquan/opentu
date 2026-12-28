@@ -1,0 +1,49 @@
+.tuzi-gallery-submit {
+  max-height: 68vh;
+  overflow: auto;
+  padding: 0 4px;
+
+  fieldset {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    margin: 12px 0;
+    padding: 0;
+    border: 0;
+  }
+
+  label {
+    display: grid;
+    gap: 4px;
+  }
+
+  input:not([type='checkbox']), textarea, select {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid var(--td-component-border);
+    border-radius: 4px;
+    background: var(--td-bg-color-container);
+    color: inherit;
+    font: inherit;
+  }
+
+  &__preview img, &__preview video, &__preview audio {
+    max-width: 100%;
+    max-height: 180px;
+  }
+
+  & &__consent {
+    grid-template-columns: auto 1fr;
+    align-items: start;
+  }
+
+  &__error { color: var(--td-error-color); }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}

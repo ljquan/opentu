@@ -25,7 +25,7 @@ import {
   ArrowUpCircleIcon,
 } from 'tdesign-icons-react';
 import { normalizeImageDataUrl } from '@aitu/utils';
-import { Task, TaskStatus, TaskType } from '../../types/task.types';
+import { Task, TaskStatus, TaskType, isUserVisibleTask } from '../../types/task.types';
 import {
   formatDateTime,
   formatImageTaskResultSize,
@@ -180,6 +180,7 @@ export interface TaskItemProps {
   onDelete?: (taskId: string) => void;
   /** Callback when download button is clicked */
   onDownload?: (taskId: string) => void;
+  onSubmitToGallery?: (taskId: string) => void;
   /** Callback when insert to board button is clicked */
   onInsert?: (taskId: string) => void;
   /** Callback when lyrics copy button is clicked */
@@ -250,6 +251,7 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(
     onRetry,
     onDelete,
     onDownload,
+    onSubmitToGallery,
     onInsert,
     onCopy,
     onPreviewOpen,
@@ -963,6 +965,17 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(
                     </HoverTip>
                   )}
 
+                  {onSubmitToGallery && isCompleted && isPreviewableTask && mediaCount > 0 && isUserVisibleTask(task) && (
+                    <HoverTip content="提交到兔子案例">
+                      <Button size="small" variant="text" onClick={(event) => {
+                        event.stopPropagation();
+                        onSubmitToGallery(task.id);
+                      }}>
+                        投稿
+                      </Button>
+                    </HoverTip>
+                  )}
+
                   {isCompleted && isLyricsTask && lyricsText && (
                     <HoverTip content="复制歌词">
                       <Button
@@ -1174,6 +1187,8 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(
       prev.selectionMode === next.selectionMode &&
       prev.isCompact === next.isCompact &&
       prev.onRegenerate === next.onRegenerate &&
+      prev.onSubmitToGallery === next.onSubmitToGallery &&
+      prev.task.params.resultVisibility === next.task.params.resultVisibility &&
       prev.onUpgradeTo2K === next.onUpgradeTo2K
     );
   }

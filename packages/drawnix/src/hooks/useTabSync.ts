@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 
 const TAB_SYNC_KEY = 'aitu-tab-sync-version';
 const POLL_INTERVAL = 500; // 500ms 轮询间隔（比 Excalidraw 的 50ms 更保守）
+const MAX_TAB_SYNC_EVENTS = 64;
 
 // 生成当前标签页的唯一ID
 const TAB_ID = `tab-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
@@ -21,37 +22,55 @@ interface TabSyncData {
   version: number;
   tabId: string;
   boardId?: string; // 变更的画板 ID
+  eventId?: string;
+}
+
+interface TabSyncEnvelope {
+  events: TabSyncData[];
+}
+
+function eventKey(data: TabSyncData): string {
+  return data.eventId || `${data.tabId}:${data.version}`;
+}
+
+function readTabSyncEvents(): TabSyncData[] {
+  try {
+    const raw = localStorage.getItem(TAB_SYNC_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as TabSyncData | TabSyncEnvelope;
+    if (Array.isArray(parsed)) return parsed;
+    if (parsed && Array.isArray((parsed as TabSyncEnvelope).events)) {
+      return (parsed as TabSyncEnvelope).events;
+    }
+    // 读取旧版单事件格式，保证升级期间的兼容性。
+    if (parsed && typeof (parsed as TabSyncData).version === 'number') {
+      return [parsed as TabSyncData];
+    }
+  } catch {
+    // 兼容旧版本的纯数字标记，无法确定画板，直接忽略。
+  }
+  return [];
 }
 
 /**
  * 标签页同步 Hook
  *
- * 通过 localStorage 版本号检测其他标签页的数据变更，
+ * 通过 localStorage 事件列表检测其他标签页的数据变更，
  * 当检测到其他标签页保存了数据时触发 onSyncNeeded 回调。
- *
- * 使用方式：
- * 1. 在数据保存后调用 markDataSaved() 更新版本号
- * 2. 其他标签页会在 POLL_INTERVAL 内检测到变更并触发 onSyncNeeded
  */
-export function useTabSync({ onSyncNeeded, enabled = true, currentBoardId }: UseTabSyncOptions) {
-  const localVersionRef = useRef<number>(-1);
+export function useTabSync({
+  onSyncNeeded,
+  enabled = true,
+  currentBoardId,
+}: UseTabSyncOptions) {
+  const seenEventIdsRef = useRef<Set<string>>(new Set());
   const intervalRef = useRef<ReturnType<typeof setInterval>>();
 
-  // 初始化版本号 & 标签页重新可见时同步
+  // 初始化时忽略已有事件，避免新标签页重复应用历史保存。
   useEffect(() => {
     if (!enabled) return;
-
-    const stored = localStorage.getItem(TAB_SYNC_KEY);
-    if (stored) {
-      try {
-        const data: TabSyncData = JSON.parse(stored);
-        localVersionRef.current = data.version;
-      } catch {
-        // 兼容旧格式（纯数字）
-        localVersionRef.current = parseInt(stored, 10) || Date.now();
-      }
-    } else {
-      localVersionRef.current = Date.now();
+    for (const event of readTabSyncEvents()) {
+      seenEventIdsRef.current.add(eventKey(event));
     }
   }, [enabled]);
 
@@ -62,52 +81,39 @@ export function useTabSync({ onSyncNeeded, enabled = true, currentBoardId }: Use
     let active = true;
     let syncing = false;
     const checkSync = async () => {
-      const stored = localStorage.getItem(TAB_SYNC_KEY);
-      if (!stored) return;
-
-      try {
-        const data: TabSyncData = JSON.parse(stored);
-        // 只有当版本号更新且不是当前标签页触发的更新时，才触发同步
-        if (data.version > localVersionRef.current && data.tabId !== TAB_ID) {
-          // 必须有 boardId 才能过滤；无 boardId 的标记跳过（不触发同步）
-          // 只有当变更画板 ID 与当前画板 ID 相同时才触发同步
-          const shouldSync = currentBoardId && data.boardId && data.boardId === currentBoardId;
-
-          if (shouldSync) {
-            if (syncing) return;
-            syncing = true;
-            try {
-              const applied = await onSyncNeeded();
-              if (active && applied !== false) {
-                localVersionRef.current = Math.max(
-                  localVersionRef.current,
-                  data.version
-                );
-              }
-            } catch (error) {
-              console.warn('[TabSync] Failed to apply board update:', error);
-            } finally {
-              syncing = false;
-            }
-          } else {
-            localVersionRef.current = data.version;
+      for (const data of readTabSyncEvents()) {
+        const key = eventKey(data);
+        if (seenEventIdsRef.current.has(key)) continue;
+        // 自己的事件不需要重新加载，但必须记为已处理。
+        if (data.tabId === TAB_ID) {
+          seenEventIdsRef.current.add(key);
+          continue;
+        }
+        // 无法确认画板归属的旧事件，以及其他画板的事件，都可以忽略。
+        const shouldSync =
+          currentBoardId && data.boardId && data.boardId === currentBoardId;
+        if (!shouldSync) {
+          seenEventIdsRef.current.add(key);
+          continue;
+        }
+        if (syncing) return;
+        syncing = true;
+        try {
+          const applied = await onSyncNeeded();
+          if (active && applied !== false) {
+            seenEventIdsRef.current.add(key);
           }
-        } else if (data.version > localVersionRef.current && data.tabId === TAB_ID) {
-          // 是自己触发的更新，只更新版本号，不触发同步
-          localVersionRef.current = data.version;
+        } catch (error) {
+          console.warn('[TabSync] Failed to apply board update:', error);
+        } finally {
+          syncing = false;
         }
-      } catch {
-        // 兼容旧格式（纯数字）- 不触发同步（无法确定画板）
-        const remote = parseInt(stored, 10);
-        if (remote > localVersionRef.current) {
-          localVersionRef.current = remote;
-        }
+        // 一次轮询只应用一个事件，下一轮继续处理其余保存。
+        return;
       }
     };
 
     intervalRef.current = setInterval(() => {
-      // 标签页不可见时不检测
-      if (document.hidden) return;
       void checkSync();
     }, POLL_INTERVAL);
 
@@ -137,8 +143,16 @@ export function useTabSync({ onSyncNeeded, enabled = true, currentBoardId }: Use
 export function markTabSyncVersion(boardId?: string) {
   try {
     const v = Date.now();
-    const data: TabSyncData = { version: v, tabId: TAB_ID, boardId };
-    localStorage.setItem(TAB_SYNC_KEY, JSON.stringify(data));
+    const data: TabSyncData = {
+      version: v,
+      tabId: TAB_ID,
+      boardId,
+      eventId: `${TAB_ID}:${v}:${Math.random().toString(36).slice(2)}`,
+    };
+    const envelope: TabSyncEnvelope = {
+      events: [...readTabSyncEvents(), data].slice(-MAX_TAB_SYNC_EVENTS),
+    };
+    localStorage.setItem(TAB_SYNC_KEY, JSON.stringify(envelope));
   } catch {
     // 静默处理
   }

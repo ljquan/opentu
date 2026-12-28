@@ -66,11 +66,13 @@ interface EnhancedChatInputProps {
       draftUploadedContent: SelectedContentItem[];
     }
   ) => void;
-  onSend: (message: Message) => void | Promise<void>;
+  onSend: (message: Message, onAccepted: () => void) => Promise<void>;
   onGenerationSubmit?: (
     params: DrawerGenerationSubmitParams
   ) => Promise<boolean>;
   disabled?: boolean;
+  directorMode?: boolean;
+  directorControls?: React.ReactNode;
   placeholder?: string;
 }
 
@@ -107,11 +109,14 @@ export const EnhancedChatInput = forwardRef<
       onSend,
       onGenerationSubmit,
       disabled = false,
+      directorMode = false,
+      directorControls,
       placeholder = '输入消息...',
     },
     ref
   ) => {
     const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const sendingRef = useRef(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const activeSessionIdRef = useRef<string | null>(activeSessionId);
@@ -399,10 +404,11 @@ export const EnhancedChatInput = forwardRef<
     );
 
     const handleSend = useCallback(() => {
+      if (disabled || sendingRef.current) return;
       const trimmedInput = input.trim();
       if (!trimmedInput && allContent.length === 0) return;
 
-      if (generationControls.generationType !== 'agent') {
+      if (!directorMode && generationControls.generationType !== 'agent') {
         void submitGeneration(trimmedInput).catch((error) => {
           console.error('[EnhancedChatInput] generation submit failed:', error);
           MessagePlugin.error('生成提交失败');
@@ -447,26 +453,31 @@ export const EnhancedChatInput = forwardRef<
         parts,
       };
 
-      // 保存提示词到历史记录（Chat Drawer 默认为 Agent 模式）
-      if (trimmedInput) {
-        addPromptHistory(trimmedInput, hasSelection, 'agent');
-      }
-
-      void Promise.resolve(onSend(message)).catch((error) => {
-        console.error('[EnhancedChatInput] send failed:', error);
-      });
-      setInput('');
-      setUploadedContent([]);
-      if (
-        allContent.length === 0 &&
-        implicitReferenceContent.length > 0 &&
-        (implicitReferencePinned ||
-          shouldUseImplicitWorkflowReferences(trimmedInput))
-      ) {
-        onImplicitReferenceConsumed?.();
-      }
+      sendingRef.current = true;
+      const sessionAtSend = activeSessionIdRef.current;
+      const onAccepted = () => {
+        sendingRef.current = false;
+        if (trimmedInput) addPromptHistory(trimmedInput, hasSelection, 'agent');
+        if (activeSessionIdRef.current !== sessionAtSend) return;
+        setInput((current) => current === input ? '' : current);
+        setUploadedContent((current) => current === uploadedContent ? [] : current);
+        if (
+          allContent.length === 0 &&
+          implicitReferenceContent.length > 0 &&
+          (implicitReferencePinned ||
+            shouldUseImplicitWorkflowReferences(trimmedInput))
+        ) {
+          onImplicitReferenceConsumed?.();
+        }
+      };
+      void onSend(message, onAccepted)
+        .catch((error) => console.error('[EnhancedChatInput] send failed:', error))
+        .finally(() => { sendingRef.current = false; });
     }, [
       input,
+      uploadedContent,
+      directorMode,
+      disabled,
       allContent,
       generationControls.generationType,
       submitGeneration,
@@ -503,7 +514,7 @@ export const EnhancedChatInput = forwardRef<
           120
         )}px`;
       }
-    }, [input]);
+    }, [input, directorMode]);
 
     // 渲染选中内容预览
     const renderSelectedContent = () => {
@@ -589,7 +600,7 @@ export const EnhancedChatInput = forwardRef<
 
     const composerPreview = renderComposerPreview();
     const isActive = (input.trim() || allContent.length > 0) && !disabled;
-    const isGenerationMode = generationControls.generationType !== 'agent';
+    const isGenerationMode = !directorMode && generationControls.generationType !== 'agent';
 
     return (
       <div className="enhanced-chat-input" ref={containerRef}>
@@ -599,6 +610,7 @@ export const EnhancedChatInput = forwardRef<
             expanded={Boolean(input.trim()) || Boolean(composerPreview)}
             disabled={disabled}
             preview={composerPreview}
+            topTools={directorMode ? directorControls : undefined}
             textarea={
               <textarea
                 ref={textareaRef}
@@ -608,10 +620,10 @@ export const EnhancedChatInput = forwardRef<
                 onKeyDown={handleKeyDown}
                 placeholder={hasSelection ? '描述你想要的效果...' : placeholder}
                 disabled={disabled}
-                rows={4}
+                rows={2}
               />
             }
-            leftTools={
+            leftTools={directorMode ? <span className="enhanced-chat-input__director-hint">{selectedContent.length > 0 ? '已带入 ' + selectedContent.length + ' 项画布素材' : '可先在画布中选中参考素材'}</span> :
               <>
                 <input
                   ref={fileInputRef}
@@ -665,7 +677,7 @@ export const EnhancedChatInput = forwardRef<
                 </HoverTip>
               </>
             }
-            controls={
+            controls={directorMode ? null :
               <>
                 <GenerationTypeDropdown
                   value={generationControls.generationType}

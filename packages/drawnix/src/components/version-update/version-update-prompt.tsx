@@ -55,6 +55,7 @@ export const VersionUpdatePrompt: React.FC = () => {
     };
 
     window.addEventListener('sw-update-available', handleUpdateAvailable);
+    window.dispatchEvent(new Event('sw-update-prompt-mounted'));
 
     // 调试辅助：在开发环境下挂载手动触发方法
     if (process.env.NODE_ENV === 'development') {

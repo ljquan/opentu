@@ -172,6 +172,8 @@ function responseCode(payload: JsonRecord | null): string {
   return stringValue(asRecord(payload?.error)?.code);
 }
 
+export type TuziGalleryCategory = { slug: string; name: string };
+
 export class TuziSessionApiClient {
   private readonly baseUrl: string;
 
@@ -191,10 +193,12 @@ export class TuziSessionApiClient {
     path: string,
     query?: URLSearchParams,
     method: 'GET' | 'POST' = 'GET',
-    body?: string,
-    timeoutMs = TUZI_REQUEST_TIMEOUT_MS
+    body?: string | FormData,
+    timeoutMs = TUZI_REQUEST_TIMEOUT_MS,
+    publicRead = false
   ): Promise<unknown> {
-    if (!this.systemToken) {
+    const gallery = path.startsWith('/api/gallery/');
+    if (!publicRead && !this.systemToken) {
       throw new TuziSessionApiError('NOT_CONFIGURED', '请先填写系统访问令牌');
     }
     const useSameOriginSessionProxy =
@@ -223,10 +227,13 @@ export class TuziSessionApiClient {
         credentials: 'omit',
         headers: {
           Accept: 'application/json',
-          ...(body ? { 'Content-Type': 'application/json' } : {}),
-          Authorization: `Bearer ${this.systemToken}`,
-          'New-Api-User': this.systemUserId,
+          ...(typeof body === 'string' ? { 'Content-Type': 'application/json' } : {}),
+          ...(this.systemToken && (!publicRead || this.systemUserId) ? {
+            Authorization: `Bearer ${this.systemToken}`,
+            'New-Api-User': this.systemUserId,
+          } : {}),
         },
+        ...(gallery ? { redirect: 'error' as const } : {}),
         ...(body ? { body } : {}),
         ...(controller ? { signal: controller.signal } : {}),
       });
@@ -240,7 +247,7 @@ export class TuziSessionApiClient {
       }
       throw new TuziSessionApiError(
         'REQUEST_FAILED',
-        error instanceof Error ? error.message : '无法连接 Tuzi API'
+        !gallery && error instanceof Error ? error.message : '无法连接 Tuzi API'
       );
     }
     let payload: unknown = null;
@@ -260,28 +267,79 @@ export class TuziSessionApiClient {
 
     const object = asRecord(payload);
     const code = responseCode(object);
-    if (response.status === 401 || code === 'TOKEN_INVALID') {
+    if (response.status === 401 || code === 'TOKEN_INVALID' ||
+      (gallery && (code === 'invalid_token' || code === 'identity_mismatch'))) {
       throw new TuziSessionApiError(
         'TOKEN_INVALID',
-        responseMessage(object, '系统访问令牌无效或已过期'),
+        gallery ? '系统访问令牌无效或已过期' : responseMessage(object, '系统访问令牌无效或已过期'),
         response.status
       );
     }
     if (response.status === 403 || code === 'ACCOUNT_DISABLED') {
       throw new TuziSessionApiError(
         'ACCOUNT_DISABLED',
-        responseMessage(object, '账户不可用'),
+        gallery ? '账户不可用' : responseMessage(object, '账户不可用'),
         response.status
       );
     }
-    if (!response.ok || object?.success === false) {
+    if (!response.ok || object?.success === false || (gallery && object?.success !== true)) {
       throw new TuziSessionApiError(
         'REQUEST_FAILED',
-        responseMessage(object, `请求失败 (${response.status})`),
+        gallery ? `请求失败 (${response.status})` : responseMessage(object, `请求失败 (${response.status})`),
         response.status
       );
     }
     return object?.data;
+  }
+
+  async getGalleryCase(id: number) {
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      throw new TuziSessionApiError('INVALID_RESPONSE', '案例编号无效');
+    }
+    const data = asRecord(await this.request(
+      `/api/gallery/${id}/detail`, undefined, 'GET', undefined, TUZI_REQUEST_TIMEOUT_MS, true
+    ));
+    const kind = data?.kind;
+    if (data?.id !== id || data.status !== 'published' ||
+      (kind !== 'image' && kind !== 'video' && kind !== 'audio') ||
+      typeof data.prompt !== 'string' || !data.prompt.trim() || Array.from(data.prompt).length > 8000 ||
+      typeof data.model_name !== 'string' || !data.model_name.trim() || Array.from(data.model_name).length > 180) {
+      throw new TuziSessionApiError('INVALID_RESPONSE', '案例未公开或内容无效');
+    }
+    return { generationType: kind, prompt: data.prompt, model: data.model_name.trim() } as const;
+  }
+
+  isCurrentGalleryAccount(): boolean {
+    return Boolean(this.systemUserId && this.systemToken &&
+      getTuziSystemUserId() === this.systemUserId && getTuziSystemToken() === this.systemToken);
+  }
+
+  private assertGalleryAccount() {
+    if (!this.isCurrentGalleryAccount()) {
+      throw new TuziSessionApiError('TOKEN_INVALID', '兔子账户已变化，请重新绑定');
+    }
+  }
+
+  async getGalleryCategories(): Promise<TuziGalleryCategory[]> {
+    this.assertGalleryAccount();
+    const data = asRecord(await this.request('/api/gallery/self', new URLSearchParams({ page_size: '1' })));
+    this.assertGalleryAccount();
+    if (data?.ready !== true || !Array.isArray(data.categories)) return [];
+    return data.categories.flatMap((category: unknown) => {
+      const item = asRecord(category);
+      const slug = stringValue(item?.slug);
+      const name = stringValue(item?.name);
+      return item?.status === 1 && slug && Array.from(slug).length <= 32 && name ? [{ slug, name }] : [];
+    });
+  }
+
+  async submitGalleryCase(form: FormData): Promise<number> {
+    this.assertGalleryAccount();
+    const id = await this.request('/api/gallery/self', undefined, 'POST', form, 300_000);
+    if (typeof id !== 'number' || !Number.isSafeInteger(id) || id <= 0) {
+      throw new TuziSessionApiError('INVALID_RESPONSE', '无法确认投稿结果');
+    }
+    return id;
   }
 
   private async accountTokens(

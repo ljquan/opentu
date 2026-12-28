@@ -62,9 +62,19 @@ describe('Suno v2 audio execution', () => {
     expect(mocks.send.mock.calls[0][1]).toMatchObject({ path: '/suno/v2/fetch/public-task', method: 'GET' });
   });
 
-  it.each(['suno/create-voice', 'suno/add-instrumental', 'suno/add-vocals'])('blocks new %s submissions before transport', async (model) => {
-    await expect(audioAPIService.generateAudioWithPolling({ model, prompt: '', params: { sunoV2Body: {} } }, options)).rejects.toThrow('不可用');
-    expect(mocks.send).not.toHaveBeenCalled();
+  it.each([
+    ['suno/create-voice', '/suno/v2/create-voice', { audio_url: 'https://cdn.test/voice.wav' }],
+    ['suno/add-instrumental', '/suno/v2/add-instrumental', { custom: true, music_id: 'source' }],
+    ['suno/add-vocals', '/suno/v2/add-vocals', { custom: true, music_id: 'source' }],
+  ])('submits catalogued action %s through the Tuzi v2 transport', async (model, path, sunoV2Body) => {
+    mocks.send.mockResolvedValueOnce(Response.json({ code: 'success', data: { task_id: 'public-task' } }))
+      .mockResolvedValueOnce(Response.json({ code: 'success', data: model === 'suno/create-voice'
+        ? { task_id: 'public-task', action: 'create-voice', status: 'SUCCESS', persona_id: 'persona-result' }
+        : { task_id: 'public-task', action: model.split('/')[1], status: 'SUCCESS',
+          musics: [{ music_id: 'result', audio_url: 'https://cdn.test/result.mp3' }] } }));
+    const resources = model === 'suno/create-voice' ? [] : [{ id: 'source', kind: 'music_id' as const, profileId: 'p' }];
+    await audioAPIService.generateAudioWithPolling({ model, prompt: '', params: { sunoV2Body, sunoV2Resources: resources } }, options);
+    expect(mocks.send.mock.calls[0][1]).toMatchObject({ path, method: 'POST' });
   });
 
   it.each([
