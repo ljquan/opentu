@@ -30,6 +30,47 @@ test('@production 调试页可加载原路径的备份模块并识别历史版�
   });
 });
 
+test('@production 调试页只读检查不创建空数据库且保留已有配置', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  await page.goto('/sw-debug.html', { waitUntil: 'domcontentloaded' });
+  const inspected = await page.evaluate(async () => {
+    const helper = await import(new URL('/sw-debug/crypto-helper.js', location.href).href);
+    const storage = await import(new URL('/sw-debug/indexeddb.js', location.href).href);
+    await helper.getSyncConfig();
+    await helper.getLocalBoards();
+    await storage.openIDB('aitu-workspace', 'boards');
+    const diagnosis = await helper.diagnoseDatabase('aitu-storage');
+    return {
+      diagnosis,
+      names: (await indexedDB.databases()).map((db) => db.name),
+    };
+  });
+  expect(inspected.diagnosis).toEqual({ name: 'aitu-storage', version: 0, stores: {} });
+  expect(inspected.names).not.toContain('aitu-storage');
+  expect(inspected.names).not.toContain('aitu-workspace');
+  const existingConfig = await page.evaluate(async () => {
+    await new Promise<void>((resolve, reject) => {
+      const request = indexedDB.open('aitu-storage', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('data', { keyPath: 'key' });
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        const transaction = db.transaction('data', 'readwrite');
+        transaction.objectStore('data').put({ key: 'github_sync_config', value: { testMarker: 'existing' } });
+        transaction.oncomplete = () => { db.close(); resolve(); };
+        transaction.onerror = () => { db.close(); reject(transaction.error); };
+      };
+    });
+    const helper = await import(new URL('/sw-debug/crypto-helper.js', location.href).href);
+    return helper.getSyncConfig();
+  });
+  expect(existingConfig).toEqual({ testMarker: 'existing' });
+  await page.goto('/');
+  await expect(page.getByTestId('ai-input-textarea')).toBeVisible();
+  expect(pageErrors.filter((message) => /object store|transaction/i.test(message))).toEqual([]);
+});
+
 if (process.env['DIRECTOR_PRODUCTION'] === '1') {
   test.describe('正式构建的缓存与画板', () => {
     test.use({ serviceWorkers: 'allow' });

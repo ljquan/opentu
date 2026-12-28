@@ -193,6 +193,11 @@ function decryptCustomPassword(encrypted) {
 function getFromKVStore(key) {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(KV_DB_NAME);
+    // Read-only diagnostics must leave first-time schema creation to the app.
+    request.onupgradeneeded = () => {
+      request.transaction.abort();
+      resolve(null);
+    };
 
     request.onerror = () => reject(request.error);
 
@@ -385,6 +390,11 @@ export function getDeviceIdExported() {
 function getAllFromStore(dbName, storeName) {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(dbName);
+    // Read-only diagnostics must leave first-time schema creation to the app.
+    request.onupgradeneeded = () => {
+      request.transaction.abort();
+      resolve([]);
+    };
 
     request.onerror = () => reject(request.error);
 
@@ -418,6 +428,11 @@ function getAllFromStore(dbName, storeName) {
 export async function diagnoseDatabase(dbName) {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(dbName);
+    // Diagnostics must not create a database or schema just by inspecting it.
+    request.onupgradeneeded = () => {
+      request.transaction.abort();
+      resolve({ name: dbName, version: 0, stores: {} });
+    };
 
     request.onerror = () => reject(request.error);
 
