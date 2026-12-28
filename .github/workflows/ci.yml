@@ -63,7 +63,11 @@ jobs:
       - name: Run affected tests
         run: npx nx affected -t test --base=${{ steps.affected-base.outputs.base }} --parallel=2 --output-style=stream --verbose
       - name: Build affected projects
-        run: npx nx affected -t build --base=${{ steps.affected-base.outputs.base }} --parallel=2 --output-style=stream --verbose
+        # Vite library/application builds exceed Node's default ~2 GiB heap.
+        # Build one project at a time to keep peak runner memory bounded.
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: npx nx affected -t build --base=${{ steps.affected-base.outputs.base }} --parallel=1 --output-style=stream --verbose
       - run: npx nx affected -t lint --exclude=drawnix --base=${{ steps.affected-base.outputs.base }} --verbose
       - name: Verify startup bundle
         if: steps.affected-web.outputs.affected == 'true'
