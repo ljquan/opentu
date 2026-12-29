@@ -521,6 +521,7 @@ async function cacheAudioCoverUrl(
 class TaskQueueService {
   private static instance: TaskQueueService;
   private tasks: Map<string, Task>;
+  private canvasInsertionClaims = new Map<string, number>();
   private taskUpdates$: Subject<TaskEvent>;
   private executingTasks = new Map<string, AbortController>();
   private taskAbortControllers = new Map<string, AbortController>();
@@ -3986,6 +3987,7 @@ class TaskQueueService {
    * @param taskId - The task ID to mark as inserted
    */
   markAsInserted(taskId: string, source: InsertionSource = 'manual'): void {
+    this.canvasInsertionClaims.delete(taskId);
     const task = this.tasks.get(taskId);
     if (!task) {
       console.warn(`[TaskQueueService] Task ${taskId} not found`);
@@ -4033,19 +4035,29 @@ class TaskQueueService {
   async claimCanvasInsertion(taskId: string): Promise<boolean> {
     const task = this.tasks.get(taskId);
     if (!task || task.insertedToCanvas) return false;
-    const claimed = await taskStorageWriter.claimCanvasInsertion(taskId).catch(() => false);
+    let claimed = false;
+    await this.enqueueTaskStorageOperation(taskId, async () => {
+      if (this.tasks.get(taskId)?.insertedToCanvas) return;
+      const claimUntil = Date.now() + 60_000;
+      claimed = await taskStorageWriter.claimCanvasInsertion(taskId, claimUntil);
+      if (claimed) this.canvasInsertionClaims.set(taskId, claimUntil);
+    }).catch(() => undefined);
     if (!claimed) {
       const stored = await taskStorageWriter.getTask(taskId).catch(() => null);
       if (stored) this.syncImageAttemptFromStorage(taskId, stored);
       return false;
     }
-    const current = this.tasks.get(taskId);
-    if (current) {
-      const updated = { ...current, insertedToCanvas: true, updatedAt: Date.now() };
-      this.tasks.set(taskId, updated);
-      this.emitEvent('taskUpdated', updated);
-    }
     return true;
+  }
+
+  /** Release a reservation when insertion did not commit to the canvas. */
+  async releaseCanvasInsertion(taskId: string): Promise<void> {
+    const claimUntil = this.canvasInsertionClaims.get(taskId);
+    if (claimUntil === undefined) return;
+    this.canvasInsertionClaims.delete(taskId);
+    await this.enqueueTaskStorageOperation(taskId, () =>
+      taskStorageWriter.releaseCanvasInsertion(taskId, claimUntil)
+    );
   }
 
   /**

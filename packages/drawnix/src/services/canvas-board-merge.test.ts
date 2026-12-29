@@ -45,6 +45,24 @@ describe('mergeConcurrentBoardElements', () => {
     expect(result.preserved).toBe(0);
   });
 
+  it('preserves a local insertion at the bottom of the layer stack', () => {
+    const a = element('a', 'a');
+    const b = element('b', 'b');
+    const inserted = element('inserted', 'inserted');
+
+    const result = mergeConcurrentBoardElements(
+      [a, b],
+      [inserted, a, b],
+      [a, b]
+    );
+
+    expect(result.elements.map((item) => item.id)).toEqual([
+      'inserted',
+      'a',
+      'b',
+    ]);
+  });
+
   it('keeps a local deletion when the other tab still has the old element', () => {
     const result = mergeConcurrentBoardElements(
       [element('shared', 'same')],
@@ -57,6 +75,18 @@ describe('mergeConcurrentBoardElements', () => {
 });
 
 describe('canvas layer order merges', () => {
+  it('keeps local insertion runs before, between and after common layers', () => {
+    const [a, b, x, y, z, r] = ['a', 'b', 'x', 'y', 'z', 'remote'].map((id) => element(id, id));
+    expect(mergeConcurrentBoardElements([a, b], [x, a, y, b, z], [a, r, b]).elements)
+      .toEqual([x, a, r, y, b, z]);
+  });
+
+  it('preserves consecutive local insertions when an anchor is remotely deleted', () => {
+    const [a, b, x, y] = ['a', 'b', 'x', 'y'].map((id) => element(id, id));
+    expect(mergeConcurrentBoardElements([a, b], [x, y, a, b], [b]).elements)
+      .toEqual([x, y, b]);
+  });
+
   it('persists a local reorder when remote storage still has the base ordering', () => {
     const base = ['a', 'b', 'c'].map((id) => ({
       ...element(id, id),

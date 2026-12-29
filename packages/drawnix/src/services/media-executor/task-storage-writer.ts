@@ -1073,7 +1073,7 @@ class TaskStorageWriter {
   }
 
   /** Atomically reserves the canvas insertion slot across browser tabs. */
-  async claimCanvasInsertion(taskId: string): Promise<boolean> {
+  async claimCanvasInsertion(taskId: string, claimUntil = Date.now() + 60_000): Promise<boolean> {
     if (!taskId || this.writesPaused) return false;
     const db = await this.getDB();
     return new Promise((resolve, reject) => {
@@ -1087,7 +1087,7 @@ class TaskStorageWriter {
           !task || task.insertedToCanvas ||
           (task.canvasInsertionClaimUntil || 0) > Date.now()
         ) return;
-        task.canvasInsertionClaimUntil = Date.now() + 60_000;
+        task.canvasInsertionClaimUntil = claimUntil;
         task.updatedAt = Date.now();
         store.put(task);
         claimed = true;
@@ -1095,6 +1095,28 @@ class TaskStorageWriter {
       transaction.oncomplete = () => resolve(claimed);
       transaction.onerror = () => reject(transaction.error || request.error);
       transaction.onabort = () => reject(transaction.error || new Error('Canvas insertion claim aborted'));
+    });
+  }
+
+  /** Release an uncommitted insertion reservation so retries can proceed. */
+  async releaseCanvasInsertion(taskId: string, expectedClaimUntil: number): Promise<void> {
+    if (!taskId || this.writesPaused) return;
+    const db = await this.getDB();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(TASKS_STORE, 'readwrite');
+      const store = transaction.objectStore(TASKS_STORE);
+      const request = store.get(taskId);
+      request.onsuccess = () => {
+        const task = request.result as SWTask | undefined;
+        if (task && !task.insertedToCanvas && task.canvasInsertionClaimUntil === expectedClaimUntil) {
+          task.canvasInsertionClaimUntil = undefined;
+          task.updatedAt = Date.now();
+          store.put(task);
+        }
+      };
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error || request.error);
+      transaction.onabort = () => reject(transaction.error || new Error('Canvas insertion release aborted'));
     });
   }
 

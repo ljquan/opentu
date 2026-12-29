@@ -163,6 +163,7 @@ function shouldInsertPromptWithResult(
 
 const activeInsertionTaskIds = new Set<string>();
 const recentlyInsertedTaskIds = new Map<string, true>();
+const claimedInsertionTaskIds = new Set<string>();
 const RECENT_INSERTED_TASK_LIMIT = STORAGE_LIMITS.MAX_RETAINED_TASKS;
 
 function rememberInsertedTask(taskId: string): void {
@@ -262,6 +263,13 @@ function reserveTaskInsertion(taskId: string): void {
 function releaseTaskInsertion(taskId: string): void {
   activeInsertionTaskIds.delete(taskId);
   recentlyInsertedTaskIds.delete(taskId);
+  if (claimedInsertionTaskIds.delete(taskId)) {
+    void getTaskQueueService()
+      .releaseCanvasInsertion?.(taskId)
+      .catch((error) => {
+        console.warn('[AutoInsert] Failed to release insertion claim:', error);
+      });
+  }
 }
 
 function finalizeTaskInsertion(
@@ -273,6 +281,7 @@ function finalizeTaskInsertion(
     return false;
   }
   activeInsertionTaskIds.delete(task.id);
+  claimedInsertionTaskIds.delete(task.id);
   rememberInsertedTask(task.id);
   getTaskQueueService().markAsInserted(task.id, 'auto_insert');
   return true;
@@ -1537,6 +1546,7 @@ export function useAutoInsertToCanvas(
             releaseTaskInsertion(pendingInsert.task.id);
             continue;
           }
+          claimedInsertionTaskIds.add(pendingInsert.task.id);
           claimedInserts.push(pendingInsert);
         }
         inserts.splice(0, inserts.length, ...claimedInserts);
@@ -3436,6 +3446,7 @@ export function useAutoInsertToCanvas(
 export function clearInsertedTaskIds(): void {
   activeInsertionTaskIds.clear();
   recentlyInsertedTaskIds.clear();
+  claimedInsertionTaskIds.clear();
 }
 
 export default useAutoInsertToCanvas;

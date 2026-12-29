@@ -27,16 +27,43 @@ export function mergeConcurrentBoardElements(
     !same(localOrder, baseOrder) &&
     same([...persisted.keys()].filter(common), baseOrder);
   let next = 0;
-  const orderedIds = [
+  const orderedIds: string[] = [
     ...Array.from(persisted.keys(), (id) =>
       useLocalOrder && common(id) ? localOrder[next++] : id
     ),
-    ...[...local.keys()].filter((id) => !persisted.has(id)),
   ];
+  // Place local-only nodes next to the following local common node. Appending
+  // them after the persisted snapshot loses their canvas layer position.
+  const localIds = [...local.keys()];
+  const nextCommon = new Map<string, string>();
+  let followingCommon: string | undefined;
+  for (let index = localIds.length - 1; index >= 0; index -= 1) {
+    const id = localIds[index];
+    if (common(id)) followingCommon = id;
+    else if (!persisted.has(id) && followingCommon) nextCommon.set(id, followingCommon);
+  }
+  const localOnly = localIds.filter((id) => !persisted.has(id));
+  const localOnlyBefore = new Map<string, string[]>();
+  const localOnlyAtEnd: string[] = [];
+  for (const id of localOnly) {
+    const following = nextCommon.get(id);
+    if (following) {
+      const bucket = localOnlyBefore.get(following) ?? [];
+      bucket.push(id);
+      localOnlyBefore.set(following, bucket);
+    } else {
+      localOnlyAtEnd.push(id);
+    }
+  }
+  const withLocalInsertions: string[] = [];
+  for (const id of orderedIds) {
+    withLocalInsertions.push(...(localOnlyBefore.get(id) ?? []), id);
+  }
+  withLocalInsertions.push(...localOnlyAtEnd);
   const elements: PlaitElement[] = [];
   let preserved = 0;
 
-  for (const id of orderedIds) {
+  for (const id of withLocalInsertions) {
     const before = base.get(id);
     const mine = local.get(id);
     const theirs = persisted.get(id);

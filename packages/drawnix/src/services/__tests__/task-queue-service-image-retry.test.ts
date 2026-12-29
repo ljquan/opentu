@@ -258,6 +258,16 @@ async function setupTaskQueueServiceHarness(
         return clone(task);
       },
       saveTask: mocks.saveTask,
+      claimCanvasInsertion: vi.fn(async (id: string, until: number) => {
+        const task = storedTasks.get(id);
+        if (!task || task.insertedToCanvas || (task.canvasInsertionClaimUntil || 0) > Date.now()) return false;
+        task.canvasInsertionClaimUntil = until;
+        return true;
+      }),
+      releaseCanvasInsertion: vi.fn(async (id: string, until: number) => {
+        const task = storedTasks.get(id);
+        if (task?.canvasInsertionClaimUntil === until) delete task.canvasInsertionClaimUntil;
+      }),
       getTask: mocks.getStoredTask,
       claimFailedImageRetry: mocks.claimFailedImageRetry,
       updateStatus: mocks.updateStatus,
@@ -579,6 +589,23 @@ describe('task-queue-service image edit retry persistence', () => {
     vi.restoreAllMocks();
     vi.clearAllMocks();
     vi.unstubAllGlobals();
+  });
+
+  it('keeps a claimed insertion retryable and commits only after insertion succeeds', async () => {
+    const { taskQueueService, storedTasks } = await setupTaskQueueServiceHarness([TaskStatus.COMPLETED]);
+    const task = createPptExplainerLifecycleTask('insertion-claim', TaskStatus.COMPLETED);
+    (taskQueueService as any).tasks.set(task.id, task);
+    storedTasks.set(task.id, clone(task));
+    expect(await taskQueueService.claimCanvasInsertion(task.id)).toBe(true);
+    expect(taskQueueService.getTask(task.id)?.insertedToCanvas).not.toBe(true);
+    expect(await taskQueueService.claimCanvasInsertion(task.id)).toBe(false);
+    await taskQueueService.releaseCanvasInsertion(task.id);
+    expect(await taskQueueService.claimCanvasInsertion(task.id)).toBe(true);
+    taskQueueService.markAsInserted(task.id, 'auto_insert');
+    await flushAsyncWork();
+    expect(taskQueueService.getTask(task.id)?.insertedToCanvas).toBe(true);
+    expect(storedTasks.get(task.id)?.insertedToCanvas).toBe(true);
+    expect(await taskQueueService.claimCanvasInsertion(task.id)).toBe(false);
   });
 
   it.each([['upload', 'music_id'], ['create-voice', 'persona_id']])('persists Suno v2 %s resources without trying to cache empty audio', async (action, kind) => {

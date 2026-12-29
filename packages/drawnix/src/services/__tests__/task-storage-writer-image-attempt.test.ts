@@ -67,6 +67,31 @@ describe('task-storage-writer image attempt guards', () => {
     vi.unstubAllGlobals();
   });
 
+  it('releases only its own uncommitted canvas insertion claim', async () => {
+    const task = createImageTask('request-claim', 'completed');
+    await taskStorageWriter.saveTask(task);
+    const claimUntil = Date.now() + 60_000;
+    expect(await taskStorageWriter.claimCanvasInsertion(task.id, claimUntil)).toBe(true);
+    expect(await taskStorageWriter.claimCanvasInsertion(task.id, claimUntil + 1)).toBe(false);
+    await taskStorageWriter.releaseCanvasInsertion(task.id, claimUntil + 1);
+    expect(await taskStorageWriter.claimCanvasInsertion(task.id, claimUntil + 2)).toBe(false);
+    await taskStorageWriter.releaseCanvasInsertion(task.id, claimUntil);
+    expect(await taskStorageWriter.claimCanvasInsertion(task.id, claimUntil + 3)).toBe(true);
+    await taskStorageWriter.releaseCanvasInsertion(task.id, claimUntil);
+    expect((await taskStorageWriter.getTask(task.id))?.canvasInsertionClaimUntil).toBe(claimUntil + 3);
+    await taskStorageWriter.markInserted(task.id);
+    await taskStorageWriter.releaseCanvasInsertion(task.id, claimUntil + 3);
+    expect(await taskStorageWriter.claimCanvasInsertion(task.id)).toBe(false);
+  });
+
+  it('recovers an expired legacy claim without marking insertion complete', async () => {
+    const task = createImageTask('legacy-claim', 'completed');
+    task.canvasInsertionClaimUntil = Date.now() - 1;
+    await taskStorageWriter.saveTask(task);
+    expect(await taskStorageWriter.claimCanvasInsertion(task.id)).toBe(true);
+    expect((await taskStorageWriter.getTask(task.id))?.insertedToCanvas).not.toBe(true);
+  });
+
   it('preserves video submission ID across reopening and failure, and clears it for a new remote task', async () => {
     const task = createVideoTask();
     await taskStorageWriter.saveTask(task);

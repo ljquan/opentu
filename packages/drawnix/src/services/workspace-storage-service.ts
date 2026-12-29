@@ -448,16 +448,24 @@ class WorkspaceStorageService {
           ).elements;
           elements = restoreUnseenElements(elements, recovery, baseElements);
           nextBoard = { ...board, elements };
-          const changed = new Set(
-            nextBoard.elements.filter((element) => {
-              const old = baseElements.find((item) => item.id === element.id);
-              return !old || JSON.stringify(old) !== JSON.stringify(element);
-            }).map((element) => element.id)
-          );
+          const baseById = new Map(baseElements.map((element) => [element.id, element]));
+          const changed = new Set<string>();
+          for (const element of nextBoard.elements) {
+            const old = baseById.get(element.id);
+            if (!old || JSON.stringify(old) !== JSON.stringify(element)) {
+              changed.add(element.id);
+            }
+          }
           boards.put(nextBoard, nextBoard.id);
           state.put({
-            board: nextBoard,
-            baseElements,
+            // Readers only use protected elements and their prior IDs. Keep the
+            // same record shape for older tabs without duplicating two boards
+            // on every edit (including unchanged element payloads).
+            board: {
+              ...nextBoard,
+              elements: nextBoard.elements.filter((element) => changed.has(element.id)),
+            },
+            baseElements: baseElements.filter((element) => changed.has(element.id)),
             protectedIds: [...changed],
             savedAt: Date.now(),
           } satisfies BoardRecoveryRecord, `${BOARD_RECOVERY_PREFIX}${board.id}`);
