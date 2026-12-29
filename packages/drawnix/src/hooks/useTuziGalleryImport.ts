@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { MessagePlugin } from 'tdesign-react';
 import { requestAIInputPrefill } from '../services/ai-input-ui-events';
+import { requestTuziParentContext } from '../services/tuzi-postmessage-bridge';
 import { getTuziSystemUserId, getTuziSystemToken } from '../services/tuzi-token-auth';
 
 const parameter = 'tuzi_gallery_case';
@@ -29,9 +30,11 @@ export function useTuziGalleryImport(boardId?: string | null) {
         MessagePlugin.warning('案例编号无效，请从兔子案例库重新打开');
         return;
       }
-      const account = getTuziSystemUserId();
-      const token = getTuziSystemToken();
       try {
+        if (window.parent !== window) await requestTuziParentContext();
+        if (!active) return;
+        const account = getTuziSystemUserId();
+        const token = getTuziSystemToken();
         const { TuziSessionApiClient } = await import('../services/tuzi-session-api');
         if (!active) return;
         const detail = await new TuziSessionApiClient().getGalleryCase(id);
