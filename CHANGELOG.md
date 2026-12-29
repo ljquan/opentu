@@ -1,3 +1,14 @@
+## 1.2.30 (2026-12-29)
+
+### 🚀 Features
+
+- add first-run product announcements (#366) ([702cce9b](https://github.com/ljquan/opentu/commit/702cce9b))
+- 完善画布导演、Codex 接入与可最大化创作侧栏 (#367) ([9117dd35](https://github.com/ljquan/opentu/commit/9117dd35))
+
+### ❤️  Thank You
+
+- 李泓震 <3029956183@qq.com>
+
 ## 1.2.29 (2026-12-27)
 
 ### 🚀 Features

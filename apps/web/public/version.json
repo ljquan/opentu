@@ -1,8 +1,8 @@
 {
-  "version": "1.2.29",
-  "buildTime": "2026-12-27T06:55:29.534Z",
+  "version": "1.2.30",
+  "buildTime": "2026-12-29T09:03:46.692Z",
   "gitCommit": "unknown",
   "changelog": [
-    "适配 Tuzi Seedance 2.6 标准版、Flash 和 Muse Image 2.0 (#365)"
+    "完善画布导演、Codex 接入与可最大化创作侧栏 (#367)"
   ]
 }

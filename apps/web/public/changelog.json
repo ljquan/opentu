@@ -1,6 +1,20 @@
 {
   "versions": [
     {
+      "version": "1.2.30",
+      "date": "2026-12-29",
+      "changes": {
+        "features": [
+          "add first-run product announcements (#366)",
+          "完善画布导演、Codex 接入与可最大化创作侧栏 (#367)"
+        ],
+        "fixes": [],
+        "improvements": []
+      },
+      "type": "patch",
+      "highlights": "add first-run product announcements (#366)"
+    },
+    {
       "version": "1.2.29",
       "date": "2026-12-27",
       "changes": {
@@ -724,19 +738,6 @@
         "improvements": [
           "功能：接入 GPT Image 2.5 Sunburst 与 Flare (#259)",
           "修复：Tuzi 图片请求恢复直连上游 (#258)"
-        ]
-      },
-      "type": "patch",
-      "highlights": "构建修复与稳定性改进"
-    },
-    {
-      "version": "1.1.10",
-      "date": "2026-09-11",
-      "changes": {
-        "features": [],
-        "fixes": [],
-        "improvements": [
-          "修复：提高生产图片同源代理请求体上限 (#257)"
         ]
       },
       "type": "patch",
