@@ -1,11 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import {
   parseAIInput,
   generateDefaultPrompt,
   shouldUseAgentFlow,
-  type ParsedGenerationParams,
-  type SendScenario,
-  type GenerationType,
   type SelectionInfo,
 } from '../ai-input-parser';
 
@@ -23,10 +20,14 @@ vi.mock('../settings-manager', () => ({
   },
 }));
 
+vi.mock('../../services/provider-routing/settings-repository', () => ({
+  resolveInvocationPlanFromRoute: () => null,
+}));
+
 // Helper function
 const createSelection = (
   texts: string[] = [],
-  imageCount: number = 0
+  imageCount = 0
 ): SelectionInfo => ({
   texts,
   images: Array(imageCount).fill('mock-image-url'),
@@ -74,23 +75,14 @@ describe('ai-input-parser', () => {
       expect(shouldUseAgentFlow('请帮我生成一张猫的图片')).toBe(true);
     });
 
-    it('应该在只有模型标记时返回 false', () => {
-      expect(shouldUseAgentFlow('#gemini-3-pro-image-preview')).toBe(false);
-    });
-
-    it('应该在只有参数标记时返回 false', () => {
-      expect(shouldUseAgentFlow('-size=1024x768')).toBe(false);
-    });
-
-    it('应该在只有数量标记时返回 false', () => {
-      expect(shouldUseAgentFlow('+3')).toBe(false);
-    });
-
-    it('应该在组合标记但无额外内容时返回 false', () => {
-      expect(
-        shouldUseAgentFlow('#gemini-3-pro-image-preview -size=1024x768 +2')
-      ).toBe(false);
-    });
+    it.each(['#gemini-3-pro-image-preview', '-size=1024x768', '+3', '#veo3 -size=1024x768 +2'])(
+      '将旧标记 %s 作为普通正文，不隐式设置生成选项',
+      text => {
+        expect(shouldUseAgentFlow(text)).toBe(true);
+        const result = parseAIInput(text, createSelection([], 1));
+        expect(result).toMatchObject({ prompt: text, count: 1, generationType: 'image', size: '1x1' });
+      }
+    );
 
     it('应该在组合标记且有额外内容时返回 true', () => {
       expect(
@@ -131,17 +123,16 @@ describe('ai-input-parser', () => {
         expect(result.hasExtraContent).toBe(false);
       });
 
-      it('场景2: 输入内容有模型、参数 -> direct_generation', () => {
+      it('场景2: 下拉选择模型、参数 -> direct_generation', () => {
         const result = parseAIInput(
-          '#gemini-3-pro-image-preview -size=1024x768',
-          createSelection([], 1)
+          '', createSelection([], 1), { modelId: 'gemini-3-pro-image-preview', params: { size: '1024x768' } }
         );
         expect(result.scenario).toBe('direct_generation');
         expect(result.hasExtraContent).toBe(false);
       });
 
-      it('场景3: 输入内容指定了数量 -> direct_generation', () => {
-        const result = parseAIInput('+4', createSelection([], 1));
+      it('场景3: 下拉选择数量 -> direct_generation', () => {
+        const result = parseAIInput('', createSelection([], 1), { count: 4 });
         expect(result.scenario).toBe('direct_generation');
         expect(result.hasExtraContent).toBe(false);
       });
@@ -181,19 +172,19 @@ describe('ai-input-parser', () => {
       });
 
       it('选择视频模型时应该是视频生成', () => {
-        const result = parseAIInput('#veo3', createSelection([], 1));
+        const result = parseAIInput('', createSelection([], 1), { modelId: 'veo3', generationType: 'video' });
         expect(result.generationType).toBe('video');
         expect(result.modelId).toBe('veo3');
       });
     });
 
     describe('提示词处理', () => {
-      it('应该使用清理后的输入文本作为提示词', () => {
+      it('应该保留正文中的模型标记', () => {
         const result = parseAIInput(
           '#gemini-3-pro-image-preview 一只可爱的猫',
           createSelection([], 1)
         );
-        expect(result.prompt).toBe('一只可爱的猫');
+        expect(result.prompt).toBe('#gemini-3-pro-image-preview 一只可爱的猫');
       });
 
       it('无输入时应该使用选中文字作为提示词', () => {
@@ -218,20 +209,19 @@ describe('ai-input-parser', () => {
         expect(result.count).toBe(1);
       });
 
-      it('应该正确解析 +2', () => {
-        const result = parseAIInput('+2', createSelection([], 1));
+      it('应该使用下拉数量 2', () => {
+        const result = parseAIInput('', createSelection([], 1), { count: 2 });
         expect(result.count).toBe(2);
       });
 
-      it('应该正确解析 +10', () => {
-        const result = parseAIInput('+10', createSelection([], 1));
+      it('应该使用下拉数量 10', () => {
+        const result = parseAIInput('', createSelection([], 1), { count: 10 });
         expect(result.count).toBe(10);
       });
 
       it('应该正确解析组合输入中的数量', () => {
         const result = parseAIInput(
-          '#gemini-3-pro-image-preview +3',
-          createSelection([], 1)
+          '+8', createSelection([], 1), { modelId: 'gemini-3-pro-image-preview', count: 3 }
         );
         expect(result.count).toBe(3);
       });
@@ -239,17 +229,17 @@ describe('ai-input-parser', () => {
 
     describe('尺寸参数解析', () => {
       it('应该正确解析比例尺寸 -size=16:9', () => {
-        const result = parseAIInput('-size=16:9', createSelection([], 1));
+        const result = parseAIInput('', createSelection([], 1), { params: { size: '16:9' } });
         expect(result.size).toBe('16x9');
       });
 
       it('应该正确解析比例尺寸 -size=1:1', () => {
-        const result = parseAIInput('-size=1:1', createSelection([], 1));
+        const result = parseAIInput('', createSelection([], 1), { params: { size: '1:1' } });
         expect(result.size).toBe('1x1');
       });
 
       it('应该正确解析比例尺寸 -size=9:16', () => {
-        const result = parseAIInput('-size=9:16', createSelection([], 1));
+        const result = parseAIInput('', createSelection([], 1), { params: { size: '9:16' } });
         expect(result.size).toBe('9x16');
       });
 
@@ -276,16 +266,14 @@ describe('ai-input-parser', () => {
     describe('时长参数解析', () => {
       it('应该正确解析视频时长 -duration=8', () => {
         const result = parseAIInput(
-          '#veo3 -duration=8',
-          createSelection([], 1)
+          '', createSelection([], 1), { modelId: 'veo3', generationType: 'video', params: { duration: '8' } }
         );
         expect(result.duration).toBe('8');
       });
 
       it('应该正确解析视频时长 -duration=16', () => {
         const result = parseAIInput(
-          '#sora-2-pro -duration=16',
-          createSelection([], 1)
+          '', createSelection([], 1), { modelId: 'sora-2-pro', generationType: 'video', params: { duration: '16' } }
         );
         expect(result.duration).toBe('16');
       });
@@ -297,20 +285,18 @@ describe('ai-input-parser', () => {
           '#gemini-3-pro-image-preview +2 一只猫',
           createSelection([], 1)
         );
-        expect(result.parseResult).toBeDefined();
-        expect(result.parseResult.selectedImageModel).toBe(
-          'gemini-3-pro-image-preview'
-        );
-        expect(result.parseResult.selectedCount).toBe(2);
-        expect(result.parseResult.cleanText).toBe('一只猫');
+        expect(result.parseResult).toMatchObject({
+          selectedImageModel: null, selectedCount: null, selectedParams: [],
+          cleanText: '#gemini-3-pro-image-preview +2 一只猫',
+        });
+        expect(result.count).toBe(1);
       });
     });
 
     describe('复杂组合场景', () => {
-      it('应该正确处理只有标记没有额外内容的情况', () => {
+      it('应该正确处理只有下拉选择没有额外正文的情况', () => {
         const result = parseAIInput(
-          '#gemini-3-pro-image-preview -size=16:9 +3',
-          createSelection(['猫咪图片'], 1)
+          '', createSelection(['猫咪图片'], 1), { modelId: 'gemini-3-pro-image-preview', params: { size: '16:9' }, count: 3 }
         );
 
         expect(result.scenario).toBe('direct_generation');
@@ -337,7 +323,8 @@ describe('ai-input-parser', () => {
       it('应该处理无效的模型标记', () => {
         const result = parseAIInput('#invalid-model', createSelection([], 1));
         // 无效模型不会被识别，所以 cleanText 会包含它
-        expect(result.parseResult.selectedImageModel).toBeUndefined();
+        expect(result.parseResult.selectedImageModel).toBeNull();
+        expect(result.prompt).toBe('#invalid-model');
       });
 
       it('应该处理无效的参数标记', () => {
@@ -371,76 +358,23 @@ describe('ai-input-parser', () => {
     });
 
     describe('完整返回对象快照', () => {
-      it('图片生成场景 - 完整参数', () => {
-        const result = parseAIInput(
-          '#gemini-3-pro-image-preview -size=1:1 +2 一只可爱的橘猫',
-          createSelection([], 1)
-        );
-
+      it.each([
+        { generationType: 'image' as const, modelId: 'gemini-3-pro-image-preview', count: 2, size: '1:1', duration: undefined },
+        { generationType: 'video' as const, modelId: 'veo3', count: 1, size: '16:9', duration: '8' },
+      ])('显式 $generationType 模式使用选择器参数', ({ generationType, modelId, count, size, duration }) => {
+        const result = parseAIInput('一只猫在跳舞', createSelection([], 1), {
+          generationType, modelId, count, params: { size, ...(duration ? { duration } : {}) },
+        });
         expect(result).toMatchObject({
-          scenario: 'agent_flow',
-          generationType: 'image',
-          modelId: 'gemini-3-pro-image-preview',
-          prompt: '一只可爱的橘猫',
-          count: 2,
-          size: '1x1',
-          duration: undefined,
-          hasExtraContent: true,
+          scenario: 'direct_generation', generationType, modelId, count,
+          prompt: '一只猫在跳舞', size: size.replace(':', 'x'), duration, hasExtraContent: true,
+          parseResult: { selectedImageModel: null, selectedVideoModel: null, selectedCount: null, cleanText: '一只猫在跳舞', selectedParams: [] },
         });
-
-        // parseResult 单独验证（因为包含复杂嵌套对象）
-        expect(result.parseResult).toMatchObject({
-          selectedImageModel: 'gemini-3-pro-image-preview',
-          selectedVideoModel: undefined,
-          selectedCount: 2,
-          cleanText: '一只可爱的橘猫',
-        });
-        expect(
-          result.parseResult.selectedParams.some(
-            (p: any) => p.id === 'size' && p.value === '1:1'
-          )
-        ).toBe(true);
-      });
-
-      it('视频生成场景 - 完整参数', () => {
-        const result = parseAIInput(
-          '#veo3 -duration=8 -size=16:9 一只猫在跳舞',
-          createSelection([], 1)
-        );
-
-        expect(result).toMatchObject({
-          scenario: 'agent_flow',
-          generationType: 'video',
-          modelId: 'veo3',
-          prompt: '一只猫在跳舞',
-          count: 1,
-          duration: '8',
-          size: '16x9',
-          hasExtraContent: true,
-        });
-
-        expect(result.parseResult).toMatchObject({
-          selectedImageModel: undefined,
-          selectedVideoModel: 'veo3',
-          selectedCount: undefined,
-          cleanText: '一只猫在跳舞',
-        });
-        expect(
-          result.parseResult.selectedParams.some(
-            (p: any) => p.id === 'duration' && p.value === '8'
-          )
-        ).toBe(true);
-        expect(
-          result.parseResult.selectedParams.some(
-            (p: any) => p.id === 'size' && p.value === '16:9'
-          )
-        ).toBe(true);
       });
 
       it('直接生成场景 - 无额外内容', () => {
         const result = parseAIInput(
-          '#gemini-3-pro-image-preview -size=16:9 +3',
-          createSelection(['猫咪', '狗狗'], 2)
+          '', createSelection(['猫咪', '狗狗'], 2), { modelId: 'gemini-3-pro-image-preview', params: { size: '16:9' }, count: 3 }
         );
 
         expect(result).toMatchObject({
@@ -497,7 +431,7 @@ describe('ai-input-parser', () => {
           count: 1,
           hasExtraContent: false,
         });
-        expect(result.prompt).toContain('结构化文本');
+        expect(result.prompt).toBe('');
       });
 
       it('多图融合场景', () => {

@@ -1,3 +1,4 @@
+import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { VideoCharacter, VideoShot } from '../../services/video-analysis-service';
 import {
@@ -150,7 +151,7 @@ describe('workflow-generation-utils', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () =>
-        new Response(new Blob(['audio-bytes'], { type: 'audio/mpeg' }))
+        ({ ok: true, blob: async () => new Blob(['audio-bytes'], { type: 'audio/mpeg' }) })
       )
     );
 
@@ -176,20 +177,17 @@ describe('workflow-generation-utils', () => {
     const { default: JSZip } = await import('jszip');
     const zip = await JSZip.loadAsync(zipBlob);
 
-    expect(Object.keys(zip.files)).toContain('00.音乐.mp3');
+    expect(await zip.file('00.音乐.mp3')?.async('string')).toBe('audio-bytes');
     const manifestText = await zip.file('00.manifest.json')?.async('string');
     expect(manifestText).toContain('"music": "00.音乐.mp3"');
   });
 
   it('exports cached audio when the remote URL cannot be fetched', async () => {
     const audioUrl = 'https://cdn.example.com/audio/download?expires=1';
-    const cachedResponse = new Response(
-      new Blob(['cached-audio-bytes'], { type: 'audio/mpeg' })
-    );
     const matchMock = vi.fn(async (request: RequestInfo | URL) => {
       const key = String(request);
       return key === 'https://cdn.example.com/audio/download'
-        ? cachedResponse.clone()
+        ? ({ blob: async () => new Blob(['cached-audio-bytes'], { type: 'audio/mpeg' }) })
         : undefined;
     });
 
@@ -223,7 +221,7 @@ describe('workflow-generation-utils', () => {
     const zip = await JSZip.loadAsync(zipBlob);
     const audioFile = zip.file('00.音乐.mp3');
 
-    expect(audioFile).not.toBeNull();
+    expect(await audioFile?.async('string')).toBe('cached-audio-bytes');
     expect(globalThis.fetch).not.toHaveBeenCalled();
   });
 });
