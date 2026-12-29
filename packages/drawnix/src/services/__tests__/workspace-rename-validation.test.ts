@@ -3,6 +3,8 @@
  * 工作区重命名验证测试
  */
 
+import 'fake-indexeddb/auto';
+import { workspaceStorageService } from '../workspace-storage-service';
 import { workspaceService } from '../workspace-service';
 import {
   ValidationError,
@@ -11,8 +13,9 @@ import {
 
 describe('Workspace Rename Validation', () => {
   beforeEach(async () => {
-    // 初始化工作区
     await workspaceService.initialize();
+    await workspaceStorageService.clearAll();
+    await workspaceService.reload();
   });
 
   describe('Board Rename Validation', () => {

@@ -330,6 +330,14 @@ describe('video binding utils', () => {
     expect(submission.duration).toBe('10');
   });
 
+  it('keeps the full Pro duration set on web without widening fixed aliases', () => {
+    const durations = (id: string) => getEffectiveVideoModelConfig(id, null, {
+      sora_mode: 'web',
+    }).durationOptions.map(option => option.value);
+    expect(durations('sora-2-pro')).toEqual(['10', '15', '25']);
+    expect(durations('sora-2-4s')).toEqual(['4']);
+  });
+
   it('does not strictly reject third-party sora api-mode durations', () => {
     const submission = resolveVideoSubmission('sora-2', '8', null, {
       sora_mode: 'api',
@@ -508,8 +516,8 @@ describe('video binding utils', () => {
       resolveVideoSubmission(model25.id, '3', binding25 || null)
     ).toThrow('视频时长 3s 不受支持');
     expect(
-      getEffectiveVideoModelConfig(model25.id, binding25 || null).sizeOptions
-    ).toEqual([]);
+      getEffectiveVideoModelConfig(model25.id, binding25 || null).sizeOptions.map(option => option.value)
+    ).toEqual(['1080p', '720p', '480p']);
   });
 
   it('keeps Seedance 1.x on the legacy task protocol', () => {
