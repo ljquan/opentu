@@ -597,17 +597,19 @@
     "mv": {
       "type": "string",
       "label": "模型版本",
-      "description": "三个版本价格相同，按需要的风格选择。",
+      "description": "选择当前 Tuzi Suno V2 路由支持的模型版本。",
       "enum": [
         "chirp-v6",
         "chirp-v6-wild",
-        "chirp-v6-mini"
+        "chirp-v6-mini",
+        "chirp-v6-1"
       ],
       "default": "chirp-v6",
       "enumLabels": [
         "v6（默认，均衡）",
         "v6 Wild（风格更奔放）",
-        "v6 Mini（更快）"
+        "v6 Mini（更快）",
+        "v6.1"
       ]
     },
     "custom": {

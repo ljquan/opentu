@@ -15,6 +15,7 @@ import {
 } from '../types/workspace.types';
 import { migrateElementsFillData } from '../types/fill.types';
 import type { PlaitElement } from '@plait/core';
+import { mergeConcurrentBoardElements } from './canvas-board-merge';
 
 /**
  * Cache name for images (must match the one in sw/index.ts)
@@ -123,6 +124,30 @@ const WORKSPACE_DB_CONFIG = {
 } as const;
 
 const STATE_KEY = 'workspace_state';
+const BOARD_RECOVERY_PREFIX = 'workspace_board_recovery:';
+const BOARD_RECOVERY_WINDOW_MS = 15_000;
+interface BoardRecoveryRecord {
+  board: Board;
+  baseElements: PlaitElement[];
+  protectedIds: string[];
+  savedAt: number;
+}
+// A node present in the writer's base can be missing by design. For legacy
+// writes without a base only recover additions absent from the prior snapshot.
+function restoreUnseenElements(
+  elements: PlaitElement[],
+  recovery: BoardRecoveryRecord | null | undefined,
+  writerBase?: PlaitElement[]
+) {
+  if (!recovery || Date.now() - recovery.savedAt > BOARD_RECOVERY_WINDOW_MS) {
+    return elements;
+  }
+  const missing = new Set(recovery.protectedIds);
+  for (const element of writerBase ?? recovery.baseElements) missing.delete(element.id);
+  for (const element of elements) missing.delete(element.id);
+  if (!missing.size) return elements;
+  return elements.concat(recovery.board.elements.filter((el) => missing.has(el.id)));
+}
 const WORKSPACE_STORE_NAMES = Object.values(WORKSPACE_DB_CONFIG.STORES);
 
 /**
@@ -235,7 +260,7 @@ class WorkspaceStorageService {
   private foldersStore: LocalForage | null = null;
   private boardsStore: LocalForage | null = null;
   private stateStore: LocalForage | null = null;
-  private initialized: boolean = false;
+  private initialized = false;
   private initPromise: Promise<void> | null = null;
   private writesSuspended = false;
 
@@ -363,10 +388,99 @@ class WorkspaceStorageService {
 
   // ========== Board Operations ==========
 
-  async saveBoard(board: Board): Promise<void> {
+  async saveBoard(
+    board: Board,
+    options: { mergeBase?: PlaitElement[] } = {}
+  ): Promise<Board | undefined> {
     if (this.writesSuspended) return;
     await this.ensureInitialized();
-    await this.getBoardsStore().setItem(board.id, board);
+    if (options.mergeBase) {
+      return this.saveCanvasBoardAtomically(board, options.mergeBase);
+    }
+    const recovery = await this.getStateStore().getItem<BoardRecoveryRecord>(
+      `${BOARD_RECOVERY_PREFIX}${board.id}`
+    );
+    const elements = restoreUnseenElements(board.elements, recovery);
+    const nextBoard = elements === board.elements ? board : { ...board, elements };
+    await this.getBoardsStore().setItem(nextBoard.id, nextBoard);
+    return nextBoard;
+  }
+
+  private async saveCanvasBoardAtomically(
+    board: Board,
+    baseElements: PlaitElement[]
+  ): Promise<Board> {
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open(WORKSPACE_DB_CONFIG.DATABASE_NAME);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => reject(new Error('Workspace database is blocked'));
+    });
+    try {
+      return await new Promise<Board>((resolve, reject) => {
+        const transaction = database.transaction(
+          [WORKSPACE_DB_CONFIG.STORES.BOARDS, WORKSPACE_DB_CONFIG.STORES.STATE],
+          'readwrite'
+        );
+        const boards = transaction.objectStore(WORKSPACE_DB_CONFIG.STORES.BOARDS);
+        const state = transaction.objectStore(WORKSPACE_DB_CONFIG.STORES.STATE);
+        const boardRequest = boards.get(board.id);
+        const recoveryRequest = state.get(`${BOARD_RECOVERY_PREFIX}${board.id}`);
+        let nextBoard = board;
+        let recovery: BoardRecoveryRecord | undefined;
+        let failed = false;
+        const writeWhenReady = () => {
+          if (failed || boardRequest.readyState !== 'done' || recoveryRequest.readyState !== 'done') return;
+          const existing = boardRequest.result as Board | undefined;
+          // Only explicit creation/import may create a board. A stale editor
+          // must not re-create a board deleted by another tab.
+          if (!existing) {
+            failed = true;
+            transaction.abort();
+            reject(new Error(`Board ${board.id} was deleted`));
+            return;
+          }
+          recovery = recoveryRequest.result as BoardRecoveryRecord | undefined;
+          let elements = mergeConcurrentBoardElements(
+            baseElements,
+            board.elements,
+            existing.elements || []
+          ).elements;
+          elements = restoreUnseenElements(elements, recovery, baseElements);
+          nextBoard = { ...board, elements };
+          const baseById = new Map(baseElements.map((element) => [element.id, element]));
+          const changed = new Set<string>();
+          for (const element of nextBoard.elements) {
+            const old = baseById.get(element.id);
+            if (!old || JSON.stringify(old) !== JSON.stringify(element)) {
+              changed.add(element.id);
+            }
+          }
+          boards.put(nextBoard, nextBoard.id);
+          state.put({
+            // Readers only use protected elements and their prior IDs. Keep the
+            // same record shape for older tabs without duplicating two boards
+            // on every edit (including unchanged element payloads).
+            board: {
+              ...nextBoard,
+              elements: nextBoard.elements.filter((element) => changed.has(element.id)),
+            },
+            baseElements: baseElements.filter((element) => changed.has(element.id)),
+            protectedIds: [...changed],
+            savedAt: Date.now(),
+          } satisfies BoardRecoveryRecord, `${BOARD_RECOVERY_PREFIX}${board.id}`);
+        };
+        boardRequest.onerror = () => { failed = true; transaction.abort(); };
+        recoveryRequest.onerror = () => { failed = true; transaction.abort(); };
+        boardRequest.onsuccess = writeWhenReady;
+        recoveryRequest.onsuccess = writeWhenReady;
+        transaction.oncomplete = () => resolve(nextBoard);
+        transaction.onerror = () => reject(transaction.error || new Error('Canvas board save failed'));
+        transaction.onabort = () => reject(transaction.error || new Error('Canvas board save aborted'));
+      });
+    } finally {
+      database.close();
+    }
   }
 
   async loadBoard(id: string): Promise<Board | null> {
@@ -382,6 +496,14 @@ class WorkspaceStorageService {
       return null;
     }
     if (board && board.elements) {
+      const recovery = await this.getStateStore().getItem<BoardRecoveryRecord>(
+        `${BOARD_RECOVERY_PREFIX}${id}`
+      );
+      const elements = restoreUnseenElements(board.elements, recovery);
+      if (elements !== board.elements) {
+        board = { ...board, elements };
+        await this.getBoardsStore().setItem(id, board);
+      }
       // 迁移 fill 数据格式，确保渐变填充不会显示为黑色
       board.elements = migrateElementsFillData(board.elements);
 
@@ -483,7 +605,28 @@ class WorkspaceStorageService {
 
   async deleteBoard(id: string): Promise<void> {
     await this.ensureInitialized();
-    await this.getBoardsStore().removeItem(id);
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open(WORKSPACE_DB_CONFIG.DATABASE_NAME);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => reject(new Error('Workspace database is blocked'));
+    });
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const transaction = database.transaction(
+          [WORKSPACE_DB_CONFIG.STORES.BOARDS, WORKSPACE_DB_CONFIG.STORES.STATE],
+          'readwrite'
+        );
+        transaction.objectStore(WORKSPACE_DB_CONFIG.STORES.BOARDS).delete(id);
+        transaction.objectStore(WORKSPACE_DB_CONFIG.STORES.STATE)
+          .delete(`${BOARD_RECOVERY_PREFIX}${id}`);
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = () => reject(transaction.error || new Error('Board deletion failed'));
+        transaction.onabort = () => reject(transaction.error || new Error('Board deletion aborted'));
+      });
+    } finally {
+      database.close();
+    }
   }
 
   async deleteFolderBoards(folderId: string): Promise<void> {
@@ -540,11 +683,11 @@ class WorkspaceStorageService {
       await Promise.all([
         this.getFoldersStore().clear(),
         this.getBoardsStore().clear(),
-        this.getStateStore().setItem(STATE_KEY, {
+        this.getStateStore().clear().then(() => this.getStateStore().setItem(STATE_KEY, {
           ...state,
           currentBoardId: null,
           expandedFolderIds: [],
-        }),
+        })),
       ]);
     } catch (error) {
       this.writesSuspended = false;

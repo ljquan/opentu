@@ -892,3 +892,24 @@ describe('text failure diagnostics', () => {
     expect(error.diagnostics).toMatchObject({requestId:'text-provider-id',apiErrorCode:'denied',httpStatus:403,modelId:'actual-text-model'});
   });
 });
+
+describe('structured canvas text requests', () => {
+  it.each([
+    ['https://api.tu-zi.com/v1', 'gpt-6-sol', true, true],
+    ['https://api.tu-zi.com/v1', 'gpt-6-sol', false, false],
+    ['https://api.example.test/v1', 'gpt-6-sol', true, false],
+    ['https://api.tu-zi.com/v1', 'other-model', true, false],
+  ] as const)('limits JSON mode to opted-in compatible requests (%s %s %s)', async (baseUrl, modelName, structured, expected) => {
+    sendMock.mockReset().mockResolvedValueOnce(new Response(JSON.stringify({
+      choices: [{ finish_reason: 'stop', message: { role: 'assistant', content: '{}' } }],
+    })));
+    await callApiRaw({
+      apiKey: 'test-only', baseUrl, modelName,
+      ...(structured ? { responseFormat: 'json_object' as const } : {}),
+    }, [{ role: 'user', content: [{ type: 'text', text: 'JSON' }] }]);
+    expect(sendMock).toHaveBeenCalledTimes(1);
+    const body = JSON.parse(sendMock.mock.calls[0][1].body);
+    expect(body.stream).toBe(false);
+    expect(body.response_format).toEqual(expected ? { type: 'json_object' } : undefined);
+  });
+});

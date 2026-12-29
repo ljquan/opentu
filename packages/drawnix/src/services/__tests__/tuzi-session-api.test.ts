@@ -81,6 +81,40 @@ describe('tuzi embedded config', () => {
 });
 
 describe('TuziSessionApiClient', () => {
+  it('loads published gallery detail without embedding sensitive parameters in the URL', async () => {
+    const fetcher = vi.fn(async () => new Response(JSON.stringify({
+      success: true,
+      data: { id: 73, status: 'published', kind: 'image', prompt: 'A lighthouse', model_name: 'model-v1' },
+    }), { status: 200 }));
+    const client = new TuziSessionApiClient(config, fetcher as typeof fetch);
+    await expect(client.getGalleryCase(73)).resolves.toEqual({
+      generationType: 'image', prompt: 'A lighthouse', model: 'model-v1',
+    });
+    expect(fetcher.mock.calls[0][0]).toBe('http://localhost:3100/api/gallery/73/detail');
+    expect(fetcher.mock.calls[0][1]).toMatchObject({ redirect: 'error', credentials: 'omit' });
+  });
+
+  it('rejects malformed, hidden, and oversized gallery detail', async () => {
+    const fetcher = vi.fn(async () => new Response(JSON.stringify({
+      success: true,
+      data: { id: 73, status: 'hidden', kind: 'image', prompt: 'private', model_name: 'model' },
+    }), { status: 200 }));
+    const client = new TuziSessionApiClient(config, fetcher as typeof fetch);
+    await expect(client.getGalleryCase(0)).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
+    await expect(client.getGalleryCase(73)).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
+  });
+
+  it('sends multipart gallery requests without overriding the browser boundary', async () => {
+    const fetcher = vi.fn(async () => new Response(JSON.stringify({ success: true, data: 125 }), { status: 200 }));
+    const client = new TuziSessionApiClient(config, fetcher as typeof fetch);
+    const form = new FormData();
+    form.set('consent', 'true');
+    await expect(client.submitGalleryCase(form)).resolves.toBe(125);
+    const [, options] = fetcher.mock.calls[0];
+    expect(options?.headers).not.toHaveProperty('Content-Type');
+    expect(options?.body).toBe(form);
+  });
+
   it('preserves the global receiver required by browser fetch', async () => {
     const fetcher = vi.fn(function (this: typeof globalThis) {
       if (this !== globalThis) {

@@ -9,17 +9,17 @@ describe('isPromiseLike', () => {
 
   it('should return true for objects with then/catch/finally methods', () => {
     const promiseLike = {
-      then: () => {},
-      catch: () => {},
-      finally: () => {},
+      then: () => undefined,
+      catch: () => undefined,
+      finally: () => undefined,
     };
     expect(isPromiseLike(promiseLike)).toBe(true);
   });
 
   it('should return false for non-promise objects', () => {
     expect(isPromiseLike({})).toBe(false);
-    expect(isPromiseLike({ then: () => {} })).toBe(false);
-    expect(isPromiseLike({ then: () => {}, catch: () => {} })).toBe(false);
+    expect(isPromiseLike({ then: () => undefined })).toBe(false);
+    expect(isPromiseLike({ then: () => undefined, catch: () => undefined })).toBe(false);
   });
 
   it('should return false for primitives', () => {

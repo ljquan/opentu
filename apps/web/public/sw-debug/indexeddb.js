@@ -93,6 +93,11 @@ export const TaskStatus = {
 export function openIDB(dbName, storeName) {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(dbName);
+    // Opening a missing database for inspection would create an empty v1 schema.
+    request.onupgradeneeded = () => {
+      request.transaction.abort();
+      resolve(null);
+    };
     request.onerror = () => reject(request.error);
     request.onsuccess = () => {
       const db = request.result;

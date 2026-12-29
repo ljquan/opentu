@@ -10,6 +10,33 @@ import { visualizer } from 'rollup-plugin-visualizer';
 
 const require = createRequire(import.meta.url);
 const workspaceRoot = path.resolve(__dirname, '../..');
+// The unbundled diagnostics page imports the same ESM files as Drawnix.
+// Serve only these two public paths, without exposing the source directory.
+function backupDebugModules(): Plugin {
+  const modules = ['backup-core.js', 'backup-part-manager-core.js'].map((name) => ({
+    fileName: `sw-debug/shared/${name}`,
+    source: path.resolve(workspaceRoot, 'packages/drawnix/src/services/backup-restore/shared', name),
+  }));
+  return {
+    name: 'backup-debug-modules',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const url = req.url?.split('?')[0];
+        const entry = modules.find(({ fileName }) => url === `/${fileName}`);
+        if (!entry || !['GET', 'HEAD'].includes(req.method ?? '')) return next();
+        res.setHeader('Content-Type', 'text/javascript; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache');
+        res.end(fs.readFileSync(entry.source));
+      });
+    },
+    generateBundle() {
+      for (const { fileName, source } of modules) {
+        this.emitFile({ type: 'asset', fileName, source: fs.readFileSync(source) });
+      }
+    },
+  };
+}
+
 const devCacheNamespace = crypto
   .createHash('sha256')
   .update(workspaceRoot)
@@ -979,7 +1006,11 @@ function deferEntryAssetsPlugin(): Plugin {
         const assetTagPattern =
           /^[ \t]*(<script\b[^>]*type="module"[^>]*src="\.\/assets\/[^"]+"[^>]*><\/script>|<link\b[^>]*rel="stylesheet"[^>]*href="\.\/assets\/[^"]+"[^>]*>)\s*$/gm;
 
-        const strippedHtml = html.replace(assetTagPattern, (_match, tag) => {
+        const versionedHtml = html.replace(
+          /(<meta name="app-version" content=")[^"]*(")/,
+          (_match, prefix, suffix) => `${prefix}${appVersion}${suffix}`
+        );
+        const strippedHtml = versionedHtml.replace(assetTagPattern, (_match, tag) => {
           deferredTags.push(tag.trim());
           return '';
         });
@@ -1065,13 +1096,14 @@ export default defineConfig({
     host: process.env.OPENTU_HOST || 'localhost',
     headers: {
       'Content-Security-Policy':
-        "upgrade-insecure-requests; default-src 'self' https: data: blob:; script-src 'self' blob: 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://umami.tu-zi.com https://wiki.tu-zi.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: wss: data: blob:; frame-ancestors 'self' localhost:* 127.0.0.1:* https://api.tu-zi.com;",
+        "upgrade-insecure-requests; default-src 'self' https: data: blob:; script-src 'self' blob: 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://umami.tu-zi.com https://wiki.tu-zi.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: wss: data: blob: http://127.0.0.1:47291/v1/; frame-ancestors 'self' localhost:* 127.0.0.1:* https://api.tu-zi.com;",
     },
   },
 
   plugins: [
     react(),
     nxViteTsPaths(),
+    backupDebugModules(),
     visualizer({
       open: false,
       filename: path.resolve(__dirname, '../../dist/apps/web/stats.html'),

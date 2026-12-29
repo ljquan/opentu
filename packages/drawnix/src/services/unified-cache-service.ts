@@ -673,50 +673,40 @@ class UnifiedCacheService {
    * 设置 SW 消息监听器（使用 swChannelClient 订阅事件）
    */
   private setupSWMessageListener(): void {
-    // 使用轮询等待 swChannelClient 初始化
-    const setupSubscriptions = () => {
-      if (!swChannelClient.isInitialized()) {
-        setTimeout(setupSubscriptions, 500);
-        return;
-      }
-
-      // 订阅缓存事件
-      swChannelClient.setEventHandlers({
-        onCacheImageCached: async (event) => {
-          if (event.url) {
-            await this.handleImageCachedNotification(
-              event.url,
-              event.size || 0,
-              'image/png' // mimeType not available in event, use default
-            );
-          }
-        },
-        onCacheImageCacheFailed: async (event) => {
-          if (event.url) {
-            await this.handleImageCacheFailedNotification(
-              event.url,
-              event.error
-            );
-          }
-        },
-        onCacheDeleted: (event) => {
-          if (event.url) {
-            this.cachedUrls.delete(event.url);
-            this.notifyListeners();
-          }
-        },
-        onCacheQuotaWarning: (event) => {
-          console.warn('[UnifiedCache] Storage quota warning from SW:', {
-            usage: event.usage,
-            quota: event.quota,
-            percentUsed: event.percentUsed,
-          });
-          this.notifyQuotaExceededListeners();
-        },
-      });
-    };
-
-    setupSubscriptions();
+    // 通道收到广播时才查找回调。提前登记可兼容延迟初始化和禁用 SW 的页面。
+    swChannelClient.setEventHandlers({
+      onCacheImageCached: async (event) => {
+        if (event.url) {
+          await this.handleImageCachedNotification(
+            event.url,
+            event.size || 0,
+            'image/png' // mimeType not available in event, use default
+          );
+        }
+      },
+      onCacheImageCacheFailed: async (event) => {
+        if (event.url) {
+          await this.handleImageCacheFailedNotification(
+            event.url,
+            event.error
+          );
+        }
+      },
+      onCacheDeleted: (event) => {
+        if (event.url) {
+          this.cachedUrls.delete(event.url);
+          this.notifyListeners();
+        }
+      },
+      onCacheQuotaWarning: (event) => {
+        console.warn('[UnifiedCache] Storage quota warning from SW:', {
+          usage: event.usage,
+          quota: event.quota,
+          percentUsed: event.percentUsed,
+        });
+        this.notifyQuotaExceededListeners();
+      },
+    });
   }
 
   /**

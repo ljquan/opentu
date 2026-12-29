@@ -56,6 +56,21 @@ export type GenerationNodeElement = PlaitElement & {
   generationNode: GenerationNodeData;
   points: Point[];
 };
+/** Canvas-only input snapshot, never interpreted as a new task on load. */
+export interface GenerationOrigin {
+  version: 1;
+  draft: GenerationNodeElement;
+}
+
+export function readGenerationOrigin(
+  element: PlaitElement | undefined
+): GenerationOrigin | undefined {
+  const origin = element?.generationOrigin;
+  return origin?.version === 1 && isGenerationNode(origin.draft)
+    ? origin
+    : undefined;
+}
+
 export function isGenerationNode(
   element: PlaitElement | null | undefined
 ): element is GenerationNodeElement {
@@ -142,11 +157,30 @@ export function createGenerationNode(
   board: PlaitBoard,
   point: Point,
   type: 'image' | 'video',
-  source: PlaitElement
+  source?: PlaitElement
+): GenerationNodeElement {
+  const node = buildGenerationNode(board, point, type, source);
+  Transforms.insertNode(board, node, [board.children.length]);
+  clearSelectedElement(board);
+  addSelectedElement(board, node);
+  return node;
+}
+
+export const GENERATION_NODE_SIZE = { width: 344, height: 224 };
+
+/** Build off-canvas so a director batch can be validated before committing. */
+export function buildGenerationNode(
+  board: PlaitBoard,
+  point: Point,
+  type: 'image' | 'video',
+  source?: PlaitElement
 ): GenerationNodeElement {
   const shape = createDefaultGeometry(
     board,
-    [point, [point[0] + 344, point[1] + 224]],
+    [point, [
+      point[0] + GENERATION_NODE_SIZE.width,
+      point[1] + GENERATION_NODE_SIZE.height,
+    ]],
     BasicShapes.roundRectangle
   );
   const node = {
@@ -160,12 +194,9 @@ export function createGenerationNode(
       prompt: '',
       params: {},
       count: 1,
-      references: [createGenerationReference(source)],
+      references: source ? [createGenerationReference(source)] : [],
     },
   };
-  Transforms.insertNode(board, node, [board.children.length]);
-  clearSelectedElement(board);
-  addSelectedElement(board, node);
   return node;
 }
 

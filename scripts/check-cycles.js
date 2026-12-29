@@ -21,7 +21,14 @@ function toPosix(value) {
 }
 
 function readJson(filePath) {
-  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  const parsed = ts.parseConfigFileTextToJson(
+    filePath,
+    fs.readFileSync(filePath, 'utf8')
+  );
+  if (parsed.error) {
+    throw new Error(ts.flattenDiagnosticMessageText(parsed.error.messageText, '\n'));
+  }
+  return parsed.config;
 }
 
 function getScanRoots() {

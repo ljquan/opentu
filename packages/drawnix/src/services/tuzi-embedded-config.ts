@@ -1,4 +1,4 @@
-import { isTuziBridgeConnected } from './tuzi-postmessage-bridge';
+import { isTuziBridgeConnected } from './tuzi-bridge-mode';
 
 export interface TuziEmbeddedConfig {
   enabled: boolean;

@@ -145,7 +145,7 @@ function getBoardIdFromUrl(): string | null {
  */
 function updateBoardIdInUrl(
   boardId: string | null,
-  replace: boolean = false
+  replace = false
 ): void {
   const url = new URL(window.location.href);
   if (url.pathname === '/workflow' || url.pathname.startsWith('/workflow/')) return;
@@ -599,7 +599,7 @@ export function App() {
 
   // Handle board switching
   const handleBoardSwitch = useCallback(
-    async (board: Board, skipUrlUpdate: boolean = false) => {
+    async (board: Board, skipUrlUpdate = false) => {
       try {
         if (viewportSaveTimerRef.current) {
           clearTimeout(viewportSaveTimerRef.current);

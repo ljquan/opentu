@@ -17,10 +17,8 @@ import {
   downloadAsZip,
   type BatchDownloadItem,
 } from '../../utils/download-utils';
-import {
-  buildLayerDecompositionManifest,
-  calculateLayerCanvasPlacements,
-} from '.';
+import { buildLayerDecompositionManifest } from './manifest';
+import { calculateLayerCanvasPlacements } from './geometry';
 import type {
   CanvasBounds,
   LayerArtifact,

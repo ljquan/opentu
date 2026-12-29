@@ -173,7 +173,9 @@ export async function sendChatMessage(
   attachments: Array<File | Attachment> = [],
   onStream: (event: StreamEvent) => void,
   temporaryModel?: string | ModelRef | null,
-  systemPrompt?: string
+  systemPrompt?: string,
+  requestSignal?: AbortSignal,
+  responseMode: 'stream' | 'complete' = 'stream'
 ): Promise<string> {
   return sendChatMessageDirect(
     messages,
@@ -181,7 +183,9 @@ export async function sendChatMessage(
     attachments,
     onStream,
     temporaryModel,
-    systemPrompt
+    systemPrompt,
+    requestSignal,
+    responseMode
   );
 }
 
@@ -192,15 +196,19 @@ async function sendChatMessageDirect(
   attachments: Array<File | Attachment> = [],
   onStream: (event: StreamEvent) => void,
   temporaryModel?: string | ModelRef | null,
-  systemPrompt?: string
+  systemPrompt?: string,
+  requestSignal?: AbortSignal,
+  responseMode: 'stream' | 'complete' = 'stream'
 ): Promise<string> {
   // Cancel any existing request
-  if (currentAbortController) {
-    currentAbortController.abort();
-  }
-
-  currentAbortController = new AbortController();
-  const signal = currentAbortController.signal;
+  // Director requests own cancellation; legacy callers retain stopGeneration.
+  if (!requestSignal) currentAbortController?.abort();
+  const controller = new AbortController();
+  if (!requestSignal) currentAbortController = controller;
+  const signal = requestSignal || controller.signal;
+  const release = () => {
+    if (currentAbortController === controller) currentAbortController = null;
+  };
   const taskId = Date.now().toString();
   const startTime = Date.now();
 
@@ -280,19 +288,31 @@ async function sendChatMessageDirect(
 
     let fullContent = '';
 
-    // Call API using unified client, passing temporaryModel
-    await defaultGeminiClient.sendChat(
+    const publish = (content: string) => {
+      if (signal.aborted) return;
+      fullContent = restoreMediaUrls(content, allUrlMap);
+      onStream({ type: 'content', content: fullContent });
+    };
+    // Structured canvas operations must arrive as a complete response. Ordinary
+    // chat still displays accumulated text as it streams in.
+    const response = await defaultGeminiClient.sendChat(
       geminiMessages,
-      (accumulatedContent) => {
-        if (signal.aborted) return;
-        // accumulatedContent 已经是累积的完整内容，直接替换 URL 并使用
-        const restoredContent = restoreMediaUrls(accumulatedContent, allUrlMap);
-        fullContent = restoredContent;
-        onStream({ type: 'content', content: restoredContent });
-      },
+      responseMode === 'complete' ? undefined : publish,
       signal,
-      temporaryModel || undefined // 传递临时模型
+      temporaryModel || undefined,
+      responseMode === 'complete' ? 'json_object' : undefined
     );
+    if (responseMode === 'complete' && !signal.aborted) {
+      const choice = response?.choices?.[0];
+      if (choice?.finish_reason != null && choice.finish_reason !== 'stop') {
+        throw new Error('模型未正常结束响应，已停止本轮操作。');
+      }
+      const content = choice?.message?.content;
+      if (typeof content !== 'string' || !content.trim()) {
+        throw new Error('模型未返回可用的创作内容。');
+      }
+      publish(content);
+    }
 
     if (signal.aborted) {
       throw new Error('Request cancelled');
@@ -309,10 +329,10 @@ async function sendChatMessageDirect(
     });
 
     onStream({ type: 'done' });
-    currentAbortController = null;
+    release();
     return fullContent;
   } catch (error: any) {
-    currentAbortController = null;
+    release();
     const duration = Date.now() - startTime;
 
     if (

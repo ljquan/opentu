@@ -1,3 +1,5 @@
+import { assertConfirmedCanvasDraft, type ConfirmedCanvasDraft } from '../../services/canvas-director/draft-submission';
+import { useTuziGalleryImport } from '../../hooks/useTuziGalleryImport';
 import { isMuseVideoModel, getMuseFileMime, MUSE_MEDIA_MIMES } from '../../constants/muse-video';
 import { mergeBananaCanvasVideos } from './nano-banana-canvas-media';
 import { getBananaControls } from './nano-banana-controls';
@@ -806,6 +808,7 @@ interface SelectedContent {
 }
 
 interface GenerationRequestOverride {
+  canvasDraft?: ConfirmedCanvasDraft;
   intent?: 'restore';
   prompt: string;
   content: SelectedContent[];
@@ -3462,8 +3465,16 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
 
             // 关闭 ChatDrawer（如果是由 AIInputBar 触发的对话）
             // 注意：这里使用 setTimeout 确保消息更新后再关闭
+            const completedBoard = SelectionWatcherBoardRef.current;
+            const completedBoardId = activeTaskbarBoardIdRef.current;
+            const completedZone = currentWorkZoneIdRef.current;
             setTimeout(async () => {
-              chatDrawerControl.closeChatDrawer();
+              // Late results belong to the original board and workflow only.
+              if (completedBoard !== SelectionWatcherBoardRef.current ||
+                  completedBoardId !== activeTaskbarBoardIdRef.current ||
+                  completedZone !== currentWorkZoneIdRef.current ||
+                  workflow?.id !== workflowControl.getWorkflow()?.id) return;
+              chatDrawerControl.closeChatDrawer({ automatic: true });
 
               // 删除 WorkZone（因为图片已经插入画布）
               const workZoneId = currentWorkZoneIdRef.current;
@@ -4060,7 +4071,8 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
           MessagePlugin.warning('历史模型或供应商当前不可用，请先恢复配置后继续编辑');
           return;
         }
-        const nextModel =
+        const fromGallery = detail.source === 'tuzi-gallery';
+        const nextModel = fromGallery ? findMatchingSelectableModel(modelsForType, detail.model) :
           (detail.requireExactModelRef ? exactModel : undefined) ||
           (restoredInput && (nextGenerationType === 'image' || nextGenerationType === 'video')
             ? await resolveSavedGenerationModel(nextGenerationType, modelsForType, detail.model, detail.modelRef)
@@ -4070,12 +4082,12 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
               resolvePreferredModelSelection(nextGenerationType, modelsForType))) ||
           undefined;
         if (!isCurrent()) return;
-        if (restoredInput && !nextModel) {
+        if (restoredInput && !nextModel && !fromGallery) {
           MessagePlugin.warning(language === 'zh' ? '原模型或渠道不可用，请先恢复模型配置' : 'Restore the original model/provider before continuing');
           return;
         }
         const nextModelRef = getModelRefFromConfig(nextModel);
-        const nextModelId = nextModel?.id || detail.model || selectedModel;
+        const nextModelId = nextModel?.id || (fromGallery ? '' : detail.model || selectedModel);
         restoredModelSelectionRef.current = restoredInput ? { type: nextGenerationType, model: nextModelId, modelRef: nextModelRef } : null;
         const nextScopeKey = getSelectionKey(nextModelId, nextModelRef);
         const nextParams =
@@ -4180,7 +4192,9 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
             ? 'agent'
             : `${nextGenerationType}:${nextScopeKey}`;
         setSelectedCount(typeof detail.count === 'number' && detail.count > 0 ? detail.count : 1);
-        MessagePlugin.success(
+        if (fromGallery && !nextModel) {
+          MessagePlugin.warning(language === 'zh' ? '已带入提示词，原模型不可用，请手动选择模型' : 'Prompt imported. Choose an available model before generating.');
+        } else MessagePlugin.success(
           language === 'zh'
             ? '已回填到底部输入框，请手动发送'
             : 'Loaded into the bottom input. Send manually when ready.'
@@ -4208,6 +4222,8 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
       textModels,
       videoModels,
     ]);
+
+    useTuziGalleryImport(isDataReady ? currentBoardId : null);
 
     // 处理灵感模版选择：将提示词替换到输入框并切换到 Agent 模式
     const handleSelectInspirationPrompt = useCallback(
@@ -5438,6 +5454,10 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
         wanReferenceCount
       );
       if (!isSameParams(selectedParamsRef.current || {}, normalizedParams)) {
+        generationNodeEditor.acceptEditorNormalization({
+          ...generationDraftValue,
+          params: normalizedParams,
+        });
         setSelectedParams(normalizedParams);
         selectedParamsRef.current = normalizedParams;
       }
@@ -5543,10 +5563,17 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
         const restoreOriginalInputs =
           override?.intent === 'restore' ||
           (!override && inputIntentRef.current === 'restore');
+        if (!override && restoreOriginalInputs && !selectedModel) {
+          MessagePlugin.warning(language === 'zh' ? '请先选择可用模型' : 'Choose an available model first');
+          return;
+        }
         const submittedBoard =
           (SelectionWatcherBoardRef.current as
             | (PlaitBoard & { host?: HTMLElement })
             | null) ?? null;
+        const confirmedDraft = override?.canvasDraft;
+        let confirmedDraftConsumed = false;
+        if (confirmedDraft) assertConfirmedCanvasDraft(confirmedDraft, submittedBoard, activeTaskbarBoardIdRef.current);
         const canUseActiveBoundTarget =
           !override &&
           !restoreOriginalInputs &&
@@ -5617,15 +5644,20 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
           : activeBoundTargetGenerationContent
           ? [activeBoundTargetGenerationContent, ...uploadedContent]
           : generationContent;
-        const submittedGenerationNode = !override && generationNodeEditor.activeRef.current
+        const submittedGenerationNode = confirmedDraft
+          ? structuredClone({ id: confirmedDraft.nodeId, data: confirmedDraft.data })
+          : !override && generationNodeEditor.activeRef.current
           ? structuredClone({ id: generationNodeEditor.activeRef.current.id, data: generationDraftValue }) : null;
         let effectiveContent = baseEffectiveContent;
         if (submittedGenerationNode && submittedBoard) {
-          if (generationType !== 'image' && generationType !== 'video') { MessagePlugin.error('生成框仅支持图片和视频，请切换生成类型'); return; }
+          if (!confirmedDraft && generationType !== 'image' && generationType !== 'video') { MessagePlugin.error('生成框仅支持图片和视频，请切换生成类型'); return; }
           const videoConfig = submittedGenerationNode.data.generationType === 'video'
-            ? getEffectiveVideoModelConfigForSelection(selectedModel, selectedModelRef || selectedModel, selectedParams).imageUpload : undefined;
+            ? getEffectiveVideoModelConfigForSelection(override?.selectedModel ?? selectedModel, override?.selectedModelRef || override?.selectedModel || selectedModelRef || selectedModel, override?.selectedParams ?? selectedParams).imageUpload : undefined;
           const errors = validateGenerationNode(submittedGenerationNode.data, submittedBoard.children, videoConfig);
-          if (errors.length) { MessagePlugin.error(errors.join('；')); return; }
+          if (errors.length) {
+            if (confirmedDraft) throw new Error(errors.join('；'));
+            MessagePlugin.error(errors.join('；')); return;
+          }
           submittedGenerationNode.data.references = snapshotGenerationReferences(submittedGenerationNode.data, submittedBoard.children);
           effectiveContent = submittedGenerationNode.data.references.map(ref => ({ ...ref, type: 'image' as const }));
         }
@@ -5815,12 +5847,14 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
             !(await resolveSavedGenerationModel(effectiveGenerationType,
               effectiveGenerationType === 'video' ? videoModels : imageModels, effectiveSelectedModel, effectiveSelectedModelRef
             ))) {
+          if (confirmedDraft) throw new Error('原模型或渠道不可用，请先恢复模型配置');
           MessagePlugin.warning(language === 'zh'
             ? '原模型或渠道不可用，请先恢复模型配置'
             : 'Restore the original model/provider before continuing');
           return;
         }
-        if (submitLockRef.current || isSubmitting) {
+        if (submitLockRef.current || (!confirmedDraft && isSubmitting)) {
+          if (confirmedDraft) throw new Error('另一个生成请求正在提交，请稍后重新确认');
           return; // 仅防止快速重复点击
         }
         if (effectiveGenerationType === 'audio' && isUnavailableSunoModel(effectiveSelectedModel)) {
@@ -5874,6 +5908,9 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
           });
         };
         const abortIfSubmittedBoardChanged = (stage: string): boolean => {
+          if (confirmedDraft) {
+            assertConfirmedCanvasDraft(confirmedDraft, SelectionWatcherBoardRef.current as PlaitBoard | null, activeTaskbarBoardIdRef.current, confirmedDraftConsumed);
+          }
           if (
             (override && !restoreOriginalInputs) ||
             isSubmittedBoardCurrent(
@@ -6499,6 +6536,12 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
             }
           }
           if (abortIfSubmittedBoardChanged('workflow_conversion')) return;
+          // Persist the workflow identity before consuming the draft. A lost
+          // response must never make the same approval reusable in another tab.
+          if (confirmedDraft?.beforeCommit) {
+            await confirmedDraft.beforeCommit(workflow.id);
+            if (abortIfSubmittedBoardChanged('director_checkpoint')) return;
+          }
 
           const board = submittedBoard;
           let publishedTaskTargetElementId: string | null = null;
@@ -6828,6 +6871,7 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
             consumeGenerationDraft(board, submittedGenerationNode.id, submittedGenerationNode.data,
               currentImageAnchorIdsRef.current.length
                 ? currentImageAnchorIdsRef.current : [publishedTaskTargetElementId], submittedDraftBoardId || '');
+            confirmedDraftConsumed = true;
           }
           if (board && publishedTaskTargetElementId) {
             // 任务节点已可见；异步提交返回后的建线仍作为幂等重试。
@@ -6962,7 +7006,7 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
               if (submitCooldownRef.current) {
                 clearTimeout(submitCooldownRef.current);
               }
-              submitCooldownRef.current = setTimeout(() => {
+              if (!confirmedDraft) submitCooldownRef.current = setTimeout(() => {
                 submitLockRef.current = false;
                 setIsSubmitting(false);
                 submitCooldownRef.current = null;
@@ -7010,7 +7054,7 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
           if (submitCooldownRef.current) {
             clearTimeout(submitCooldownRef.current);
           }
-          submitCooldownRef.current = setTimeout(() => {
+          if (!confirmedDraft) submitCooldownRef.current = setTimeout(() => {
             submitLockRef.current = false;
             setIsSubmitting(false);
             submitCooldownRef.current = null;
@@ -7473,6 +7517,14 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
           workflowControl.abortWorkflow();
           submitLockRef.current = false;
           setIsSubmitting(false);
+          if (confirmedDraft) throw error;
+        } finally {
+          if (confirmedDraft) {
+            if (submitCooldownRef.current) clearTimeout(submitCooldownRef.current);
+            submitCooldownRef.current = null;
+            submitLockRef.current = false;
+            setIsSubmitting(false);
+          }
         }
       },
       [
@@ -7533,7 +7585,8 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
     useEffect(() => {
       const submitFromDrawer = async (params: DrawerGenerationSubmitParams) => {
         await handleGenerate({
-          intent: inputIntentRef.current,
+          intent: params.canvasDraft ? 'restore' : inputIntentRef.current,
+          canvasDraft: params.canvasDraft,
           prompt: params.prompt,
           content: params.selectedContent.map((item) => ({
             type: item.type,
@@ -9068,6 +9121,7 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
               'ai-input-bar--with-inspiration': showInspirationBoard,
               'ai-input-bar--bound-image': Boolean(boundInputPosition) && !generationNodeEditor.activeId,
               'ai-input-bar--generation-editor': Boolean(generationNodeEditor.activeId),
+              'ai-input-bar--chat-drawer-open': chatDrawerControl.isDrawerOpen,
               'ai-input-bar--canvas-association-picking': Boolean(
                 canvasAssociationTrigger
               ),

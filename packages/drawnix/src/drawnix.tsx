@@ -8,6 +8,7 @@ import {
   PlaitPlugin,
   PlaitPointerType,
   PlaitTheme,
+  PlaitHistoryBoard,
   Selection,
   ThemeColorMode,
   Viewport,
@@ -31,8 +32,9 @@ import React, {
   Suspense,
 } from 'react';
 import { useTuziAccountOnboarding } from './hooks/useTuziAccountOnboarding';
-import { withGroup } from '@plait/common';
-import { withDraw, BasicShapes, DrawTransforms } from '@plait/draw';
+import { withGroup, BoardCreationMode, setCreationMode } from '@plait/common';
+import { finishPenOnToolSwitch } from './plugins/pen/with-pen-create';
+import { withDraw, BasicShapes, DrawTransforms, ArrowLineShape } from '@plait/draw';
 import { MindThemeColors, withMind } from '@plait/mind';
 import { withMindExtend } from './plugins/with-mind-extend';
 import { withCommonPlugin } from './plugins/with-common';
@@ -116,6 +118,7 @@ import { MessagePlugin } from './utils/message-plugin';
 import { calculateEditedImagePoints } from './utils/image';
 import { isCardElement } from './types/card.types';
 import { isFrameElement } from './types/frame.types';
+import { createGenerationNode } from './services/generation-node';
 import { openCardInKnowledgeBase } from './utils/card-actions';
 import { useI18n } from './i18n';
 import { hasPersistedRecoverableTasks, safeReload } from './utils/active-tasks';
@@ -136,6 +139,8 @@ import { syncEditedPPTSlideImage } from './utils/frame-insertion-utils';
 import type { MediaLibraryModalProps } from './types/asset.types';
 import { SelectionMode } from './types/asset.types';
 import { normalizeLegacyCanvasLocation } from './utils/legacy-canvas-location';
+import { requestCanvasImageEdit, requestAIInputPrefill } from './services/ai-input-ui-events';
+import { CanvasCreateMenu, type CanvasCreateAction } from './components/canvas-create-menu';
 const PopupToolbar = lazy(() =>
   import('./components/toolbar/popup-toolbar/popup-toolbar').then((module) => ({
     default: module.PopupToolbar,
@@ -1138,6 +1143,14 @@ const DrawnixContent: React.FC<DrawnixContentProps> = ({
   const [quickToolbarPosition, setQuickToolbarPosition] = useState<
     [number, number] | null
   >(null);
+  const [canvasContextMenu, setCanvasContextMenu] = useState<{
+    x: number;
+    y: number;
+    point: Point;
+    sourceElementId?: string;
+    board: DrawnixBoard;
+    boardId?: string | null;
+  } | null>(null);
 
   // 浮动文本输入状态（文本工具单击画布时使用）
   const [inlineTextInput, setInlineTextInput] = useState<{
@@ -1145,6 +1158,8 @@ const DrawnixContent: React.FC<DrawnixContentProps> = ({
     screenY: number;
     worldPoint: Point;
     zoom: number;
+    board: DrawnixBoard;
+    boardId?: string | null;
   } | null>(null);
   const inlineTextRef = useRef<HTMLDivElement>(null);
 
@@ -1482,6 +1497,86 @@ const DrawnixContent: React.FC<DrawnixContentProps> = ({
     selectGeneration,
   } = useAutoCompleteShapePicker(board);
 
+  const closeCanvasContextMenu = useCallback(() => setCanvasContextMenu(null), []);
+  const handleCanvasContextMenu = useCallback(
+    (event: React.MouseEvent<HTMLDivElement>) => {
+      const target = event.target as HTMLElement;
+      if (!board || PlaitBoard.isReadonly(board) ||
+          !target.closest('.plait-board-container, .board-host-svg') ||
+          target.closest('input, textarea, [contenteditable="true"], .plait-tool-container') ||
+          document.documentElement.classList.contains('slideshow-active')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const point = toViewBoxPoint(board, toHostPoint(board, event.clientX, event.clientY));
+      const hit = getHitElementByPoint(board, point);
+      setCanvasContextMenu({
+        x: event.clientX, y: event.clientY, point,
+        sourceElementId: hit && isGenerationSource(hit) ? hit.id : undefined,
+        board, boardId: currentBoardId,
+      });
+    }, [board, currentBoardId]
+  );
+
+  useEffect(() => {
+    setCanvasContextMenu(null);
+    setInlineTextInput(null);
+  }, [board, currentBoardId]);
+
+  const handleCanvasCreateAction = useCallback((action: CanvasCreateAction) => {
+    const menu = canvasContextMenu;
+    setCanvasContextMenu(null);
+    if (!menu || !board || menu.board !== board || menu.boardId !== currentBoardId ||
+        PlaitBoard.isReadonly(board)) return;
+    const source = menu.sourceElementId
+      ? board.children.find((element) => element.id === menu.sourceElementId) : undefined;
+    if (menu.sourceElementId && (!source || !isGenerationSource(source))) {
+      MessagePlugin.warning('参考图已删除或不可用，请重新选择');
+      return;
+    }
+    if (action === 'edit' && source) {
+      requestCanvasImageEdit({ elementId: source.id, boardId: currentBoardId || undefined });
+    } else if (action === 'text' && source) {
+      requestAIInputPrefill({
+        intent: 'edit', source: 'canvas-toolbar', boardId: currentBoardId || undefined,
+        generationType: 'text', prompt: '', count: 1,
+        images: [{ url: source.url, name: source.name || '参考图', sourceElementId: source.id, sourceElementUrl: source.url }],
+      });
+    } else if (action === 'text') {
+      setInlineTextInput({
+        screenX: menu.x, screenY: menu.y, worldPoint: menu.point,
+        zoom: board.viewport.zoom || 1, board, boardId: currentBoardId,
+      });
+    } else if (action === 'image' || action === 'video') {
+      let point = menu.point;
+      if (source) {
+        if (!Array.isArray(source.points) || source.points.length < 2 ||
+            !source.points.every((position) => position.length === 2 && position.every(Number.isFinite))) {
+          MessagePlugin.warning('参考图位置无效，请重新选择');
+          return;
+        }
+        const rect = RectangleClient.getRectangleByPoints(source.points);
+        point = [rect.x + rect.width + 80, rect.y];
+        // Keep the source visible and avoid overlapping repeated drafts.
+        const obstacles = board.children.filter((element) => Array.isArray(element.points) && element.points.length)
+          .map((element) => RectangleClient.getRectangleByPoints(element.points!))
+          .sort((a, b) => a.y - b.y);
+        for (const obstacle of obstacles) {
+          if (point[0] < obstacle.x + obstacle.width + 24 && point[0] + 344 + 24 > obstacle.x &&
+              point[1] < obstacle.y + obstacle.height + 24 && point[1] + 224 + 24 > obstacle.y) {
+            point = [point[0], obstacle.y + obstacle.height + 24];
+          }
+        }
+      }
+      finishPenOnToolSwitch(board);
+      PlaitHistoryBoard.withNewBatch(board, () => createGenerationNode(board, point, action, source));
+    } else if (action === 'line') {
+      finishPenOnToolSwitch(board);
+      setCreationMode(board, BoardCreationMode.drawing);
+      BoardTransforms.updatePointerType(board, ArrowLineShape.straight);
+      updateState((current) => ({ ...current, pointer: ArrowLineShape.straight }));
+    }
+  }, [board, canvasContextMenu, currentBoardId, updateState]);
+
   // 浮动文本输入：自动聚焦
   useEffect(() => {
     if (inlineTextInput && inlineTextRef.current) {
@@ -1491,13 +1586,16 @@ const DrawnixContent: React.FC<DrawnixContentProps> = ({
 
   // 浮动文本输入：提交文本到画布
   const commitInlineText = useCallback(() => {
-    if (!board || !inlineTextInput || !inlineTextRef.current) {
+    if (!board || !inlineTextInput || !inlineTextRef.current ||
+        inlineTextInput.board !== board || inlineTextInput.boardId !== currentBoardId) {
       setInlineTextInput(null);
       return;
     }
     const text = inlineTextRef.current.innerText || '';
     if (text.trim()) {
-      DrawTransforms.insertText(board, inlineTextInput.worldPoint, text);
+      PlaitHistoryBoard.withNewBatch(board, () =>
+        DrawTransforms.insertText(board, inlineTextInput.worldPoint, text)
+      );
       const insertedTextElement = board.children[board.children.length - 1];
       const insertedTextElementId =
         insertedTextElement && PlaitDrawElement.isText(insertedTextElement)
@@ -1530,7 +1628,7 @@ const DrawnixContent: React.FC<DrawnixContentProps> = ({
     setInlineTextInput(null);
     BoardTransforms.updatePointerType(board, PlaitPointerType.selection);
     updateState((prev) => ({ ...prev, pointer: PlaitPointerType.selection }));
-  }, [board, inlineTextInput, updateState]);
+  }, [board, currentBoardId, inlineTextInput, updateState]);
 
   // 监听双击事件 - 处理图片/视频预览和空白区域快捷工具栏
   useEffect(() => {
@@ -1690,6 +1788,7 @@ const DrawnixContent: React.FC<DrawnixContentProps> = ({
               screenY: event.clientY,
               worldPoint: viewBoxPoint,
               zoom: board.viewport.zoom,
+              board, boardId: currentBoardId,
             });
             event.preventDefault();
             event.stopPropagation();
@@ -1722,6 +1821,7 @@ const DrawnixContent: React.FC<DrawnixContentProps> = ({
     };
   }, [
     board,
+    currentBoardId,
     containerRef,
     projectDrawerOpen,
     toolboxDrawerOpen,
@@ -1738,7 +1838,7 @@ const DrawnixContent: React.FC<DrawnixContentProps> = ({
       })}
       ref={containerRef}
     >
-      <div className="drawnix__main">
+      <div className="drawnix__main" onContextMenu={handleCanvasContextMenu}>
         <Wrapper
           value={value}
           viewport={viewport}
@@ -1858,6 +1958,8 @@ const DrawnixContent: React.FC<DrawnixContentProps> = ({
             <div
               ref={inlineTextRef}
               contentEditable
+              role="textbox"
+              aria-label="画布文字"
               suppressContentEditableWarning
               style={{
                 position: 'fixed',
@@ -1883,6 +1985,13 @@ const DrawnixContent: React.FC<DrawnixContentProps> = ({
                 }
                 e.stopPropagation();
               }}
+            />
+          )}
+          {canvasContextMenu && (
+            <CanvasCreateMenu
+              x={canvasContextMenu.x} y={canvasContextMenu.y}
+              hasSource={!!canvasContextMenu.sourceElementId}
+              onAction={handleCanvasCreateAction} onClose={closeCanvasContextMenu}
             />
           )}
           {/* Media Viewer - 画布图片/视频预览（支持内置编辑模式） */}
@@ -1920,7 +2029,7 @@ const DrawnixContent: React.FC<DrawnixContentProps> = ({
           <ViewNavigation />
         </Wrapper>
         <Suspense fallback={null}>
-          <ChatDrawer ref={chatDrawerRef} />
+          <ChatDrawer ref={chatDrawerRef} currentBoardId={currentBoardId} />
         </Suspense>
         {deferredRuntimeEnabled && (
           <Suspense fallback={null}>

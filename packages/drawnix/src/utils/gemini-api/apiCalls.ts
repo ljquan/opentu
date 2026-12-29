@@ -1,4 +1,4 @@
-import { blobToBase64, loadImage } from '@aitu/utils';
+import { isTuziCompatibleBaseUrl } from '../../services/provider-routing/tuzi-api-endpoints';
 import { parseSvgDocument } from '../svg-source';
 import { readGenerationApiError } from '../generation-error-details';
 /**
@@ -297,6 +297,7 @@ async function buildGoogleParts(messages: GeminiMessage[], camelCaseInline = fal
         try {
           const inline = await toGoogleInlineData(part.image_url.url);
           if (part.require2KSource) {
+            const { loadImage } = await import('@aitu/utils');
             const source = await loadImage(`data:${inline.mime_type};base64,${inline.data}`);
             // The smallest documented 2K tier is the 1:8 frame (704 × 5632).
             if (source.naturalWidth * source.naturalHeight < 704 * 5632) {
@@ -473,6 +474,7 @@ async function readBananaOutput(response: Record<string, any>, mode: 'raster' | 
       const fence = text.match(/```(?:xml|svg)?\s*([\s\S]*?)\s*```/i);
       const doc = parseSvgDocument(fence?.[1] || text);
       const markup = new XMLSerializer().serializeToString(doc.documentElement);
+      const { blobToBase64 } = await import('@aitu/utils');
       const data = await blobToBase64(new Blob([markup], { type: 'image/svg+xml' }));
       images.push({ url: 'data:image/svg+xml;base64,' + data });
     }
@@ -828,10 +830,15 @@ export async function callApiRaw(
     'Content-Type': 'application/json',
   };
 
+  // Do not send extra parameters to arbitrary compatible endpoints or custom templates.
+  const jsonObject = config.responseFormat === 'json_object' &&
+    /^gpt-/i.test(model) && /^\/(?:v1\/)?chat\/completions\/?$/.test(endpoint) &&
+    isTuziCompatibleBaseUrl(config.provider?.baseUrl || config.baseUrl);
   const data = {
     model,
     messages,
     stream: false,
+    ...(jsonObject ? { response_format: { type: 'json_object' } } : {}),
   };
 
   try {

@@ -165,13 +165,13 @@ describe('provider routing', () => {
       expect(
         inferBindingsForProviderModel(
           profile,
-          { ...model, id, type: 'text' },
+          { ...model, id, type: 'audio' },
           {
             native: { path: `/suno/v2/${id.slice(5)}`, method: 'POST' },
             chat: { path: '/v1/chat/completions', method: 'POST' },
           }
         )
-      ).toEqual([]);
+      ).toEqual([expect.objectContaining({ protocol: 'tuzi.suno.v2', submitPath: `/suno/v2/${id.slice(5)}` })]);
     }
     expect(
       inferBindingsForProviderModel(profile, {
@@ -3196,6 +3196,7 @@ describe('provider routing', () => {
       'chirp-v6',
       'chirp-v6-wild',
       'chirp-v6-mini',
+      'chirp-v6-1',
     ]);
     expect(binding?.metadata?.audio?.defaultVersion).toBe('chirp-v6');
   });

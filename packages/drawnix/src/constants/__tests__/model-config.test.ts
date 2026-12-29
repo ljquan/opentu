@@ -21,6 +21,7 @@ describe('model-config image size options', () => {
       { value: 'chirp-v6', label: 'v6（默认，均衡）' },
       { value: 'chirp-v6-wild', label: 'v6 Wild（风格更奔放）' },
       { value: 'chirp-v6-mini', label: 'v6 Mini（更快）' },
+      { value: 'chirp-v6-1', label: 'v6.1' },
     ]);
   });
 

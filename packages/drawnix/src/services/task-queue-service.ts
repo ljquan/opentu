@@ -521,6 +521,7 @@ async function cacheAudioCoverUrl(
 class TaskQueueService {
   private static instance: TaskQueueService;
   private tasks: Map<string, Task>;
+  private canvasInsertionClaims = new Map<string, number>();
   private taskUpdates$: Subject<TaskEvent>;
   private executingTasks = new Map<string, AbortController>();
   private taskAbortControllers = new Map<string, AbortController>();
@@ -3004,7 +3005,10 @@ class TaskQueueService {
    *
    * @param taskId - The task ID to retry
    */
-  retryTask(taskId: string, options: { allowCompleted?: boolean } = {}): void {
+  retryTask(
+    taskId: string,
+    options: { allowCompleted?: boolean } = {}
+  ): void | Promise<boolean> {
     const task = this.tasks.get(taskId);
     if (task?.params.documentBatch || task?.params.workflow || task?.error?.code === 'SUBMISSION_PERSISTENCE_FAILED') return;
     if (!task) {
@@ -3111,15 +3115,6 @@ class TaskQueueService {
 
     // Reset task for retry - set to PROCESSING for immediate execution
     const now = Date.now();
-    trackTaskAnalytics('generation_retry_after_failure', task, {
-      previousStatus: task.status,
-      previousErrorCode: task.error?.code,
-      previousErrorMessage: task.error?.message,
-    });
-    imageGenerationRecoveryService.stop(taskId);
-    this.abortTaskExecution(taskId);
-    this.renewTaskExecutionToken(taskId);
-    this.blockedTaskIds.delete(taskId);
     const pptExplainerState = task.params?.pptExplainer as
       | {
           remoteId?: string;
@@ -3190,13 +3185,14 @@ class TaskQueueService {
             },
           }
         : nextParams;
-    this.updateTaskStatus(taskId, TaskStatus.PROCESSING, {
+
+    const retryUpdates: Partial<Task> = {
       params: retryParams,
       invocationRoute: nextInvocationRoute,
       error: undefined,
       result: undefined,
-      startedAt: now, // Set new start time
-      completedAt: undefined, // Clear completion time
+      startedAt: now,
+      completedAt: undefined,
       remoteId: retryRemoteId,
       apiRequestId: retryRemoteId ? task.apiRequestId : undefined,
       executionPhase: retryRemoteId
@@ -3210,7 +3206,21 @@ class TaskQueueService {
           (typeof task.params.videoAnalyzerAction === 'string' ||
             typeof task.params.musicAnalyzerAction === 'string'))
           ? 0
-          : undefined, // Reset progress for async media
+          : undefined,
+    };
+
+    if (task.type === TaskType.IMAGE) {
+      return this.claimAndRetryImageTask(
+        task,
+        task.params.submissionRequestId,
+        retryUpdates,
+        Boolean(options.allowCompleted)
+      );
+    }
+
+    this.prepareTaskRetry(task);
+    this.updateTaskStatus(taskId, TaskStatus.PROCESSING, {
+      ...retryUpdates,
     });
 
     // Execute task after retry
@@ -3222,6 +3232,73 @@ class TaskQueueService {
     }
 
     // console.log(`[TaskQueueService] Retrying task ${taskId}`);
+  }
+
+  private prepareTaskRetry(task: Task): void {
+    trackTaskAnalytics('generation_retry_after_failure', task, {
+      previousStatus: task.status,
+      previousErrorCode: task.error?.code,
+      previousErrorMessage: task.error?.message,
+    });
+    imageGenerationRecoveryService.stop(task.id);
+    this.abortTaskExecution(task.id);
+    this.renewTaskExecutionToken(task.id);
+    this.blockedTaskIds.delete(task.id);
+  }
+
+  private async claimAndRetryImageTask(
+    task: Task,
+    expectedRequestId: string | undefined,
+    retryUpdates: Partial<Task>,
+    allowCompleted: boolean
+  ): Promise<boolean> {
+    await this.waitForTaskPersistence(task.id);
+    const currentTask = this.tasks.get(task.id);
+    if (currentTask !== task || this.recentlyDeletedTaskIds.has(task.id)) return false;
+    const completeTask = await this.restoreStrippedTaskParams({
+      ...task,
+      ...retryUpdates,
+    } as Task);
+    const retriedTask: Task = {
+      ...completeTask,
+      status: TaskStatus.PROCESSING,
+      updatedAt: Date.now(),
+    };
+    let claimed: boolean;
+    try {
+      if (this.tasks.get(task.id) !== task || this.recentlyDeletedTaskIds.has(task.id)) return false;
+      claimed = await taskStorageWriter.claimFailedImageRetry(
+        task.id,
+        expectedRequestId,
+        this.convertToSWTask(retriedTask),
+        allowCompleted
+      );
+    } catch (error) {
+      console.error('[TaskQueueService] Failed to claim image retry:', error);
+      return false;
+    }
+    if (!claimed) {
+      const persisted = await taskStorageWriter.getTask(task.id).catch(() => null);
+      if (persisted) this.syncImageAttemptFromStorage(task.id, persisted);
+      return false;
+    }
+    if (this.tasks.get(task.id) !== task || this.recentlyDeletedTaskIds.has(task.id)) {
+      const persisted = await taskStorageWriter.getTask(task.id).catch(() => null);
+      if (persisted) this.syncImageAttemptFromStorage(task.id, persisted);
+      return false;
+    }
+
+    this.prepareTaskRetry(task);
+    this.updateTaskStatus(task.id, TaskStatus.PROCESSING, retryUpdates, {
+      persist: false,
+    });
+    const updatedTask = this.tasks.get(task.id);
+    if (updatedTask) {
+      this.executeTask(updatedTask).catch((error) => {
+        console.error('[TaskQueueService] Retry execution error:', error);
+      });
+    }
+    return true;
   }
 
   /**
@@ -3430,6 +3507,7 @@ class TaskQueueService {
       apiRequestId: storageTask.apiRequestId,
       invocationRoute: storageTask.invocationRoute,
       executionPhase: storageTask.executionPhase as Task['executionPhase'],
+      insertedToCanvas: storageTask.insertedToCanvas,
     };
     const requestIdChanged =
       currentTask.params.submissionRequestId !==
@@ -3909,6 +3987,7 @@ class TaskQueueService {
    * @param taskId - The task ID to mark as inserted
    */
   markAsInserted(taskId: string, source: InsertionSource = 'manual'): void {
+    this.canvasInsertionClaims.delete(taskId);
     const task = this.tasks.get(taskId);
     if (!task) {
       console.warn(`[TaskQueueService] Task ${taskId} not found`);
@@ -3950,6 +4029,35 @@ class TaskQueueService {
           }
         : {}),
     });
+  }
+
+  /** Reserve a completed task's canvas insertion slot across tabs. */
+  async claimCanvasInsertion(taskId: string): Promise<boolean> {
+    const task = this.tasks.get(taskId);
+    if (!task || task.insertedToCanvas) return false;
+    let claimed = false;
+    await this.enqueueTaskStorageOperation(taskId, async () => {
+      if (this.tasks.get(taskId)?.insertedToCanvas) return;
+      const claimUntil = Date.now() + 60_000;
+      claimed = await taskStorageWriter.claimCanvasInsertion(taskId, claimUntil);
+      if (claimed) this.canvasInsertionClaims.set(taskId, claimUntil);
+    }).catch(() => undefined);
+    if (!claimed) {
+      const stored = await taskStorageWriter.getTask(taskId).catch(() => null);
+      if (stored) this.syncImageAttemptFromStorage(taskId, stored);
+      return false;
+    }
+    return true;
+  }
+
+  /** Release a reservation when insertion did not commit to the canvas. */
+  async releaseCanvasInsertion(taskId: string): Promise<void> {
+    const claimUntil = this.canvasInsertionClaims.get(taskId);
+    if (claimUntil === undefined) return;
+    this.canvasInsertionClaims.delete(taskId);
+    await this.enqueueTaskStorageOperation(taskId, () =>
+      taskStorageWriter.releaseCanvasInsertion(taskId, claimUntil)
+    );
   }
 
   /**

@@ -22,15 +22,14 @@ const tree = ts.createSourceFile(
   ts.ScriptKind.TSX
 );
 const arrows = new Map<string, ts.ArrowFunction>();
-let nextModelDeclaration = '';
+const modelDeclarations = new Map<string, string>();
 let selectedModelRefDeclaration = '';
 function visit(node: ts.Node) {
   if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name)) {
-    if (
-      node.name.text === 'nextModel' &&
-      node.getText(tree).includes('modelsForType')
-    )
-      nextModelDeclaration = node.getText(tree);
+    if (['exactModel', 'fromGallery', 'nextModel'].includes(node.name.text) &&
+        (node.getText(tree).includes('modelsForType') || node.name.text === 'fromGallery')) {
+      modelDeclarations.set(node.name.text, node.getText(tree));
+    }
     if (node.name.text === 'effectiveSelectedModelRef')
       selectedModelRefDeclaration = node.getText(tree);
   }
@@ -75,7 +74,11 @@ exports.submit = async function(triggerOrOverride = 'button') {
 exports.model = async function(detail, modelsForType) {
   const restoredInput = detail.intent === 'restore';
   const nextGenerationType = 'image';
-  const ${nextModelDeclaration};
+  ${['exactModel', 'fromGallery', 'nextModel'].map((name) => {
+    const declaration = modelDeclarations.get(name);
+    if (!declaration) throw new Error(`Missing prefill declaration: ${name}`);
+    return `const ${declaration};`;
+  }).join('\n')}
   return nextModel;
 };
 exports.modelRef = function(override, selectedModelRef) {
@@ -94,7 +97,8 @@ exports.remove = ${arrows.get('handleRemoveUploadedContent')!.getText(tree)};
   }
 ).outputText;
 
-function harness(intent?: 'restore') {
+function harness(intent?: 'restore', selectedModel = 'gpt-image-2') {
+  const warning = vi.fn();
   const output = {
     type: 'image',
     elementId: 'd',
@@ -124,6 +128,8 @@ function harness(intent?: 'restore') {
   };
   runInNewContext(code, {
     exports: callbacks,
+    selectedModel,
+    MessagePlugin: { warning },
     generationNodeEditor: { activeRef: { current: null } },
     prompt: 'same prompt',
     inputIntentRef,
@@ -154,6 +160,7 @@ function harness(intent?: 'restore') {
   });
   return {
     callbacks,
+    warning,
     references,
     output,
     setSelectedContent,
@@ -198,6 +205,11 @@ describe('reroll submission isolation', () => {
       '/c.png',
     ]);
     expect(submitted.activeBoundImageTarget).toBeNull();
+  });
+  it('blocks manual submission when a restored draft has no available model', async () => {
+    const { callbacks, warning } = harness('restore', '');
+    expect(await callbacks.submit()).toBeUndefined();
+    expect(warning).toHaveBeenCalledExactlyOnceWith('请先选择可用模型');
   });
   it('manual submission of a restored draft uses the same isolated inputs', async () => {
     const { callbacks, references } = harness('restore');
@@ -267,6 +279,8 @@ describe('reroll asynchronous board guard', () => {
     runInNewContext(guardCode, {
       exports: callbacks,
       ...scenario,
+      // The extracted boundary normally closes over this value from handleGenerate.
+      confirmedDraft: null,
       submittedBoard: {},
       submittedDraftBoardId: 'original',
       SelectionWatcherBoardRef: { current: {} },

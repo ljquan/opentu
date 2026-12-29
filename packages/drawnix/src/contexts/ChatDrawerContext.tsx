@@ -4,6 +4,7 @@
  * 提供 ChatDrawer 的 ref 访问，使其他组件可以控制 ChatDrawer
  */
 
+import type { ConfirmedCanvasDraft } from '../services/canvas-director/draft-submission';
 import React, {
   createContext,
   useContext,
@@ -50,6 +51,8 @@ export type RetryHandler = (
 ) => Promise<void>;
 
 export interface DrawerGenerationSubmitParams {
+  /** In-memory confirmation, never persisted or automatically replayed. */
+  canvasDraft?: ConfirmedCanvasDraft;
   prompt: string;
   selectedContent: SelectedContentItem[];
   generationType: GenerationType;
@@ -120,8 +123,7 @@ export interface ChatDrawerProviderProps {
 }
 
 // 默认抽屉宽度
-const DEFAULT_DRAWER_WIDTH =
-  typeof window !== 'undefined' ? Math.max(375, window.innerWidth * 0.5) : 600;
+const DEFAULT_DRAWER_WIDTH = 480;
 
 /**
  * ChatDrawer Provider
@@ -270,8 +272,8 @@ export function useChatDrawerControl() {
       chatDrawerRef.current?.open();
     },
     /** 关闭 ChatDrawer */
-    closeChatDrawer: () => {
-      chatDrawerRef.current?.close();
+    closeChatDrawer: (options?: { automatic?: boolean }) => {
+      chatDrawerRef.current?.close(options);
     },
     /** 切换 ChatDrawer 状态 */
     toggleChatDrawer: () => {

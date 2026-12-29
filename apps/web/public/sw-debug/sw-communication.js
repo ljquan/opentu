@@ -307,7 +307,9 @@ function setupDuplexEventHandlers() {
 export function enableDebug() {
   try {
     sessionStorage.setItem('sw-debug-enabled', 'true');
-  } catch {}
+  } catch {
+    // Storage may be blocked. Keep the live debug setting usable.
+  }
   enableDebugMode();
 }
 
@@ -317,7 +319,9 @@ export function enableDebug() {
 export function disableDebug() {
   try {
     sessionStorage.setItem('sw-debug-enabled', 'false');
-  } catch {}
+  } catch {
+    // Storage may be blocked. Keep the live debug setting usable.
+  }
   disableDebugMode();
 }
 
