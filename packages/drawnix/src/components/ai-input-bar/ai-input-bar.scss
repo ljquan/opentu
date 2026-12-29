@@ -3188,3 +3188,11 @@ $ai-input-small-expanded-max-height: $ai-input-small-line-height * 6 +
     gap: 4px;
   }
 }
+
+// Keep the floating composer clear of the left toolbar on narrow screens.
+@media (max-width: 768px) {
+  .ai-input-bar.plait-board-attached:not(.ai-input-bar--bound-image):not(.ai-input-bar--generation-editor) {
+    left: calc(var(--ai-input-viewport-center, 50%) + 22px);
+    max-width: calc(var(--ai-input-viewport-width, 100%) - 60px);
+  }
+}
