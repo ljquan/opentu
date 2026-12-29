@@ -1,3 +1,5 @@
+// @vitest-environment node
+// Image decoding and canvas encoding are mocked; exercise byte budgets with native Node APIs.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Blob as NodeBlob } from 'node:buffer';
 import { buildTuziVideoRequest } from './tuzi-video-request';

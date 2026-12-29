@@ -31,6 +31,11 @@ const VersionUpdatePrompt = lazy(() =>
     default: module.VersionUpdatePrompt,
   }))
 );
+const ProductAnnouncementModal = lazy(() =>
+  import('../product-announcement/ProductAnnouncementModal').then((module) => ({
+    default: module.ProductAnnouncementModal,
+  }))
+);
 const PerformancePanel = lazy(() =>
   import('../performance-panel/PerformancePanel').then((module) => ({
     default: module.PerformancePanel,
@@ -169,6 +174,17 @@ export function DrawnixDeferredFeatures({
           <VersionUpdatePrompt />
         </Suspense>
       )}
+      <Suspense fallback={null}>
+        <ProductAnnouncementModal
+          blocked={
+            projectDrawerOpen ||
+            toolboxDrawerOpen ||
+            mediaLibraryOpen ||
+            backupRestoreOpen ||
+            cloudSyncOpen
+          }
+        />
+      </Suspense>
       {toolWindowManagerEnabled && (
         <Suspense fallback={null}>
           <ToolWinBoxManager />

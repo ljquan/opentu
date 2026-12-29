@@ -1,3 +1,5 @@
+// @vitest-environment node
+// Routing uses mocked settings and no DOM; avoid jsdom overhead in this benchmark.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ModelVendor, type ModelConfig } from '../../constants/model-config';
 import type {
