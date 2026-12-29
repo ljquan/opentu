@@ -52,12 +52,11 @@ describe('Tuzi native Suno contract fixtures', () => {
     expect(Object.keys(body).every((name) => getSunoV2Fields(fixture.model).some((field) => field.name === name))).toBe(true);
   });
 
-  it.each(fixtures.actions.filter((fixture) => !getSunoV2Action(fixture.model)?.supported))('$model rejects submission despite a documented schema', async (fixture) => {
-    const params = { sunoV2Body: fixture.request, sunoV2Resources: resourcesFor(fixture.request) };
-    expect(() => buildSunoV2Body({ model: fixture.model, prompt: '', params }, 'p')).toThrow('不可用');
-    expect(() => buildSunoV2InputParams(fixture.model, {}, '', 'p', [])).toThrow('不可用');
-    await expect(audioAPIService.submitAudioGeneration({ model: fixture.model, prompt: '', params })).rejects.toThrow('不可用');
-    expect(send).not.toHaveBeenCalled();
+  it('submits V6.1 through the Tuzi Suno v2 music contract', () => {
+    const body = buildSunoV2Body({ model: 'suno/music', prompt: 'piano', params: {
+      sunoV2Body: { custom: false, instrumental: true, gpt_description_prompt: 'piano', mv: 'chirp-v6-1' },
+    } }, 'p');
+    expect(body.mv).toBe('chirp-v6-1');
   });
 
   it.each(['aligned-lyrics', 'gen-midi', 'upsample-tags'])('rejects empty %s results', (action) => {

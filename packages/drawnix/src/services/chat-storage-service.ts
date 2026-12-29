@@ -5,6 +5,7 @@
  */
 
 import localforage from 'localforage';
+import { historicalMessage } from './canvas-director/history';
 import { generateUUID } from '../utils/runtime-helpers';
 import { CHAT_STORAGE_KEYS, CHAT_CONSTANTS } from '../constants/CHAT_CONSTANTS';
 import type {
@@ -124,11 +125,16 @@ export async function addMessage(message: ChatMessage): Promise<void> {
   }
 }
 
+export async function getMessage(id: string): Promise<ChatMessage | null> {
+  const message = await messagesStore.getItem<ChatMessage>(id);
+  return message && historicalMessage(message);
+}
+
 export async function getMessages(sessionId: string): Promise<ChatMessage[]> {
   const messages: ChatMessage[] = [];
   await messagesStore.iterate<ChatMessage, void>((value) => {
     if (value.sessionId === sessionId) {
-      messages.push(value);
+      messages.push(historicalMessage(value));
     }
   });
   // Sort by timestamp ascending (oldest first)
@@ -170,6 +176,16 @@ export async function updateMessage(
   const message = await messagesStore.getItem<ChatMessage>(id);
   if (message) {
     const updated = { ...message, ...updates };
+    if (message.director && updates.director) {
+      const previous = message.director;
+      const next = updates.director;
+      if (previous.version !== next.version || previous.runId !== next.runId ||
+          previous.boardId !== next.boardId || previous.engine !== next.engine) {
+        throw new Error('创作记录版本或归属已变化，请重新载入对话');
+      }
+      // Preserve local extensions across checkpoints. Backup uses its own allowlist.
+      updated.director = { ...previous, ...next };
+    }
     await messagesStore.setItem(id, updated);
   }
 }
@@ -259,6 +275,7 @@ export const chatStorageService = {
   updateSession,
   deleteSession,
   addMessage,
+  getMessage,
   getMessages,
   findWorkflowMessage,
   findWorkflowMessageByTask,

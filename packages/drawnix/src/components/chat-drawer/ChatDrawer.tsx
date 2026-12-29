@@ -15,11 +15,28 @@ import React, {
   Suspense,
 } from 'react';
 import { CloseIcon, AddIcon, ViewListIcon } from 'tdesign-icons-react';
+import {
+  ArrowUpRight,
+  ChevronDown,
+  Film,
+  ImagePlus,
+  Maximize2,
+  MessageCircle,
+  Minimize2,
+  Sparkles,
+  Type,
+} from 'lucide-react';
 import { ATTACHED_ELEMENT_CLASS_NAME } from '@plait/core';
+import { DirectorDrafts } from './DirectorDrafts';
+import { directorUnavailableReason } from '../../services/canvas-director/availability';
+import { CodexConnection } from './CodexConnection';
 import { SessionList } from './SessionList';
 import { ChatDrawerTrigger } from './ChatDrawerTrigger';
 import { ModelSelector } from './ModelSelector';
-import { EnhancedChatInput } from './EnhancedChatInput';
+import {
+  EnhancedChatInput,
+  type EnhancedChatInputRef,
+} from './EnhancedChatInput';
 import { chatStorageService } from '../../services/chat-storage-service';
 import { useChatHandler } from '../../hooks/useChatHandler';
 import {
@@ -60,8 +77,49 @@ import {
   prepareTuziManagedRoute,
 } from '../../services/tuzi-managed-route-gate';
 import { resolveDrawerGenerationRoute } from './drawer-generation-route';
+import {
+  getCanvasBoard,
+  setCanvasBoard,
+} from '../../mcp/tools/canvas-insertion';
 import { HoverTip } from '../shared';
 import './chat-drawer.scss';
+
+const CREATION_SUGGESTIONS = [
+  {
+    title: '创建图片草稿',
+    icon: ImagePlus,
+    prompt: '在画布上创建一张暖色产品海报的图片草稿，先不生成。',
+  },
+  {
+    title: '规划视频分镜',
+    icon: Film,
+    prompt:
+      '在画布上创建三个产品广告视频分镜草稿，分别表现产品全貌、细节和使用场景，先不生成。',
+  },
+  {
+    title: '添加画布文字',
+    icon: Type,
+    prompt: '在画布上添加一段产品海报文案，包含一个标题和一句简短介绍。',
+  },
+];
+
+const CHAT_SUGGESTIONS = [
+  {
+    title: '梳理一个想法',
+    icon: Sparkles,
+    prompt: '帮我把这个想法拆解成清晰的目标、关键步骤和注意事项。',
+  },
+  {
+    title: '写一段文案',
+    icon: Type,
+    prompt: '帮我起草一段简洁、自然、重点清楚的介绍文案。',
+  },
+  {
+    title: '分析一张图片',
+    icon: ImagePlus,
+    prompt: '请分析我接下来提供的图片，并总结其中值得注意的内容。',
+  },
+];
 
 const ChatMessagesArea = React.lazy(() => import('./ChatMessagesArea'));
 
@@ -114,12 +172,30 @@ function getToolDescription(
 
 // 抽屉宽度缓存 key
 const DRAWER_WIDTH_CACHE_KEY = 'chat-drawer-width';
-// 默认宽度（与 SCSS 中的 50vw 对应）
-const DEFAULT_DRAWER_WIDTH = Math.max(375, window.innerWidth * 0.5);
-// 最小宽度
-const MIN_DRAWER_WIDTH = 375;
+const MIN_DRAWER_WIDTH = 380;
+const DEFAULT_DRAWER_WIDTH = 480;
+const MOBILE_DRAWER_BREAKPOINT = 768;
+
+const DIRECTOR_MODE_CACHE_KEY = 'chat-drawer-creative-mode';
+const DIRECTOR_ENGINE_CACHE_KEY = 'chat-drawer-director-engine';
 const MAX_DRAFT_CONTENT_ITEMS = 8;
 const MAX_DRAFT_INLINE_URL_LENGTH = 2048;
+
+function readLocalPreference(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeLocalPreference(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Preferences are optional; blocked storage must not break the drawer.
+  }
+}
 
 function getDefaultSessionModelSelection(): {
   model: string | undefined;
@@ -211,13 +287,14 @@ function findWorkflowMessageIdInMap(
 }
 
 export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
-  ({ defaultOpen = false, onOpenChange }, ref) => {
+  ({ defaultOpen = false, onOpenChange, currentBoardId }, ref) => {
     // Initialize state from cache synchronously to prevent flash
     const [isOpen, setIsOpen] = useState(() => {
       const cached = chatStorageService.getDrawerState();
       return cached.isOpen ?? defaultOpen;
     });
     const [sessions, setSessions] = useState<ChatSession[]>([]);
+    const [restoringSessions, setRestoringSessions] = useState(true);
     const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
     const activeSessionIdRef = useRef<string | null>(null);
     const updateActiveSessionId = useCallback((sessionId: string | null) => {
@@ -225,22 +302,35 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
       setActiveSessionId(sessionId);
     }, []);
     const [showSessions, setShowSessions] = useState(false);
+    const composerRef = useRef<EnhancedChatInputRef>(null);
+    const appendSuggestedPrompt = useCallback((prompt: string) => {
+      const existing = composerRef.current?.getContent().trim();
+      composerRef.current?.setContent(
+        existing ? [existing, prompt].join('\n') : prompt
+      );
+    }, []);
 
-    // 抽屉宽度状态（从缓存初始化）
-    const [drawerWidth, setDrawerWidth] = useState(() => {
-      const cached = localStorage.getItem(DRAWER_WIDTH_CACHE_KEY);
-      if (cached) {
-        const width = parseInt(cached, 10);
-        if (!isNaN(width) && width >= MIN_DRAWER_WIDTH) {
-          return Math.min(width, window.innerWidth - 60);
-        }
-      }
-      return DEFAULT_DRAWER_WIDTH;
+    // 仅持久化普通宽度。最大化、拖动预览和移动端全屏都不改写还原值。
+    const [preferredDrawerWidth, setPreferredDrawerWidth] = useState(() => {
+      const width = Number(readLocalPreference(DRAWER_WIDTH_CACHE_KEY));
+      return Number.isFinite(width) && width >= MIN_DRAWER_WIDTH
+        ? Math.round(width)
+        : DEFAULT_DRAWER_WIDTH;
     });
-    // 是否正在拖动
-    const [isDragging, setIsDragging] = useState(false);
-    // 拖动手柄 ref
-    const resizeHandleRef = useRef<HTMLDivElement>(null);
+    const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
+    const [maximized, setMaximized] = useState(false);
+    const [dragWidth, setDragWidth] = useState<number | null>(null);
+    const dragStart = useRef<{ x: number; right: number } | null>(null);
+    const dragged = useRef(false);
+    const isDragging = dragWidth !== null;
+    const isMobile = viewportWidth <= MOBILE_DRAWER_BREAKPOINT;
+    const isMaximized = isDragging ? dragWidth === viewportWidth : maximized;
+    const normalWidth =
+      preferredDrawerWidth < viewportWidth
+        ? preferredDrawerWidth
+        : DEFAULT_DRAWER_WIDTH;
+    const drawerWidth =
+      isMobile || isMaximized ? viewportWidth : dragWidth ?? normalWidth;
 
     // 临时模型选择（仅在当前会话中有效，不影响全局设置）
     // 默认值从当前文本路由读取，保留供应商来源信息
@@ -249,6 +339,48 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
     });
     const [sessionModelRef, setSessionModelRef] = useState<ModelRef | null>(
       () => getDefaultSessionModelSelection().modelRef
+    );
+    const [creativeMode, setCreativeMode] = useState(
+      () => readLocalPreference(DIRECTOR_MODE_CACHE_KEY) === 'true'
+    );
+    const [directorEngine, setDirectorEngine] = useState<'provider' | 'codex'>(
+      () =>
+        readLocalPreference(DIRECTOR_ENGINE_CACHE_KEY) === 'codex'
+          ? 'codex'
+          : 'provider'
+    );
+    const { appState, setAppState, board } = useDrawnix();
+    const directorIssue = creativeMode ? directorUnavailableReason() : null;
+    const directorOwnerRef = useRef({
+      creativeMode,
+      directorEngine,
+      board,
+      currentBoardId,
+      activeSessionId,
+    });
+    directorOwnerRef.current = {
+      creativeMode,
+      directorEngine,
+      board,
+      currentBoardId,
+      activeSessionId,
+    };
+    const pendingDirectorOwnerRef = useRef<
+      typeof directorOwnerRef.current | null
+    >(null);
+    const isDirectorOwnerCurrent = useCallback(
+      (owner: typeof directorOwnerRef.current | null) => {
+        const live = directorOwnerRef.current;
+        return (
+          !owner ||
+          (owner.creativeMode === live.creativeMode &&
+            owner.directorEngine === live.directorEngine &&
+            owner.board === live.board &&
+            owner.currentBoardId === live.currentBoardId &&
+            owner.activeSessionId === live.activeSessionId)
+        );
+      },
+      []
     );
 
     // 工作流消息状态：存储当前会话中的工作流数据
@@ -302,60 +434,85 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
     const sessionListRef = React.useRef<HTMLDivElement>(null);
     const toggleButtonRef = React.useRef<HTMLButtonElement>(null);
 
-    // Get app state for settings dialog
-    const { appState, setAppState } = useDrawnix();
-
-    // 处理拖动调整宽度
     useEffect(() => {
-      if (!isDragging) return;
-
-      const handleMouseMove = (e: MouseEvent) => {
-        const newWidth = window.innerWidth - e.clientX;
-        const clampedWidth = Math.max(
-          MIN_DRAWER_WIDTH,
-          Math.min(newWidth, window.innerWidth - 60)
-        );
-        setDrawerWidth(clampedWidth);
-      };
-
-      const handleMouseUp = () => {
-        setIsDragging(false);
-        // 保存到缓存
-        localStorage.setItem(DRAWER_WIDTH_CACHE_KEY, String(drawerWidth));
-      };
-
-      document.addEventListener('mousemove', handleMouseMove);
-      document.addEventListener('mouseup', handleMouseUp);
-      // 拖动时禁用文本选择
-      document.body.style.userSelect = 'none';
-      document.body.style.cursor = 'ew-resize';
-
+      if (!board) return;
+      setCanvasBoard(board, currentBoardId);
       return () => {
-        document.removeEventListener('mousemove', handleMouseMove);
-        document.removeEventListener('mouseup', handleMouseUp);
-        document.body.style.userSelect = '';
-        document.body.style.cursor = '';
+        if (getCanvasBoard() === board) setCanvasBoard(null);
       };
-    }, [isDragging, drawerWidth]);
+    }, [board, currentBoardId]);
 
-    // 窗口大小变化时调整宽度
     useEffect(() => {
       const handleResize = () => {
-        const maxWidth = window.innerWidth - 60;
-        if (drawerWidth > maxWidth) {
-          setDrawerWidth(maxWidth);
-        }
+        dragStart.current = null;
+        setDragWidth(null);
+        setViewportWidth(window.innerWidth);
       };
-
       window.addEventListener('resize', handleResize);
       return () => window.removeEventListener('resize', handleResize);
-    }, [drawerWidth]);
-
-    // 开始拖动
-    const handleResizeStart = useCallback((e: React.MouseEvent) => {
-      e.preventDefault();
-      setIsDragging(true);
     }, []);
+
+    // 捕获指针，快速跨过画布或工具栏时也能收到松开事件。
+    const resizeHandlers: React.DOMAttributes<HTMLElement> = {
+      onPointerDown(event) {
+        if (!event.isPrimary || event.button !== 0 || !isOpen || isMobile)
+          return;
+        const dock =
+          parseFloat(
+            getComputedStyle(document.documentElement).getPropertyValue(
+              '--aitu-toolbar-right-dock-width'
+            )
+          ) || 0;
+        dragStart.current = { x: event.clientX, right: viewportWidth - dock };
+        dragged.current = false;
+        event.currentTarget.setPointerCapture(event.pointerId);
+      },
+      onPointerMove(event) {
+        const start = dragStart.current;
+        if (!start || !event.currentTarget.hasPointerCapture(event.pointerId))
+          return;
+        if (!dragged.current && Math.abs(event.clientX - start.x) < 4) return;
+        dragged.current = true;
+        setDragWidth(
+          event.clientX <= 1
+            ? viewportWidth
+            : Math.max(
+                MIN_DRAWER_WIDTH,
+                Math.round(start.right - event.clientX)
+              )
+        );
+      },
+      onPointerUp(event) {
+        const start = dragStart.current;
+        if (!start || !event.currentTarget.hasPointerCapture(event.pointerId))
+          return;
+        dragStart.current = null;
+        setDragWidth(null);
+        if (!dragged.current) return;
+        const full = event.clientX <= 1;
+        setMaximized(full);
+        if (!full) {
+          const width = Math.max(
+            MIN_DRAWER_WIDTH,
+            Math.round(start.right - event.clientX)
+          );
+          setPreferredDrawerWidth(width);
+          writeLocalPreference(DRAWER_WIDTH_CACHE_KEY, String(width));
+        }
+      },
+      onLostPointerCapture() {
+        dragStart.current = null;
+        setDragWidth(null);
+      },
+    };
+
+    useEffect(() => {
+      writeLocalPreference(DIRECTOR_MODE_CACHE_KEY, String(creativeMode));
+    }, [creativeMode]);
+
+    useEffect(() => {
+      writeLocalPreference(DIRECTOR_ENGINE_CACHE_KEY, directorEngine);
+    }, [directorEngine]);
 
     const loadSessionState = useCallback(
       async (sessionId: string, sessionHint?: ChatSession | null) => {
@@ -527,6 +684,11 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
 
     const chatHandler = useChatHandler({
       sessionId: activeSessionId,
+      creativeMode,
+      directorEngine,
+      canvasBoard: board,
+      canvasBoardId: currentBoardId,
+      selectedElementIds: appState.lastSelectedElementIds || [],
       temporaryModel: sessionModelRef || sessionModel, // 传递临时模型来源
       onToolCalls: handleToolCalls, // 传递工具调用回调
     });
@@ -540,47 +702,47 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
 
     // Load initial sessions and active session
     useEffect(() => {
+      let cancelled = false;
       const init = async () => {
-        const drawerState = chatStorageService.getDrawerState();
-        const loadedSessions = await chatStorageService.getAllSessions();
-        setSessions(loadedSessions);
-
-        let activeId: string | null = null;
-        if (drawerState.activeSessionId) {
-          activeId = drawerState.activeSessionId;
-          updateActiveSessionId(drawerState.activeSessionId);
-        } else if (loadedSessions.length > 0) {
-          activeId = loadedSessions[0].id;
-          updateActiveSessionId(loadedSessions[0].id);
+        const { activeSessionId: savedId } =
+          chatStorageService.getDrawerState();
+        const loaded = await chatStorageService.getAllSessions();
+        if (cancelled) return;
+        // A workflow can open a new session before the initial read finishes.
+        if (activeSessionIdRef.current) {
+          setSessions((current) => [
+            ...current,
+            ...loaded.filter((item) => !current.some((s) => s.id === item.id)),
+          ]);
+          return;
         }
-
-        // 加载活动会话的工作流数据
-        if (activeId) {
-          try {
-            const activeSession = loadedSessions.find(
-              (session) => session.id === activeId
-            );
-            await loadSessionState(activeId, activeSession);
-          } catch (error) {
-            console.error(
-              '[ChatDrawer] Failed to load workflow messages:',
-              error
-            );
-          }
+        setSessions(loaded);
+        const active = loaded.find((s) => s.id === savedId) ?? loaded[0];
+        if (active) {
+          updateActiveSessionId(active.id);
+          await loadSessionState(active.id, active);
         }
       };
 
-      init();
+      void init()
+        .catch((error) => {
+          console.error('[ChatDrawer] Failed to restore sessions:', error);
+        })
+        .finally(() => {
+          if (!cancelled) setRestoringSessions(false);
+        });
+      return () => {
+        cancelled = true;
+      };
     }, [loadSessionState, updateActiveSessionId]);
 
-    // Save drawer state when it changes
     useEffect(() => {
       activeSessionIdRef.current = activeSessionId;
-      chatStorageService.setDrawerState({
-        isOpen,
-        activeSessionId,
-      });
-    }, [isOpen, activeSessionId]);
+      // Don't overwrite the saved selection with null during initial hydration.
+      chatStorageService.setDrawerState(
+        restoringSessions ? { isOpen } : { isOpen, activeSessionId }
+      );
+    }, [isOpen, activeSessionId, restoringSessions]);
 
     // Send pending message when session is ready
     useEffect(() => {
@@ -590,13 +752,14 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
         canResumeTuziRequest(pendingTuziUserRef.current)
       ) {
         const msg = pendingMessageRef.current;
+        const owner = pendingDirectorOwnerRef.current;
         pendingMessageRef.current = null;
-        // Use setTimeout to ensure handler is updated
+        pendingDirectorOwnerRef.current = null;
         setTimeout(() => {
-          sendMessageRef.current(msg);
+          if (isDirectorOwnerCurrent(owner)) sendMessageRef.current(msg);
         }, 100);
       }
-    }, [activeSessionId]);
+    }, [activeSessionId, isDirectorOwnerCurrent]);
 
     // Send pending message when API key is configured and settings dialog closes
     useEffect(() => {
@@ -605,25 +768,36 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
         const route = resolveInvocationRoute('text');
         if (route.apiKey && canResumeTuziRequest(pendingTuziUserRef.current)) {
           const msg = pendingMessageRef.current;
+          const owner = pendingDirectorOwnerRef.current;
           pendingMessageRef.current = null;
+          pendingDirectorOwnerRef.current = null;
+          if (!isDirectorOwnerCurrent(owner)) return;
           // If there's no active session, create one first
           if (!activeSessionId) {
             (async () => {
               const newSession = await chatStorageService.createSession();
+              if (!isDirectorOwnerCurrent(owner)) return;
               setSessions((prev) => [newSession, ...prev]);
               updateActiveSessionId(newSession.id);
-              // Store message again for the session effect to pick up
+              pendingDirectorOwnerRef.current = owner
+                ? { ...owner, activeSessionId: newSession.id }
+                : null;
               pendingMessageRef.current = msg;
             })();
           } else {
             // Send immediately if session exists
             setTimeout(() => {
-              sendMessageRef.current(msg);
+              if (isDirectorOwnerCurrent(owner)) sendMessageRef.current(msg);
             }, 100);
           }
         }
       }
-    }, [appState.openSettings, activeSessionId, updateActiveSessionId]);
+    }, [
+      appState.openSettings,
+      activeSessionId,
+      updateActiveSessionId,
+      isDirectorOwnerCurrent,
+    ]);
 
     // Handle Escape key to close drawer
     useEffect(() => {
@@ -1051,7 +1225,9 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
 
     // Handle send with auto-create session
     const handleSendWrapper = useCallback(
-      async (msg: Message) => {
+      async (msg: Message, onAccepted?: () => void) => {
+        if (creativeMode && directorUnavailableReason()) return;
+        const owner = creativeMode ? directorOwnerRef.current : null;
         try {
           analytics.track('chat_message_send', {
             hasImages: msg.parts.some((p) => p.type === 'image_url'), // Message parts uses image_url usually
@@ -1070,42 +1246,68 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
                 0
               ),
           });
-          // Check if API key is configured
-          const route = resolveInvocationRoute('text');
-          const preparation = await prepareTuziManagedRoute(route);
-          pendingTuziUserRef.current = preparation.context?.userId;
-          const preparedRoute = resolveInvocationRoute('text');
-          if (
-            preparation.requiresSetup ||
-            !preparedRoute.apiKey ||
-            (preparation.managedRoute &&
-              preparation.context?.status !== 'ready')
-          ) {
-            // Store message for sending after API key is configured
-            pendingMessageRef.current = msg;
-            setAppState((current) => ({ ...current, openSettings: true }));
-            return;
+          if (!(creativeMode && directorEngine === 'codex')) {
+            const requestedModel = sessionModelRef || sessionModel;
+            const route = resolveInvocationRoute('text', requestedModel);
+            const preparation = await prepareTuziManagedRoute(route);
+            if (!isDirectorOwnerCurrent(owner)) return;
+            pendingTuziUserRef.current = preparation.context?.userId;
+            const preparedRoute = resolveInvocationRoute(
+              'text',
+              requestedModel
+            );
+            if (
+              preparation.requiresSetup ||
+              !preparedRoute.apiKey ||
+              (preparation.managedRoute &&
+                preparation.context?.status !== 'ready')
+            ) {
+              // 保留创作输入，让用户在配置好后明确发送。
+              pendingDirectorOwnerRef.current = null;
+              pendingMessageRef.current = creativeMode ? null : msg;
+              setAppState((current) => ({ ...current, openSettings: true }));
+              if (!creativeMode) onAccepted?.();
+              return;
+            }
           }
 
           // Clear pending message since we're processing it
           pendingMessageRef.current = null;
+          pendingDirectorOwnerRef.current = null;
 
           if (!activeSessionId) {
             const newSession = await chatStorageService.createSession();
+            if (!isDirectorOwnerCurrent(owner)) return;
             setSessions((prev) => [newSession, ...prev]);
             updateActiveSessionId(newSession.id);
-            // Store message to send after session is created
+            // Store message with the newly created session and original board.
+            pendingDirectorOwnerRef.current = owner
+              ? { ...owner, activeSessionId: newSession.id }
+              : null;
             pendingMessageRef.current = msg;
+            onAccepted?.();
             return;
           }
 
+          onAccepted?.();
           await chatHandler.sendMessage(msg);
         } catch (error) {
           console.error('[ChatDrawer] send message failed:', error);
-          pendingMessageRef.current = msg;
+          if (!creativeMode) pendingMessageRef.current = msg;
+          return;
         }
       },
-      [activeSessionId, chatHandler, setAppState, updateActiveSessionId]
+      [
+        activeSessionId,
+        chatHandler,
+        creativeMode,
+        directorEngine,
+        isDirectorOwnerCurrent,
+        sessionModel,
+        sessionModelRef,
+        setAppState,
+        updateActiveSessionId,
+      ]
     );
 
     sendMessageRef.current = handleSendWrapper;
@@ -1339,12 +1541,9 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
         await chatStorageService.addMessage(workflowChatMsg);
 
         const session = await chatStorageService.getSession(targetSessionId);
-        const nextUpdatedAt = Date.now();
-        const nextMessageCount = (session?.messageCount || 0) + 2;
-        await chatStorageService.updateSession(targetSessionId, {
-          updatedAt: nextUpdatedAt,
-          messageCount: nextMessageCount,
-        });
+        // addMessage already persisted both increments.
+        const nextUpdatedAt = session?.updatedAt ?? Date.now();
+        const nextMessageCount = session?.messageCount ?? 2;
         setSessions((prev) =>
           prev.map((item) =>
             item.id === targetSessionId
@@ -1414,7 +1613,7 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
     }, []);
 
     const handleSubmitDrawerGeneration = useCallback(
-      async (message: Message) => {
+      async (message: Message, onAccepted: () => void) => {
         const textPart = message.parts.find((part) => part.type === 'text');
         const prompt =
           textPart && 'text' in textPart && typeof textPart.text === 'string'
@@ -1440,14 +1639,16 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
               },
             }));
 
-          await handleSendWrapper({
-            ...message,
-            parts: [...message.parts, ...referenceParts],
-          });
-          return;
+          return handleSendWrapper(
+            {
+              ...message,
+              parts: [...message.parts, ...referenceParts],
+            },
+            onAccepted
+          );
         }
 
-        await handleSendWrapper(message);
+        return handleSendWrapper(message, onAccepted);
       },
       [handleSendWrapper, implicitReferenceContent, replyTarget]
     );
@@ -1730,7 +1931,9 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
           setIsOpen(true);
           onOpenChange?.(true);
         },
-        close: () => {
+        close: (options) => {
+          if (options?.automatic && directorOwnerRef.current.creativeMode)
+            return;
           setIsOpen(false);
           onOpenChange?.(false);
         },
@@ -1943,36 +2146,32 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
       <>
         <ChatDrawerTrigger
           isOpen={isOpen}
-          onClick={handleToggle}
+          onClick={(event) => {
+            if (!isOpen || !event.detail || !dragged.current) handleToggle();
+          }}
+          resizeHandlers={isOpen ? resizeHandlers : undefined}
           drawerWidth={drawerWidth}
         />
 
         <div
           className={`chat-drawer ${ATTACHED_ELEMENT_CLASS_NAME} ${
             isOpen ? 'chat-drawer--open' : ''
-          } ${isDragging ? 'chat-drawer--dragging' : ''}`}
-          style={{ width: drawerWidth }}
+          } ${isDragging ? 'chat-drawer--dragging' : ''} ${
+            isMaximized ? 'chat-drawer--maximized' : ''
+          }`}
+          style={{
+            width: drawerWidth,
+            right: `min(var(--aitu-toolbar-right-dock-width, 0px), ${
+              viewportWidth - drawerWidth
+            }px)`,
+          }}
           data-testid="chat-drawer"
         >
           {/* 拖动调整宽度的手柄 */}
-          <div
-            ref={resizeHandleRef}
-            className="chat-drawer__resize-handle"
-            onMouseDown={handleResizeStart}
-          />
+          <div className="chat-drawer__resize-handle" {...resizeHandlers} />
           <div ref={domRef} className="chat-drawer__body">
             <div className="chat-drawer__header">
               <div className="chat-drawer__header-top">
-                <HoverTip content="关闭">
-                  <button
-                    className="chat-drawer__close-btn"
-                    data-track="chat_click_drawer_close"
-                    onClick={handleClose}
-                    aria-label="关闭对话"
-                  >
-                    <CloseIcon size={16} />
-                  </button>
-                </HoverTip>
                 {isEditingTitle ? (
                   <input
                     ref={titleInputRef}
@@ -1993,13 +2192,6 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
                     </h2>
                   </HoverTip>
                 )}
-              </div>
-              <div className="chat-drawer__header-bottom">
-                <ModelSelector
-                  value={sessionModel}
-                  valueRef={sessionModelRef}
-                  onChange={handleSessionModelChange}
-                />
                 <div className="chat-drawer__session-actions">
                   <HoverTip content="会话列表">
                     <button
@@ -2008,6 +2200,7 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
                         showSessions ? 'chat-drawer__close-btn--active' : ''
                       }`}
                       data-track="chat_click_sessions_toggle"
+                      disabled={restoringSessions}
                       onClick={handleToggleSessions}
                       aria-label="会话列表"
                     >
@@ -2018,13 +2211,69 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
                     <button
                       className="chat-drawer__close-btn"
                       data-track="chat_click_new_session"
+                      disabled={restoringSessions}
                       onClick={handleNewSession}
                       aria-label="新对话"
                     >
                       <AddIcon size={16} />
                     </button>
                   </HoverTip>
+                  <HoverTip
+                    content={isMaximized ? '还原侧栏宽度' : '最大化侧栏'}
+                  >
+                    <button
+                      type="button"
+                      className="chat-drawer__close-btn chat-drawer__maximize-btn"
+                      onClick={() => setMaximized((value) => !value)}
+                      aria-label={isMaximized ? '还原侧栏宽度' : '最大化侧栏'}
+                      aria-pressed={isMaximized}
+                    >
+                      {isMaximized ? (
+                        <Minimize2 size={16} />
+                      ) : (
+                        <Maximize2 size={16} />
+                      )}
+                    </button>
+                  </HoverTip>
+                  <HoverTip content="关闭">
+                    <button
+                      className="chat-drawer__close-btn"
+                      data-track="chat_click_drawer_close"
+                      onClick={handleClose}
+                      aria-label="关闭对话"
+                    >
+                      <CloseIcon size={16} />
+                    </button>
+                  </HoverTip>
                 </div>
+              </div>
+              <div
+                className="chat-drawer__mode-switch"
+                role="group"
+                aria-label="对话模式"
+              >
+                <button
+                  type="button"
+                  className={`chat-drawer__director-toggle ${
+                    !creativeMode ? 'chat-drawer__director-toggle--active' : ''
+                  }`}
+                  aria-pressed={!creativeMode}
+                  aria-label="切换到普通聊天"
+                  onClick={() => setCreativeMode(false)}
+                >
+                  聊天
+                </button>
+                <button
+                  type="button"
+                  className={`chat-drawer__director-toggle ${
+                    creativeMode ? 'chat-drawer__director-toggle--active' : ''
+                  }`}
+                  aria-pressed={creativeMode}
+                  aria-label="切换到画布创作模式"
+                  onClick={() => setCreativeMode(true)}
+                >
+                  画布创作
+                </button>
               </div>
             </div>
 
@@ -2056,33 +2305,183 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
                     retryingWorkflowId={retryingWorkflowId}
                     handleWorkflowReply={handleWorkflowReply}
                     handleWorkflowRetry={handleWorkflowRetry}
+                    emptyTitle={creativeMode ? '开始画布创作' : '开始对话'}
+                    emptyDescription={
+                      creativeMode
+                        ? '从一个想法开始，一起完成图片、分镜和文案。'
+                        : '从一个问题或灵感开始，和 AI 一起梳理思路。'
+                    }
+                    emptyIcon={
+                      creativeMode ? (
+                        <Sparkles size={22} strokeWidth={1.7} />
+                      ) : (
+                        <MessageCircle size={22} strokeWidth={1.7} />
+                      )
+                    }
+                    emptyActions={
+                      !restoringSessions ? (
+                        <div
+                          className="chat-empty__suggestions"
+                          role="group"
+                          aria-label={creativeMode ? '创作示例' : '对话示例'}
+                        >
+                          {(creativeMode
+                            ? CREATION_SUGGESTIONS
+                            : CHAT_SUGGESTIONS
+                          ).map(({ title, icon: Icon, prompt }) => (
+                            <button
+                              type="button"
+                              key={title}
+                              onClick={() => appendSuggestedPrompt(prompt)}
+                            >
+                              <span className="chat-empty__suggestion-icon">
+                                <Icon
+                                  size={17}
+                                  strokeWidth={1.7}
+                                  aria-hidden="true"
+                                />
+                              </span>
+                              <span className="chat-empty__suggestion-label">
+                                {title}
+                              </span>
+                              <ArrowUpRight
+                                className="chat-empty__suggestion-arrow"
+                                size={16}
+                                aria-hidden="true"
+                              />
+                            </button>
+                          ))}
+                          <span className="chat-empty__suggestion-note">
+                            点击示例填入输入框，编辑后再发送
+                          </span>
+                        </div>
+                      ) : undefined
+                    }
                   />
                 </Suspense>
               )}
 
-              <EnhancedChatInput
-                activeSessionId={activeSessionId}
-                selectedContent={selectedContent}
-                implicitReferenceContent={implicitReferenceContent}
-                implicitReferenceLabel={implicitReferenceLabel}
-                implicitReferencePinned={Boolean(replyTarget)}
-                onClearImplicitReference={
-                  replyTarget ? handleClearReplyTarget : undefined
-                }
-                onImplicitReferenceConsumed={
-                  replyTarget ? handleClearReplyTarget : undefined
-                }
-                generationState={currentSession?.generationState || null}
-                draftInput={currentSession?.draftInput || ''}
-                draftUploadedContent={
-                  currentSession?.draftUploadedContent || []
-                }
-                onGenerationStateChange={handleGenerationStateChange}
-                onDraftChange={handleDraftChange}
-                onSend={handleSubmitDrawerGeneration}
-                onGenerationSubmit={handleGenerationSubmit}
-                placeholder="继续描述要修改的内容..."
-              />
+              {creativeMode && (
+                <DirectorDrafts
+                  board={board}
+                  boardId={currentBoardId}
+                  sessionId={activeSessionId}
+                  engine={directorEngine}
+                  disabled={restoringSessions || chatHandler.isLoading}
+                />
+              )}
+              {creativeMode &&
+                (chatHandler.status === 'streaming' ||
+                  chatHandler.status === 'submitted') && (
+                  <button
+                    type="button"
+                    className="chat-drawer__stop"
+                    onClick={() => void chatHandler.stop()}
+                  >
+                    停止创作
+                  </button>
+                )}
+              <div className="chat-drawer__composer-dock">
+                {!creativeMode && (
+                  <div
+                    className="chat-drawer__routing"
+                    role="group"
+                    aria-label="对话模型设置"
+                  >
+                    <span className="chat-drawer__routing-label">对话模型</span>
+                    <ModelSelector
+                      value={sessionModel}
+                      valueRef={sessionModelRef}
+                      onChange={handleSessionModelChange}
+                    />
+                  </div>
+                )}
+                <EnhancedChatInput
+                  ref={composerRef}
+                  directorMode={creativeMode}
+                  directorControls={
+                    <div
+                      className="chat-drawer__routing"
+                      role="group"
+                      aria-label="对话模型设置"
+                    >
+                      <div className="chat-drawer__routing-engine">
+                        <div className="chat-drawer__engine">
+                          <select
+                            aria-label="创作引擎"
+                            value={directorEngine}
+                            onChange={(event) =>
+                              setDirectorEngine(
+                                event.target.value as 'provider' | 'codex'
+                              )
+                            }
+                          >
+                            <option value="provider">供应商模型</option>
+                            <option value="codex">本地 Codex</option>
+                          </select>
+                          <ChevronDown size={14} aria-hidden="true" />
+                        </div>
+                      </div>
+                      <div className="chat-drawer__routing-model">
+                        {directorEngine === 'codex' ? (
+                          directorIssue ? null : (
+                            <CodexConnection />
+                          )
+                        ) : (
+                          <ModelSelector
+                            value={sessionModel}
+                            valueRef={sessionModelRef}
+                            onChange={handleSessionModelChange}
+                          />
+                        )}
+                      </div>
+                    </div>
+                  }
+                  disabled={
+                    restoringSessions ||
+                    (creativeMode &&
+                      (chatHandler.status === 'streaming' ||
+                        chatHandler.status === 'submitted' ||
+                        chatHandler.isLoading))
+                  }
+                  activeSessionId={activeSessionId}
+                  selectedContent={selectedContent}
+                  implicitReferenceContent={implicitReferenceContent}
+                  implicitReferenceLabel={implicitReferenceLabel}
+                  implicitReferencePinned={Boolean(replyTarget)}
+                  onClearImplicitReference={
+                    replyTarget ? handleClearReplyTarget : undefined
+                  }
+                  onImplicitReferenceConsumed={
+                    replyTarget ? handleClearReplyTarget : undefined
+                  }
+                  generationState={currentSession?.generationState || null}
+                  draftInput={currentSession?.draftInput || ''}
+                  draftUploadedContent={
+                    currentSession?.draftUploadedContent || []
+                  }
+                  onGenerationStateChange={handleGenerationStateChange}
+                  onDraftChange={handleDraftChange}
+                  onSend={handleSubmitDrawerGeneration}
+                  onGenerationSubmit={handleGenerationSubmit}
+                  placeholder={
+                    restoringSessions
+                      ? '正在恢复会话…'
+                      : creativeMode
+                      ? '描述你的想法，让 AI 在画布上创作…'
+                      : '输入消息，与 AI 助手交流...'
+                  }
+                />
+                {creativeMode && (
+                  <p
+                    className="chat-drawer__composer-note"
+                    role={directorIssue ? 'alert' : undefined}
+                  >
+                    {directorIssue ||
+                      '图片、视频使用画布模型，确认草稿后再生成'}
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         </div>

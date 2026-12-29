@@ -24,7 +24,7 @@ beforeEach(() => {
         runtime.boards.set(id, { ...metadata, elements: [] });
     }
     storage.loadBoard.mockImplementation(async id => board(id));
-    storage.saveBoard.mockResolvedValue(undefined);
+    storage.saveBoard.mockImplementation(async (value: Board) => value);
 });
 
 describe('workspace full-board retention', () => {

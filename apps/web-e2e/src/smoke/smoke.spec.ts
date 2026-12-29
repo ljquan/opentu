@@ -6,6 +6,44 @@
 import { test, expect } from '../fixtures/test-base';
 
 test.describe('@smoke 核心功能验证', () => {
+  test('画布右键：可创建文字、图片和视频节点', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.drawnix')).toBeVisible({ timeout: 10000 });
+    const canvas = page.locator('.board-host-svg').first();
+    await expect(canvas).toBeVisible();
+    const bounds = await canvas.boundingBox();
+    expect(bounds).not.toBeNull();
+    await canvas.click({
+      button: 'right',
+      position: { x: Math.max(20, (bounds?.width || 100) / 2), y: Math.max(20, (bounds?.height || 100) / 2) },
+    });
+    const menu = page.locator('.canvas-create-menu');
+    await expect(menu).toBeVisible();
+    await expect(menu.getByRole('menuitem', { name: '文字' })).toBeVisible();
+    await expect(menu.getByRole('menuitem', { name: '图片' })).toBeVisible();
+    await expect(menu.getByRole('menuitem', { name: '视频' })).toBeVisible();
+    await menu.getByRole('menuitem', { name: '图片' }).click();
+    await expect(menu).toBeHidden();
+    await expect.poll(() => page.evaluate(() =>
+      Boolean((window as any).__drawnixBoard?.children?.some((element: any) =>
+        element.generationNode?.generationType === 'image'
+      ))
+    )).toBe(true);
+
+    await canvas.click({ button: 'right', position: { x: 80, y: 80 } });
+    await page.locator('.canvas-create-menu').getByRole('menuitem', { name: '视频' }).click();
+    await expect.poll(() => page.evaluate(() =>
+      Boolean((window as any).__drawnixBoard?.children?.some((element: any) =>
+        element.generationNode?.generationType === 'video'
+      ))
+    )).toBe(true);
+
+    await canvas.click({ button: 'right', position: { x: 120, y: 120 } });
+    await page.locator('.canvas-create-menu').getByRole('menuitem', { name: '文字' }).click();
+    await expect(page.locator('[contenteditable="true"]')).toBeVisible();
+    await page.keyboard.press('Escape');
+  });
+
   /**
    * 测试1：主画布所有组件和交互
    */

@@ -150,14 +150,17 @@ const record: ComicRecord = {
   ],
 };
 
+// Keep the response body in the same DOM realm as FileReader.
+function imageResponse(type: string) {
+  return { ok: true, status: 200, headers: new Headers({ 'content-type': type }),
+    blob: async () => new Blob(['image'], { type }) };
+}
+
 function mockFetchImages() {
   const calls: string[] = [];
   global.fetch = vi.fn(async (input: RequestInfo | URL) => {
     calls.push(String(input));
-    return new Response(new Blob(['image'], { type: 'image/png' }), {
-      status: 200,
-      headers: { 'content-type': 'image/png' },
-    });
+    return imageResponse('image/png');
   }) as unknown as typeof fetch;
   return calls;
 }
@@ -399,10 +402,7 @@ describe('comic export service pure helpers', () => {
       activeFetchCounts.push(activeFetches);
       await Promise.resolve();
       activeFetches -= 1;
-      return new Response(new Blob(['image'], { type: 'image/jpeg' }), {
-        status: 200,
-        headers: { 'content-type': 'image/jpeg' },
-      });
+      return imageResponse('image/jpeg');
     }) as unknown as typeof fetch;
 
     await exportComicAsPdf(record, {

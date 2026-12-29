@@ -38,21 +38,19 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('Suno music tool parameter submission', () => {
-  it.each(['suno/create-voice', 'suno/add-instrumental', 'suno/add-vocals'])('disables a saved excluded model %s and hides its parameters', (model) => {
+  it.each(['suno/create-voice', 'suno/add-instrumental', 'suno/add-vocals'])('enables catalogued action %s with its parameters', (model) => {
     show(model);
-    const option = screen.getByRole('option', { name: /未开放/ }) as HTMLOptionElement;
-    expect(option.disabled).toBe(true);
-    expect(screen.queryByRole('textbox', { name: '音频地址' })).toBeNull();
+    const selector = screen.getByRole('combobox', { name: '制作动作' }) as HTMLSelectElement;
+    expect(Array.from(selector.options).some((option) => option.value === model)).toBe(true);
     const submit = document.querySelector('button[type="submit"]') as HTMLButtonElement;
-    expect(submit.disabled).toBe(true); fireEvent.click(submit);
-    expect(createTask).not.toHaveBeenCalled();
+    expect(submit.disabled).toBe(false);
   });
-  it('omits excluded models from available actions and result follow-ups', () => {
+  it('shows catalogued models in available actions and result follow-ups', () => {
     show('suno/music', { sunoV2Results: result({ id: 'music', kind: 'music_id', profileId: 'p' }) });
     const selector = screen.getByRole('combobox', { name: '制作动作' }) as HTMLSelectElement;
-    for (const id of ['suno/create-voice', 'suno/add-instrumental', 'suno/add-vocals']) expect(Array.from(selector.options).map((option) => option.value)).not.toContain(id);
-    expect(screen.queryByRole('button', { name: '添加伴奏' })).toBeNull();
-    expect(screen.queryByRole('button', { name: '添加人声' })).toBeNull();
+    for (const id of ['suno/create-voice', 'suno/add-instrumental', 'suno/add-vocals']) expect(Array.from(selector.options).map((option) => option.value)).toContain(id);
+    expect(screen.getByRole('button', { name: '为人声配乐' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '为伴奏配唱' })).toBeTruthy();
   });
 
   it('preserves newlines while entering training URLs and submits a trimmed array', async () => {

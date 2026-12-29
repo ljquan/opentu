@@ -334,18 +334,16 @@ describe('ModelDropdown', () => {
     expect(onSelect).toHaveBeenCalledWith('suno_act_mp4', { profileId: 'tuzi-provider', modelId: 'suno_act_mp4' });
   });
 
-  it('hides the three excluded v2 models and keeps inspected entries disabled', () => {
+  it('shows catalogued v2 models as selectable actions', () => {
     enableMenuLayout(); const onSelect = vi.fn();
     const ids = ['suno/create-voice', 'suno/add-instrumental', 'suno/add-vocals'];
     const models = [...ids, 'suno/music'].map((id) => ({ ...baseModel, id, label: id, type: 'audio' as const, vendor: ModelVendor.SUNO, selectionKey: `tuzi-provider::${id}` }));
     render(<ModelDropdown selectedModel="suno/music" models={models} onSelect={onSelect} isOpen />);
-    for (const id of ids) expect(screen.queryByRole('option', { name: new RegExp(id) })).toBeNull();
-    fireEvent.click(screen.getByRole('checkbox', { name: '显示未接入的 Suno 入口（3）' }));
     for (const id of ids) {
       const option = screen.getByRole('option', { name: new RegExp(id) });
-      expect(option.getAttribute('aria-disabled')).toBe('true'); fireEvent.click(option);
+      expect(option.getAttribute('aria-disabled')).not.toBe('true'); fireEvent.click(option);
     }
-    expect(onSelect).not.toHaveBeenCalled();
+    expect(onSelect).toHaveBeenCalledTimes(3);
   });
 
   it('shows the Tuzi add-group action and opens group management', async () => {

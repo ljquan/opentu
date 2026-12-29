@@ -228,7 +228,13 @@ function buildFrontendSoraMetadata(
   }
 
   return {
-    allowedDurations: staticMetadata.allowedDurations,
+    // Runtime video defaults contain only one duration. The web selector
+    // advertises the full set for the two configurable Sora models.
+    allowedDurations: modelId && supportsSoraFrontendMode(modelId)
+      ? getCompatibleParams(modelId.toLowerCase())
+          .find(param => param.id === 'duration')?.options?.map(option => String(option.value))
+          ?? staticMetadata.allowedDurations
+      : staticMetadata.allowedDurations,
     defaultDuration: staticMetadata.defaultDuration,
     durationMode: staticMetadata.durationMode,
     durationField: staticMetadata.durationField,

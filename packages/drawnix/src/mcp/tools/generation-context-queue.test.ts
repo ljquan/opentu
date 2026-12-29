@@ -291,10 +291,14 @@ describe('generation queue context passthrough', () => {
     expect(createdTasks).toHaveLength(0);
   });
 
-  it.each(['suno/create-voice', 'suno/add-instrumental', 'suno/add-vocals'])('does not queue excluded v2 model %s', async (model) => {
+  it.each([
+    ['suno/create-voice', { audio_url: 'https://cdn.test/voice.wav' }, []],
+    ['suno/add-instrumental', { custom: true, music_id: 'm' }, [{ id: 'm', kind: 'music_id', profileId: 'p' }]],
+    ['suno/add-vocals', { custom: true, music_id: 'm' }, [{ id: 'm', kind: 'music_id', profileId: 'p' }]],
+  ])('queues catalogued v2 model %s', async (model, sunoV2Body, sunoV2Resources) => {
     const { generateAudio } = await import('./audio-generation');
-    expect((await generateAudio({ prompt: '', model, params: { sunoV2Body: {} } }, { mode: 'queue' })).success).toBe(false);
-    expect(createdTasks).toHaveLength(0);
+    expect((await generateAudio({ prompt: '', model, params: { sunoV2Body, sunoV2Resources } }, { mode: 'queue' })).success).toBe(true);
+    expect(createdTasks).toHaveLength(1);
   });
 
   it('does not replace a missing native music prompt with an action label without an explicit body', async () => {

@@ -690,10 +690,14 @@ describe('workflow-converter', () => {
     });
 
     describe('音频生成场景', () => {
-      it.each(['suno/create-voice', 'suno/add-instrumental', 'suno/add-vocals'])('rejects excluded v2 model %s before building a workflow', (modelId) => {
+      it.each([
+        ['suno/create-voice', { sunoV2Body: { audio_url: 'https://cdn.test/voice.wav' } }],
+        ['suno/add-instrumental', { sunoV2Body: { custom: true, music_id: 'm' }, sunoV2Resources: [{ id: 'm', kind: 'music_id', profileId: 'p' }] }],
+        ['suno/add-vocals', { sunoV2Body: { custom: true, music_id: 'm' }, sunoV2Resources: [{ id: 'm', kind: 'music_id', profileId: 'p' }] }],
+      ])('builds a workflow for catalogued action %s', (modelId, params) => {
         expect(() => convertDirectGenerationToWorkflow(createMockParams({
-          generationType: 'audio', modelId, prompt: 'test', extraParams: { sunoV2Body: {} },
-        }))).toThrow('不可用');
+          generationType: 'audio', modelId, prompt: 'test', extraParams: params,
+        }))).not.toThrow();
       });
       it('forwards native v2 bodies without legacy Markdown transformation', () => {
         const sunoV2Body = { custom: true, instrumental: false, prompt: '[Verse]\nHello', duration: 10 };

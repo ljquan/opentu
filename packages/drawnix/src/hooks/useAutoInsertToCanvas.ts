@@ -163,6 +163,7 @@ function shouldInsertPromptWithResult(
 
 const activeInsertionTaskIds = new Set<string>();
 const recentlyInsertedTaskIds = new Map<string, true>();
+const claimedInsertionTaskIds = new Set<string>();
 const RECENT_INSERTED_TASK_LIMIT = STORAGE_LIMITS.MAX_RETAINED_TASKS;
 
 function rememberInsertedTask(taskId: string): void {
@@ -262,6 +263,13 @@ function reserveTaskInsertion(taskId: string): void {
 function releaseTaskInsertion(taskId: string): void {
   activeInsertionTaskIds.delete(taskId);
   recentlyInsertedTaskIds.delete(taskId);
+  if (claimedInsertionTaskIds.delete(taskId)) {
+    void getTaskQueueService()
+      .releaseCanvasInsertion?.(taskId)
+      .catch((error) => {
+        console.warn('[AutoInsert] Failed to release insertion claim:', error);
+      });
+  }
 }
 
 function finalizeTaskInsertion(
@@ -273,6 +281,7 @@ function finalizeTaskInsertion(
     return false;
   }
   activeInsertionTaskIds.delete(task.id);
+  claimedInsertionTaskIds.delete(task.id);
   rememberInsertedTask(task.id);
   getTaskQueueService().markAsInserted(task.id, 'auto_insert');
   return true;
@@ -1525,6 +1534,23 @@ export function useAutoInsertToCanvas(
           const existing = pendingMap.get(promptKey) || [];
           pendingMap.set(promptKey, [...deferredInserts, ...existing]);
         }
+
+        // Claim the persisted insertion slot before touching the canvas. This
+        // prevents two tabs from inserting the same completed task twice.
+        const claimedInserts: PendingInsert[] = [];
+        for (const pendingInsert of inserts) {
+          const claimed = await getTaskQueueService().claimCanvasInsertion?.(
+            pendingInsert.task.id
+          );
+          if (claimed === false) {
+            releaseTaskInsertion(pendingInsert.task.id);
+            continue;
+          }
+          claimedInsertionTaskIds.add(pendingInsert.task.id);
+          claimedInserts.push(pendingInsert);
+        }
+        inserts.splice(0, inserts.length, ...claimedInserts);
+        if (inserts.length === 0) continue promptGroupLoop;
 
         // console.log(`[AutoInsert] Processing prompt group "${promptKey.substring(0, 30)}..." with ${inserts.length} tasks`);
 
@@ -3420,6 +3446,7 @@ export function useAutoInsertToCanvas(
 export function clearInsertedTaskIds(): void {
   activeInsertionTaskIds.clear();
   recentlyInsertedTaskIds.clear();
+  claimedInsertionTaskIds.clear();
 }
 
 export default useAutoInsertToCanvas;

@@ -18,6 +18,15 @@ import type {
   TuziPricingApiResponse,
 } from '../model-pricing-types';
 
+// Keep settings initialization and background IndexedDB writes off the
+// fake clock used to verify pricing request timeouts and cleanup.
+vi.mock('../settings-manager', () => ({
+  providerPricingCacheSettings: {
+    get: () => [],
+    update: async () => undefined,
+  },
+}));
+
 describe('model-pricing-service', () => {
   afterEach(() => {
     vi.useRealTimers();

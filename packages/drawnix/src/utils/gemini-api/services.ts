@@ -702,7 +702,8 @@ export async function sendChatWithGemini(
   onChunk?: (content: string) => void,
   signal?: AbortSignal,
   temporaryModel?: string | ModelRef | null,
-  logMeta?: SendChatLogMeta
+  logMeta?: SendChatLogMeta,
+  responseFormat?: 'json_object'
 ): Promise<GeminiResponse> {
   // 等待设置管理器初始化完成
   const t0 = Date.now();
@@ -749,7 +750,11 @@ export async function sendChatWithGemini(
         signal
       );
     } else {
-      response = await callApiWithRetry(validatedConfig, messages, signal);
+      response = await callApiWithRetry(
+        responseFormat ? { ...validatedConfig, responseFormat } : validatedConfig,
+        messages,
+        signal
+      );
       resultText = response.choices?.[0]?.message?.content || '';
     }
 

@@ -234,5 +234,25 @@ export function useGenerationNodeDraft(
       ),
     });
   };
-  return { activeId, activeRef: active, rect, end, setRole, missingReferences };
+  // Model controls can fill display defaults after the loaded value renders.
+  // Treat that as hydration, just like the initial load, so merely opening a
+  // card does not add an undo step. A later user edit still saves the full value.
+  const acceptEditorNormalization = (normalized: GenerationNodeData) => {
+    const session = active.current;
+    if (
+      !session || loading.current || session.board !== boardRef.current ||
+      session.boardId !== latestBoardId.current
+    ) return;
+    const node = session.board.children.find((el) => el.id === session.id);
+    if (
+      !isGenerationNode(node) ||
+      JSON.stringify(node.generationNode) !== JSON.stringify(session.data) ||
+      JSON.stringify(editorRef.current.read()) !== lastEditorValue.current
+    ) return;
+    lastEditorValue.current = JSON.stringify(normalized);
+  };
+  return {
+    activeId, activeRef: active, rect, end, setRole, missingReferences,
+    acceptEditorNormalization,
+  };
 }

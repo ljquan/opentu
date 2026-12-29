@@ -46,6 +46,9 @@ class WorkspaceService {
   private boardMetadata: Map<string, BoardMetadata> = new Map();
   /** 存储已加载完整数据的画板（含 elements），按需加载 */
   private loadedBoards: Map<string, Board> = new Map();
+  /** Last local snapshot used as the three-way merge base for board saves. */
+  private boardElementSnapshots: Map<string, Board['elements']> = new Map();
+  private boardSaveChains: Map<string, Promise<void>> = new Map();
   private unsavedBoards: Map<string, object> = new Map();
   /** @deprecated 保留用于向后兼容，实际使用 boardMetadata */
   private boards: Map<string, Board> = new Map();
@@ -296,12 +299,7 @@ class WorkspaceService {
     const boards = this.getBoardsInFolder(id);
     if (boards.length > 0) {
       await Promise.all(boards.map(async board => {
-        // 同步删除所有相关的 Map
-        this.boards.delete(board.id);
-        this.boardMetadata.delete(board.id);
-        this.loadedBoards.delete(board.id);
-        this.unsavedBoards.delete(board.id);
-        await workspaceStorageService.deleteBoard(board.id);
+        await this.removeLocalBoard(board.id);
         this.emit('boardDeleted', board);
       }));
     }
@@ -543,12 +541,19 @@ class WorkspaceService {
       this.saveState();
     }
 
+    await this.removeLocalBoard(id);
+    this.emit('boardDeleted', board);
+  }
+
+  private async removeLocalBoard(id: string): Promise<void> {
+    // Stop accepting edits before waiting for any writes already in flight.
     this.boards.delete(id);
     this.boardMetadata.delete(id);
     this.loadedBoards.delete(id);
+    this.boardElementSnapshots.delete(id);
     this.unsavedBoards.delete(id);
+    await this.boardSaveChains.get(id)?.catch(() => undefined);
     await workspaceStorageService.deleteBoard(id);
-    this.emit('boardDeleted', board);
   }
 
   async moveBoard(
@@ -878,9 +883,9 @@ class WorkspaceService {
       this.trimLoadedBoards(boardId);
     }
 
-    // Save current board before switching
-    if (this.state.currentBoardId && this.state.currentBoardId !== boardId) {
-      // Current board data should be saved by the caller before switching
+    // A cached merged board is now actually visible to this writer.
+    if (!this.unsavedBoards.has(boardId)) {
+      this.boardElementSnapshots.set(boardId, board.elements);
     }
 
     this.state.currentBoardId = boardId;
@@ -920,6 +925,7 @@ class WorkspaceService {
     
     // Update cache
     this.loadedBoards.set(boardId, board);
+    this.boardElementSnapshots.set(boardId, board.elements);
     this.boards.set(boardId, board);
     this.unsavedBoards.delete(boardId);
     this.trimLoadedBoards(boardId);
@@ -940,36 +946,51 @@ class WorkspaceService {
   }
 
   async saveBoard(boardId: string, data: BoardChangeData): Promise<void> {
-    // 优先从已加载的画板获取
-    const board = this.loadedBoards.get(boardId) || this.boards.get(boardId);
-    if (!board) throw new Error(`Board ${boardId} not found`);
-
-    board.elements = data.children;
-    board.viewport = data.viewport;
-    board.theme = data.theme;
-    board.updatedAt = Date.now();
-
-    // 更新所有相关的 Map
+    const cached = this.loadedBoards.get(boardId) || this.boards.get(boardId);
+    if (!cached) throw new Error(`Board ${boardId} not found`);
+    if (!this.boardElementSnapshots.has(boardId)) {
+      this.boardElementSnapshots.set(boardId, cached.elements);
+    }
+    const board: Board = {
+      ...cached,
+      elements: data.children || [],
+      viewport: data.viewport,
+      theme: data.theme,
+      updatedAt: Date.now(),
+    };
     this.loadedBoards.set(boardId, board);
     this.boards.set(boardId, board);
-    
-    // 更新元数据
     const metadata = this.boardMetadata.get(boardId);
     if (metadata) {
       metadata.viewport = data.viewport;
       metadata.theme = data.theme;
       metadata.updatedAt = board.updatedAt;
     }
-
     const saveToken = {};
     this.unsavedBoards.set(boardId, saveToken);
-    await workspaceStorageService.saveBoard(board);
-    if (this.unsavedBoards.get(boardId) === saveToken) this.unsavedBoards.delete(boardId);
-    this.trimLoadedBoards(boardId);
-    
-    // 触发 boardUpdated 事件，让同步引擎感知变更
-    // 注意：之前这里没有 emit，导致画布变更不会触发自动同步
-    this.emit('boardUpdated', board);
+    const previous = this.boardSaveChains.get(boardId) || Promise.resolve();
+    const save = previous.catch(() => undefined).then(async () => {
+      // Advance the local writer baseline only after a successful durable save.
+      // Read it inside the chain so queued edits use the last successful write.
+      const base = this.boardElementSnapshots.get(boardId);
+      if (!base || !this.unsavedBoards.has(boardId)) return;
+      const mergedBoard = await workspaceStorageService.saveBoard(board, { mergeBase: base });
+      if (!mergedBoard || !this.unsavedBoards.has(boardId)) return;
+      // Remote additions are absent from this tab's canvas until it reloads.
+      // Keeping them out of the writer baseline prevents accidental deletion.
+      this.boardElementSnapshots.set(boardId, board.elements);
+      if (this.unsavedBoards.get(boardId) === saveToken) {
+        this.loadedBoards.set(boardId, mergedBoard);
+        this.boards.set(boardId, mergedBoard);
+        this.unsavedBoards.delete(boardId);
+        this.trimLoadedBoards(boardId);
+        this.emit('boardUpdated', mergedBoard);
+      }
+    });
+    this.boardSaveChains.set(boardId, save);
+    try { await save; } finally {
+      if (this.boardSaveChains.get(boardId) === save) this.boardSaveChains.delete(boardId);
+    }
   }
 
   /**
@@ -1279,6 +1300,7 @@ class WorkspaceService {
       if (this.loadedBoards.size <= 3) break;
       if (id === protectedId || id === this.state.currentBoardId || this.unsavedBoards.has(id)) continue;
       this.loadedBoards.delete(id);
+      this.boardElementSnapshots.delete(id);
       const metadata = this.boardMetadata.get(id);
       if (metadata) this.boards.set(id, { ...metadata, elements: [] } as Board);
     }
@@ -1318,6 +1340,7 @@ class WorkspaceService {
       this.boardMetadata = new Map(boardMetadata.map((b) => [b.id, b]));
       // 清空已加载的画板缓存，下次访问时重新加载
       this.loadedBoards.clear();
+      this.boardElementSnapshots.clear();
       this.unsavedBoards.clear();
       // 向后兼容
       this.boards = new Map(boardMetadata.map((b) => [b.id, { ...b, elements: [] } as Board]));

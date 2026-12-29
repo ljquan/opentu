@@ -30,6 +30,7 @@ export interface VirtualTaskListProps {
   onRetry?: (taskId: string) => void;
   onDelete?: (taskId: string) => void;
   onDownload?: (taskId: string) => void;
+  onSubmitToGallery?: (taskId: string) => void;
   onInsert?: (taskId: string) => void;
   onCopy?: (taskId: string) => void;
   onEdit?: (taskId: string) => void;
@@ -72,6 +73,7 @@ export const VirtualTaskList: React.FC<VirtualTaskListProps> = ({
   onRetry,
   onDelete,
   onDownload,
+  onSubmitToGallery,
   onInsert,
   onCopy,
   onEdit,
@@ -360,6 +362,7 @@ export const VirtualTaskList: React.FC<VirtualTaskListProps> = ({
               onRetry={onRetry}
               onDelete={onDelete}
               onDownload={onDownload}
+              onSubmitToGallery={onSubmitToGallery}
               onInsert={onInsert}
               onEdit={onEdit}
               onRegenerate={onRegenerate}
@@ -447,6 +450,7 @@ export const VirtualTaskList: React.FC<VirtualTaskListProps> = ({
                   onRetry={onRetry}
                   onDelete={onDelete}
                   onDownload={onDownload}
+                  onSubmitToGallery={onSubmitToGallery}
                   onInsert={onInsert}
                   onCopy={onCopy}
                   onEdit={onEdit}

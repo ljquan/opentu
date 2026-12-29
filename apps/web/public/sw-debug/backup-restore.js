@@ -71,7 +71,7 @@ async function performRestore(file) {
 
   try {
     updateProgress(5, '正在读取 ZIP 文件...');
-    const zip = await JSZip.loadAsync(file);
+    const zip = await window.JSZip.loadAsync(file);
 
     // 读取并验证 manifest
     const manifestFile = zip.file('manifest.json');

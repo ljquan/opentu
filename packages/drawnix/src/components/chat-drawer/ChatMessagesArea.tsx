@@ -25,6 +25,10 @@ interface ChatMessagesAreaProps {
     workflow: WorkflowMessageData,
     stepIndex: number
   ) => void;
+  emptyTitle?: string;
+  emptyDescription?: string;
+  emptyIcon?: React.ReactNode;
+  emptyActions?: React.ReactNode;
   className?: string;
 }
 
@@ -34,6 +38,10 @@ export const ChatMessagesArea: React.FC<ChatMessagesAreaProps> = ({
   retryingWorkflowId,
   handleWorkflowReply,
   handleWorkflowRetry,
+  emptyTitle = '开始对话',
+  emptyDescription = '输入消息与AI助手交流',
+  emptyIcon,
+  emptyActions,
   className = 'chat-section',
 }) => {
   const [previewVisible, setPreviewVisible] = useState(false);
@@ -93,7 +101,9 @@ export const ChatMessagesArea: React.FC<ChatMessagesAreaProps> = ({
   return (
     <div className={className}>
       <div className="chat-messages">
-        <div className="chat-messages-list">
+        <div
+          className={showEmpty ? 'chat-messages-list chat-messages-list--empty' : 'chat-messages-list'}
+        >
           {handler.messages.map((message, index) => {
             // 检查是否为工作流消息
             const workflowMsgId = isWorkflowMessage(message);
@@ -170,9 +180,11 @@ export const ChatMessagesArea: React.FC<ChatMessagesAreaProps> = ({
             </div>
           )}
           {showEmpty && (
-            <div className="chat-empty">
-              <h3>开始对话</h3>
-              <p>输入消息与AI助手交流</p>
+            <div className={emptyActions ? 'chat-empty chat-empty--guided' : 'chat-empty'}>
+              {emptyIcon && <div className="chat-empty__icon" aria-hidden="true">{emptyIcon}</div>}
+              <h3>{emptyTitle}</h3>
+              <p>{emptyDescription}</p>
+              {emptyActions}
             </div>
           )}
         </div>

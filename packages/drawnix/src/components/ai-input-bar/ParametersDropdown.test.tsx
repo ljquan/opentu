@@ -208,11 +208,13 @@ describe('Suno v2 parameter controls', () => {
     expect(onParamChange).toHaveBeenCalledWith('audio_urls', urls, { keepOpen: true });
     expect(screen.queryByRole('listbox', { name: '音频地址列表' })).toBeNull();
   });
-  it.each(['suno/create-voice', 'suno/add-instrumental', 'suno/add-vocals'])('does not expose callable parameters for %s', (modelId) => {
+  it.each([
+    ['suno/create-voice', '音频地址'],
+    ['suno/add-instrumental', '源曲目'],
+    ['suno/add-vocals', '源曲目'],
+  ])('exposes the catalogued parameter for %s', (modelId, expectedLabel) => {
     render(<ParametersDropdown isOpen modelId={modelId} selectedParams={{}} onParamChange={vi.fn()} />);
-    expect(screen.queryByRole('textbox', { name: '音频地址' })).toBeNull();
-    expect(screen.queryByText('源曲目')).toBeNull();
-    expect(screen.queryByText('模型版本')).toBeNull();
+    expect(screen.getByLabelText(expectedLabel)).toBeTruthy();
   });
   it('selects public resources and multiple export formats', () => {
     const onParamChange = vi.fn();

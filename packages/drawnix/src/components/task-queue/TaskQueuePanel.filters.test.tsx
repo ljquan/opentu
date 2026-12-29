@@ -85,6 +85,8 @@ exports.Panel = function Panel({ tasks }) {
   const handleUpgradeTo2K = noop;
   const handlePreviewOpen = noop;
   const handleExtractCharacter = noop;
+  const galleryAccess = null;
+  const handleSubmitToGallery = noop;
   ${declarations.join('\n')}
   return <>{filterSection}{${listExpression}}</>;
 };`, {

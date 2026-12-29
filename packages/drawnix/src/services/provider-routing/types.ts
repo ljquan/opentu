@@ -24,7 +24,7 @@ export type ProviderProtocol =
   | 'seedance.task'
   | 'happyhorse.video'
   | 'tuzi.ppt-explainer'
-  | (string & {});
+  | (string & Record<never, never>);
 
 export type ProviderBindingConfidence = 'high' | 'medium' | 'low';
 

@@ -182,6 +182,23 @@ describe('canvas insertion result ids', () => {
     setCanvasBoard(null);
   });
 
+  it('does not commit a delayed image after the caller aborts', async () => {
+    const { canvasInsertionTool, setCanvasBoard } = await import('./canvas-insertion');
+    const board = createBoard([]);
+    setCanvasBoard(board, 'abort-board');
+    const controller = new AbortController();
+    const insertion = canvasInsertionTool.execute({
+      items: [{ type: 'image', content: 'aborted-image', dimensions: { width: 100, height: 100 } }],
+      startPoint: [0, 0],
+    }, { signal: controller.signal });
+    await vi.waitFor(() => expect(pendingImageInsertions.has('aborted-image')).toBe(true));
+    controller.abort();
+    pendingImageInsertions.get('aborted-image')?.();
+    await expect(insertion).resolves.toMatchObject({ success: false });
+    expect(board.children).toEqual([]);
+    setCanvasBoard(null);
+  });
+
   it('keeps the real board unchanged when a prepared batch loses its binding', async () => {
     const { canvasInsertionTool, setCanvasBoard } = await import(
       './canvas-insertion'

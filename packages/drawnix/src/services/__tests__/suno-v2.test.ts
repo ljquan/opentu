@@ -22,12 +22,12 @@ describe('suno v2 protocol', () => {
 
   it('rejects unknown actions instead of inventing a contract', () => {
     expect(() => assertSunoV2Action('suno/not-a-real-action')).toThrow('不可用');
-    expect(SUNO_V2_ACTIONS.filter((action) => action.supported)).toHaveLength(24);
+    expect(SUNO_V2_ACTIONS.filter((action) => action.supported)).toHaveLength(27);
   });
 
-  it('blocks new voice cloning but preserves historical persona results without audio', () => {
+  it('supports voice cloning and preserves persona results without audio', () => {
     const params = { model: 'suno/create-voice', prompt: '', params: { sunoV2Body: { audio_url: 'https://cdn.test/voice.wav' } } };
-    expect(() => buildSunoV2Body(params, 'p')).toThrow('不可用');
+    expect(buildSunoV2Body(params, 'p')).toEqual({ audio_url: 'https://cdn.test/voice.wav' });
     const response = normalizeSunoV2Response({ code: 'success', data: {
       task_id: 'voice-task', action: 'create-voice', status: 'SUCCESS', persona_id: 'public-persona',
     } }, '', 'p');

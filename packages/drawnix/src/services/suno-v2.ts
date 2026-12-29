@@ -21,13 +21,10 @@ export interface SunoV2Field {
   items?: { type: string };
 }
 
-// A documented action does not establish a currently available Tuzi model.
-// These models are explicitly excluded from this integration.
-const UNAVAILABLE_V2_ACTIONS = new Set(['create-voice', 'add-instrumental', 'add-vocals']);
-
 export const SUNO_V2_ACTIONS = catalog.actions.map((action) => ({
   ...action,
-  supported: !UNAVAILABLE_V2_ACTIONS.has(action.action),
+  // Catalogued Tuzi v2 actions share the existing submit/fetch protocol.
+  supported: true,
 }));
 
 export function isSunoV2Model(model?: string | null): boolean {

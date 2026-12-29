@@ -21,7 +21,7 @@ export interface AIInputPrefillImage {
   maskImage?: string;
 }
 
-export type AIInputPrefillSource = 'canvas-toolbar' | 'task-queue' | 'dialog';
+export type AIInputPrefillSource = 'canvas-toolbar' | 'task-queue' | 'dialog' | 'tuzi-gallery';
 
 export interface AIInputPrefillEventDetail {
   /** Restoring original inputs must not inherit the currently selected output. */

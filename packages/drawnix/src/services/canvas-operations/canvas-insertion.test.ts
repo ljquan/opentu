@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RectangleClient, type PlaitBoard } from '@plait/core';
+import {
+  executeCanvasInsertion,
+  insertAIFlow,
+  insertImageGroup,
+} from './canvas-insertion';
 
 const mocks = vi.hoisted(() => ({
   insertImageFromUrl: vi.fn(),
@@ -13,6 +18,7 @@ const mocks = vi.hoisted(() => ({
   loadImage: vi.fn(),
   buildImage: vi.fn(),
   canvasBoard: null as PlaitBoard | null,
+  canvasBinding: null as { board: PlaitBoard; boardId: string } | null,
 }));
 
 vi.mock('@plait/core', async (importOriginal) => {
@@ -117,14 +123,9 @@ vi.mock('../../utils/svg-utils', () => ({
 
 vi.mock('./canvas-board-ref', () => ({
   getCanvasBoard: vi.fn(() => mocks.canvasBoard),
+  getCanvasBoardBinding: vi.fn(() => mocks.canvasBinding),
   setCanvasBoard: vi.fn(),
 }));
-
-import {
-  executeCanvasInsertion,
-  insertAIFlow,
-  insertImageGroup,
-} from './canvas-insertion';
 
 function createBoard(): PlaitBoard {
   return { children: [] } as unknown as PlaitBoard;
@@ -142,6 +143,7 @@ describe('canvas insertion service metadata binding', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.canvasBoard = null;
+    mocks.canvasBinding = null;
     vi.stubGlobal(
       'requestAnimationFrame',
       vi.fn((callback: FrameRequestCallback) => {
@@ -230,6 +232,43 @@ describe('canvas insertion service metadata binding', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it('does not insert text when the caller is already aborted', async () => {
+    const board = createBoard();
+    const controller = new AbortController();
+    controller.abort();
+    const result = await executeCanvasInsertion({
+      board, signal: controller.signal,
+      items: [{ type: 'text', content: 'must not appear' }],
+      startPoint: [100, 100],
+    });
+    expect(result.success).toBe(false);
+    expect(mocks.insertText).not.toHaveBeenCalled();
+    expect(board.children).toEqual([]);
+  });
+
+  it('keeps the generated-result board guard when a caller also supplies a signal', async () => {
+    const board = createBoard();
+    mocks.canvasBinding = { board, boardId: 'first' };
+    const load = deferred<void>();
+    mocks.insertImageFromUrl.mockImplementationOnce(async (stagingBoard: PlaitBoard) => {
+      await load.promise;
+      stagingBoard.children.push({ id: 'late-result', type: 'image' });
+      return 'late-result';
+    });
+    const pending = executeCanvasInsertion({
+      board, signal: new AbortController().signal, imageInsertionPolicy: 'generated-result',
+      startPoint: [100, 100],
+      items: ['first.png', 'second.png'].map(content => ({
+        type: 'image' as const, content, dimensions: { width: 100, height: 100 },
+      })),
+    });
+    await vi.waitFor(() => expect(mocks.insertImageFromUrl).toHaveBeenCalled());
+    mocks.canvasBinding = { board, boardId: 'second' };
+    load.resolve();
+    await expect(pending).resolves.toMatchObject({ success: false });
+    expect(board.children).toEqual([]);
   });
 
   it('places local outputs around images and active task cards without moving existing content', async () => {

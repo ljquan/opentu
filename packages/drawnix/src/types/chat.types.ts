@@ -166,6 +166,8 @@ export interface WorkflowMessageData {
 
 /** 对话消息接口 */
 export interface ChatMessage {
+  /** Historical summary only. Missing on ordinary and pre-director messages. */
+  director?: import('../services/canvas-director/history').DirectorHistory;
   id: string;
   sessionId: string;
   role: MessageRole;
@@ -243,6 +245,8 @@ export interface StreamEvent {
 export interface ChatDrawerProps {
   defaultOpen?: boolean;
   onOpenChange?: (isOpen: boolean) => void;
+  /** Stable workspace board identity used to reject stale creative writes. */
+  currentBoardId?: string | null;
 }
 
 /** 选中的内容项 */
@@ -353,7 +357,7 @@ export interface ChatDrawerRef {
   /** 打开抽屉 */
   open: () => void;
   /** 关闭抽屉 */
-  close: () => void;
+  close: (options?: { automatic?: boolean }) => void;
   /** 切换抽屉状态 */
   toggle: () => void;
   /** 打开抽屉并发送消息 */

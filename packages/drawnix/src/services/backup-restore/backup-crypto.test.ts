@@ -1,3 +1,5 @@
+// @vitest-environment node
+// Keep Web Crypto and BufferSource objects in the same Node.js realm.
 import { describe, expect, it, vi } from 'vitest';
 import { decryptBackupJson, encryptBackupJson } from './backup-crypto';
 

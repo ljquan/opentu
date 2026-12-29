@@ -17,6 +17,7 @@ const PAGE_SIZE = 30;
 export interface ArchivedTaskListProps {
   onPreviewOpen?: (taskId: string) => void;
   onDownload?: (taskId: string) => void;
+  onSubmitToGallery?: (taskId: string) => void;
   className?: string;
   filters?: TaskQueueFilters;
 }
@@ -24,6 +25,7 @@ export interface ArchivedTaskListProps {
 export const ArchivedTaskList: React.FC<ArchivedTaskListProps> = ({
   onPreviewOpen,
   onDownload,
+  onSubmitToGallery,
   className,
   filters,
 }) => {
@@ -168,6 +170,7 @@ export const ArchivedTaskList: React.FC<ArchivedTaskListProps> = ({
             onPreviewOpen ? () => onPreviewOpen(task.id) : undefined
           }
           onDownload={onDownload}
+          onSubmitToGallery={onSubmitToGallery}
         />
       ))}
       {hasMore && (

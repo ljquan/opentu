@@ -63,6 +63,12 @@ $ai-input-small-expanded-max-height: $ai-input-small-line-height * 6 +
   align-items: center;
   gap: 8px;
 
+  // The drawer has its own composer. Keep the canvas composer available for
+  // inline image editing, but avoid showing two unrelated input boxes at once.
+  &--chat-drawer-open:not(.ai-input-bar--generation-editor):not(.ai-input-bar--bound-image) {
+    display: none;
+  }
+
   &[data-testid='ai-input-bar'] {
     // Keep canvas navigation behind the composer, and drawers above it.
     z-index: $z-minimap + 1;
@@ -3187,4 +3193,35 @@ $ai-input-small-expanded-max-height: $ai-input-small-line-height * 6 +
     overflow: visible;
     gap: 4px;
   }
+}
+
+// Reserve the left toolbar only for the floating canvas composer.
+@media (max-width: 768px) {
+  .ai-input-bar.plait-board-attached:not(.ai-input-bar--bound-image):not(.ai-input-bar--generation-editor) {
+    left: calc(var(--ai-input-viewport-center, 50%) + 22px);
+    max-width: calc(var(--ai-input-viewport-width, 100%) - 60px);
+  }
+}
+
+@media (max-width: 480px) {
+  .ai-input-bar.plait-board-attached {
+    .ai-input-composer-shell__bottom-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      row-gap: 4px;
+    }
+    .ai-input-composer-shell__bottom-start { grid-column: 1 / -1; }
+    .ai-input-composer-shell__bottom-controls {
+      justify-content: flex-start;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+  }
+}
+
+// Constrain the suggestions before the prompt shrinks on short screens.
+.ai-input-bar.plait-board-attached .inspiration-board {
+  min-height: 0;
+  max-height: max(0px, calc(var(--ai-input-viewport-height, 100dvh) - 256px));
+  overflow-y: auto;
 }

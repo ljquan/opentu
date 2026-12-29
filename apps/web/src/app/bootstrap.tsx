@@ -263,7 +263,8 @@ if (hasServiceWorkerSupport && isServiceWorkerExplicitlyDisabled) {
 
 // 注册Service Worker来处理CORS问题和PWA功能
 if (shouldUseServiceWorker) {
-  const isDevelopment = isLocalDev;
+  // A production preview must wait for confirmation even on loopback or a LAN.
+  const isDevelopment = import.meta.env.MODE === 'development' && isLocalDev;
 
   // 等待中的新 Worker
   let pendingWorker: ServiceWorker | null = null;
@@ -317,6 +318,19 @@ if (shouldUseServiceWorker) {
 
     worker.postMessage({ type: 'GET_VERSION_STATE' });
   };
+
+  // The update prompt is lazy-loaded. Replay a ready notification missed at boot.
+  window.addEventListener('sw-update-prompt-mounted', () => {
+    if (lastPendingVersionNotified) {
+      window.dispatchEvent(
+        new CustomEvent('sw-update-available', {
+          detail: { version: lastPendingVersionNotified },
+        })
+      );
+    } else {
+      requestSWVersionState();
+    }
+  });
 
   const claimCurrentClientIfNeeded = (
     registration?: ServiceWorkerRegistration | null

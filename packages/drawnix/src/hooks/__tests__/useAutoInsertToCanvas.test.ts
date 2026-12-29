@@ -30,6 +30,8 @@ const mocks = vi.hoisted(() => {
     insertAIFlow: vi.fn(),
     insertImageGroup: vi.fn(),
     markAsInserted: vi.fn(),
+    claimCanvasInsertion: vi.fn(),
+    releaseCanvasInsertion: vi.fn(),
     registerTask: vi.fn(),
     startPostProcessing: vi.fn(),
     completePostProcessing: vi.fn(),
@@ -100,6 +102,8 @@ vi.mock('../../services/task-queue', () => {
     getTask: (taskId: string) =>
       mocks.taskState.tasks.find((task) => task.id === taskId),
     markAsInserted: mocks.markAsInserted,
+    claimCanvasInsertion: mocks.claimCanvasInsertion,
+    releaseCanvasInsertion: mocks.releaseCanvasInsertion,
     retryTask: mocks.retryTask,
     observeTaskUpdates: () => ({
       subscribe: (listener: (event: any) => void) => {
@@ -438,6 +442,8 @@ describe('useAutoInsertToCanvas', () => {
       },
     });
     mocks.markAsInserted.mockReset();
+    mocks.claimCanvasInsertion.mockReset().mockResolvedValue(true);
+    mocks.releaseCanvasInsertion.mockReset().mockResolvedValue(undefined);
     mocks.registerTask.mockReset();
     mocks.startPostProcessing.mockReset();
     mocks.completePostProcessing.mockReset();
@@ -3593,6 +3599,7 @@ describe('useAutoInsertToCanvas', () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(10); });
     expect(mocks.failPostProcessing).toHaveBeenCalled();
     expect(mocks.markAsInserted).not.toHaveBeenCalled();
+    expect(mocks.releaseCanvasInsertion).toHaveBeenCalledWith(task.id);
 
     act(() => {
       window.dispatchEvent(new CustomEvent(IMAGE_GENERATION_ANCHOR_RETRY_EVENT, {

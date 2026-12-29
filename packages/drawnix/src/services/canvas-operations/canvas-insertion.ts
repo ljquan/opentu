@@ -130,6 +130,8 @@ export interface CanvasInsertionParams {
   horizontalGap?: number;
   /** 画板切换后阻止异步插入写入复用的 Board 实例。 */
   boardGuard?: () => boolean;
+  /** Cancels staged asynchronous media insertion before commit. */
+  signal?: AbortSignal;
   /** 本地图片处理结果沿来源右侧避让，不重排已有元素。 */
   referenceElementIds?: readonly string[];
   /** Stack outputs from one task, and place separate tasks in adjacent columns. */
@@ -170,11 +172,6 @@ function readStringMetadata(
 ): string | undefined {
   const value = metadata?.[key];
   return typeof value === 'string' && value.trim() ? value.trim() : undefined;
-}
-
-interface InsertedCanvasItem {
-  elementIds: string[];
-  size: { width: number; height: number };
 }
 
 function buildGenerationMetadataPatch(
@@ -734,19 +731,27 @@ export async function executeCanvasInsertion(
   params: CanvasInsertionParams
 ): Promise<MCPResult> {
   if (!params.items?.some((item) => item.type === 'image')) {
-    return executeCanvasInsertionInternal(params);
+    const suppliedGuard = params.boardGuard;
+    const signal = params.signal;
+    return executeCanvasInsertionInternal({
+      ...params,
+      boardGuard: () =>
+        (!signal || !signal.aborted) && (!suppliedGuard || suppliedGuard()),
+    });
   }
 
   try {
     const generatedResult = params.imageInsertionPolicy === 'generated-result';
+    const suppliedGuard = params.boardGuard;
+    const callerSignal = params.signal;
     // Manual generated-result insertion has no hook-supplied guard. Capture the
     // binding too, since the same Board instance can be reused after navigation.
     const binding =
-      generatedResult && !params.boardGuard ? getCanvasBoardBinding() : null;
+      generatedResult && !suppliedGuard ? getCanvasBoardBinding() : null;
     const initialBinding =
       binding?.board === (params.board || readCanvasBoard()) ? binding : null;
     const boardGuard =
-      params.boardGuard ||
+      suppliedGuard ||
       (() => {
         if (!initialBinding) return true;
         const current = getCanvasBoardBinding();
@@ -762,7 +767,10 @@ export async function executeCanvasInsertion(
             ...params,
             // Staging, frame insertion and the final commit all use this guard.
             // A timed-out operation may finish its I/O but cannot write a result.
-            boardGuard: () => !signal.aborted && boardGuard(),
+            boardGuard: () =>
+              !signal.aborted &&
+              (!callerSignal || !callerSignal.aborted) &&
+              boardGuard(),
           },
           generatedResult
             ? {
