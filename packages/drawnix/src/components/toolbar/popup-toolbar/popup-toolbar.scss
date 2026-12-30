@@ -20,9 +20,10 @@
         font-size: 13px;
         white-space: nowrap;
         cursor: pointer;
+        transition: background 120ms ease, color 120ms ease;
 
         &:hover { background: var(--color-surface-high, #f3f1fa); }
-        &:focus-visible { outline: 2px solid #8270c7; outline-offset: -2px; }
+        &:focus-visible { outline: 2px solid var(--aitu-ui-brand, #f39c12); outline-offset: -2px; }
     }
 
     .generation-node-actions__delete {
@@ -429,4 +430,8 @@
             font-size: 11px;
         }
     }
+}
+
+@media (pointer: coarse) {
+  .generation-node-actions button { min-height: 44px; }
 }

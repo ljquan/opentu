@@ -15,7 +15,7 @@ import React, {
   forwardRef,
   useImperativeHandle,
 } from 'react';
-import { Send } from 'lucide-react';
+import { Send, SlidersHorizontal } from 'lucide-react';
 import { MessagePlugin } from 'tdesign-react';
 import { SelectedContentPreview } from '../shared/SelectedContentPreview';
 import type {
@@ -118,6 +118,7 @@ export const EnhancedChatInput = forwardRef<
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const sendingRef = useRef(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const [showCreationSettings, setShowCreationSettings] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
     const activeSessionIdRef = useRef<string | null>(activeSessionId);
     const isRestoringSessionRef = useRef(false);
@@ -610,7 +611,7 @@ export const EnhancedChatInput = forwardRef<
             expanded={Boolean(input.trim()) || Boolean(composerPreview)}
             disabled={disabled}
             preview={composerPreview}
-            topTools={directorMode ? directorControls : undefined}
+            topTools={directorMode && showCreationSettings ? directorControls : undefined}
             textarea={
               <textarea
                 ref={textareaRef}
@@ -623,7 +624,7 @@ export const EnhancedChatInput = forwardRef<
                 rows={2}
               />
             }
-            leftTools={directorMode ? <span className="enhanced-chat-input__director-hint">{selectedContent.length > 0 ? '已带入 ' + selectedContent.length + ' 项画布素材' : '可先在画布中选中参考素材'}</span> :
+            leftTools={
               <>
                 <input
                   ref={fileInputRef}
@@ -645,6 +646,7 @@ export const EnhancedChatInput = forwardRef<
                       e.stopPropagation();
                     }}
                     onClick={handleUploadClick}
+                    disabled={disabled}
                     aria-label={
                       language === 'zh' ? '上传图片' : 'Upload images'
                     }
@@ -667,6 +669,7 @@ export const EnhancedChatInput = forwardRef<
                       e.stopPropagation();
                     }}
                     onClick={() => setShowMediaLibrary(true)}
+                    disabled={disabled}
                     aria-label={
                       language === 'zh' ? '从素材库选择' : 'Select from library'
                     }
@@ -677,7 +680,18 @@ export const EnhancedChatInput = forwardRef<
                 </HoverTip>
               </>
             }
-            controls={directorMode ? null :
+            controls={directorMode ? (
+              <button
+                type="button"
+                className="enhanced-chat-input__settings"
+                aria-label="创作设置"
+                aria-expanded={showCreationSettings}
+                onClick={() => setShowCreationSettings(value => !value)}
+              >
+                <SlidersHorizontal size={16} aria-hidden="true" />
+                <span>创作设置</span>
+              </button>
+            ) :
               <>
                 <GenerationTypeDropdown
                   value={generationControls.generationType}

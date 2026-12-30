@@ -106,6 +106,36 @@ afterEach(() => {
 });
 
 describe('EnhancedChatInput placeholder', () => {
+  it('keeps creation controls compact and routes old generation preferences through the creation conversation', async () => {
+    generationControlsMock.controls.generationType = 'image';
+    const onSend = vi.fn(async (_message, accepted) => accepted());
+    render(<EnhancedChatInput
+      directorMode
+      directorControls={<div>创作引擎选项</div>}
+      activeSessionId="session-1"
+      selectedContent={[{type: 'image', name: '参考图', url: '/reference.png'}]}
+      onSend={onSend}
+    />);
+    expect(screen.queryByText('创作引擎选项')).toBeNull();
+    expect(screen.queryByText('类型')).toBeNull();
+    expect(screen.getByRole('button', {name: '上传图片'})).toBeTruthy();
+    expect(screen.getByRole('button', {name: '从素材库选择'})).toBeTruthy();
+    const settings = screen.getByRole('button', {name: '创作设置'});
+    fireEvent.click(settings);
+    expect(settings.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByText('创作引擎选项')).toBeTruthy();
+    fireEvent.click(settings);
+    expect(screen.queryByText('创作引擎选项')).toBeNull();
+    fireEvent.change(screen.getByRole('textbox'), {target: {value: '参考这张图设计海报'}});
+    fireEvent.click(screen.getByTestId('drawer-ai-send-btn'));
+    await waitFor(() => expect(onSend).toHaveBeenCalledTimes(1));
+    expect(onSend.mock.calls[0][0].parts).toEqual([
+      {type: 'text', text: '参考这张图设计海报'},
+      {type: 'data-file', data: {filename: 'image-1.png', mediaType: 'image/png', url: '/reference.png'}},
+    ]);
+    expect(submitGenerationFromDrawerMock).not.toHaveBeenCalled();
+  });
+
   it('shows a restored reference video beside the prompt and submits the same attachment', async () => {
     const video = JSON.stringify([{ name: 'clip.mp4', url: '/__aitu_cache__/banana-media/v.video' }]);
     const controls = generationControlsMock.controls;

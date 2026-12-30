@@ -268,7 +268,11 @@ export function useChatHandler(options: UseChatHandlerOptions): ChatHandler & {
         checkpoint = checkpoint
           ? checkpoint.then(() => chatStorageService.updateMessage(assistantMsgId, record))
           : chatStorageService.addMessage(record);
-        return checkpoint.then(() => record);
+        return checkpoint.then(() => {
+          setMessagesForTarget(prev => prev.map(message => message.id === assistantMsgId
+            ? { ...message, director: record.director } : message));
+          return record;
+        });
       };
 
       isSendingRef.current = true;
@@ -318,6 +322,7 @@ export function useChatHandler(options: UseChatHandlerOptions): ChatHandler & {
               sessionId: targetSessionId,
               history: history.slice(0, -1),
               prompt: extractMessageText(msg),
+              attachments: ourMsg.attachments || [],
               model,
               signal: abortController.signal,
               onProgress: async text => {

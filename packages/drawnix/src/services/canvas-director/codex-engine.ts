@@ -1,3 +1,4 @@
+import { prepareDirectorAttachments } from './attachments';
 import { type DirectorEngineOptions } from './provider-engine';
 import {
   DIRECTOR_TOOLS,
@@ -61,6 +62,7 @@ function pause(ms: number, signal: AbortSignal) {
 }
 
 export class CodexBridgeClient {
+  private imageInput = false;
   private token: string | null = null;
   private state: CodexConnectionState = { connected: false };
   private listeners = new Set<() => void>();
@@ -141,6 +143,7 @@ export class CodexBridgeClient {
     const result = await this.request('/pair', { code: code.trim() });
     if (typeof result.token !== 'string' || result.protocolVersion !== 1)
       throw new Error('助手配对响应无效');
+    this.imageInput = capabilities.imageInput === true;
     this.token = result.token;
     this.update({ connected: true });
   }
@@ -156,6 +159,8 @@ export class CodexBridgeClient {
   async run(options: DirectorEngineOptions): Promise<string> {
     if (!this.token) throw new Error('请先连接本地 Codex 助手');
     if (this.active) throw new Error('本地 Codex 已在创作，请先停止');
+    if (options.attachments?.length && !this.imageInput)
+      throw new Error('本地助手尚不支持参考图片，请更新项目并重新启动助手后配对');
     const controller = new AbortController();
     this.active = controller;
     const abort = () => controller.abort();
@@ -196,6 +201,8 @@ export class CodexBridgeClient {
     const deadline = setTimeout(abort, 600000);
     try {
       assertActive();
+      const attachments = await prepareDirectorAttachments(options.attachments, assertActive);
+      if (attachments.length) runtime.setAttachments(attachments);
       const prompt = JSON.stringify({
         request: options.prompt.slice(0, 16000),
         history,
@@ -209,6 +216,7 @@ export class CodexBridgeClient {
             boardId: runtime.boardId,
             sessionId: options.sessionId || runtime.runId,
             prompt,
+            ...(attachments.length ? { images: attachments.map((attachment) => attachment.data) } : {}),
           },
           controller.signal
         );

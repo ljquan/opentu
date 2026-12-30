@@ -141,7 +141,13 @@ export function drawCanvasAssociationLine(
   path.setAttribute('d', getCanvasAssociationPath(element.points, horizontal));
   path.setAttribute('fill', 'none');
   path.setAttribute('stroke', ASSOCIATION_STROKE_COLOR);
-  path.setAttribute('stroke-width', String(ASSOCIATION_STROKE_WIDTH));
+  path.setAttribute('stroke-width', '1.5');
+  path.setAttribute('stroke-dasharray', '5 5');
+  path.setAttribute('opacity', '0.65');
+  group.setAttribute('aria-label', '生成来源');
+  const title = document.createElementNS(namespace, 'title');
+  title.textContent = '生成来源 · 历史参考关系';
+  group.appendChild(title);
   path.setAttribute('stroke-linecap', 'round');
   path.setAttribute('stroke-linejoin', 'round');
   path.setAttribute('vector-effect', 'non-scaling-stroke');

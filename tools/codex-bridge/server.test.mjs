@@ -4,11 +4,11 @@ import { request as httpRequest } from 'node:http';
 import { createBridge } from './server.mjs';
 const origin = 'https://canvas.example';
 async function setup(t) {
-  let events, request, replies = [], starts = 0, closes = 0;
+  let events, request, replies = [], starts = 0, closes = 0, startedImages = [];
   const bridge = createBridge({ origins: [origin, 'http://localhost:7200'], pairingCode: 'one-use-code', port: 0,
     adapterFactory: (event, call) => { events = event; request = call; return {
       open: async () => {}, createThread: async () => ({ thread: { id: 'thread' }, model: 'local-model', modelProvider: 'local-provider' }),
-      start: async () => { starts++; return { turn: { id: 'turn' } }; }, reply: (id,result) => replies.push({ id,result }),
+      start: async (_thread, _prompt, images) => { startedImages.push(images); starts++; return { turn: { id: 'turn' } }; }, reply: (id,result) => replies.push({ id,result }),
       interrupt: async () => {}, close: async () => { closes++; },
     }; },
   });
@@ -28,7 +28,7 @@ async function setup(t) {
   }
   async function pair() { const p = await fetchJson('pair', { code: 'one-use-code' }); assert.equal(p.status,200); token = p.body.token; }
   async function run() { await pair(); assert.equal((await fetchJson('run', { runId: 'run-a', boardId: 'board-a', sessionId: 'session-a', prompt: 'create text' })).status,200); await new Promise(r => setTimeout(r,10)); }
-  return { fetchJson, pair, run, events: message => events(message), request: message => request(message), replies, starts: () => starts, closes: () => closes };
+  return { fetchJson, pair, run, events: message => events(message), request: message => request(message), replies, startedImages, starts: () => starts, closes: () => closes };
 }
 test('exact origins, host and short-lived one-use pairing', async t => {
   const s = await setup(t);
@@ -77,4 +77,20 @@ test('completed messages expose only final text and safe model metadata', async 
   const r = await s.fetchJson('events?runId=run-a');
   assert.deepEqual(r.body.events.map(event => event.type),['model','message','done']);
   assert.ok(!JSON.stringify(r.body).includes('private'));
+});
+
+test('image inputs reach adapter, are bounded and included in replay identity', async t => {
+  const s = await setup(t); await s.pair();
+  assert.equal((await s.fetchJson('status')).body.capabilities.imageInput, true);
+  const body = { runId:'images',boardId:'board',sessionId:'session',prompt:'use reference',images:['data:image/png;base64,YWJj'] };
+  for (const images of [null, ['file:///tmp/private.png'], ['blob:example'], ['data:text/plain;base64,YWJj'], ['https://user:secret@example.test/a'], Array(9).fill(body.images[0]), ['data:image/png;base64,' + 'A'.repeat(8 * 1024 * 1024)]]) {
+    assert.equal((await s.fetchJson('run', {...body, images})).status, 400);
+  }
+  assert.equal(s.starts(), 0);
+  assert.equal((await s.fetchJson('run',body)).status,200);
+  await new Promise(r => setTimeout(r,10));
+  assert.deepEqual(s.startedImages,[body.images]);
+  assert.equal((await s.fetchJson('run',body)).status,200);
+  assert.equal((await s.fetchJson('run',{...body,images:['https://example.test/different.png']})).status,409);
+  assert.equal(s.starts(),1);
 });

@@ -70,8 +70,12 @@ class GenerationNodeComponent extends GeometryComponent {
           ).targetX
         : 0;
     });
-    const key = JSON.stringify([rect.width, rect.height, data, sides]);
+    const key = JSON.stringify([rect.width, rect.height, data]);
     if (this.summary && this.summaryKey === key) {
+      // Crossing the source only moves ports; preserve decoded thumbnails.
+      this.summary.querySelectorAll('[data-generation-port]').forEach((port, index) => {
+        port.setAttribute('cx', String(sides[index] * rect.width));
+      });
       this.positionSummary(rect);
       return;
     }
@@ -101,7 +105,7 @@ class GenerationNodeComponent extends GeometryComponent {
       x: number,
       y: number,
       size = 12,
-      fill = '#747887',
+      fill = 'var(--aitu-ui-text-secondary, #64748b)',
       weight = 400
     ) => {
       const child = el('text', {
@@ -130,7 +134,7 @@ class GenerationNodeComponent extends GeometryComponent {
       height: h,
       rx: 16,
       fill: 'var(--island-bg-color, #fff)',
-      stroke: '#dcdbe5',
+      stroke: 'var(--aitu-ui-border, #dcdbe5)',
       'stroke-width': 1,
       'data-generation-card-body': '',
     });
@@ -140,7 +144,7 @@ class GenerationNodeComponent extends GeometryComponent {
       width: 32,
       height: 32,
       rx: 10,
-      fill: '#f0ecff',
+      fill: 'var(--aitu-ui-brand-soft, #fef5e7)',
     });
     el('path', {
       d:
@@ -148,7 +152,7 @@ class GenerationNodeComponent extends GeometryComponent {
           ? 'M25 25h12v14H25z M37 29l6 -3v12l-6 -3'
           : 'M24 25h16v14H24z M24 35l5 -5 5 5 3 -3 3 3',
       fill: 'none',
-      stroke: '#8270c7',
+      stroke: 'var(--aitu-ui-brand-text, #b45309)',
       'stroke-width': 1.5,
       'stroke-linejoin': 'round',
     });
@@ -161,7 +165,7 @@ class GenerationNodeComponent extends GeometryComponent {
         'var(--text-primary-color, #303342)',
         600
       );
-    if (w > 260) text('草稿', w - 44, 36, 11, '#9697a4');
+    if (w > 260) text('草稿', w - 44, 36, 11, 'var(--aitu-ui-text-secondary, #64748b)');
     if (h > 165 && w > 140) {
       const maxThumbs = Math.max(1, Math.min(4, Math.floor((w - 100) / 48)));
       data.references.slice(0, maxThumbs).forEach((ref, i) => {
@@ -179,8 +183,8 @@ class GenerationNodeComponent extends GeometryComponent {
           width: 40,
           height: 40,
           rx: 8,
-          fill: '#f2f3f6',
-          stroke: '#ebeaf0',
+          fill: 'var(--aitu-ui-surface-muted, #f1f5f9)',
+          stroke: 'var(--aitu-ui-border-subtle, #ebeaf0)',
         });
         const thumbnail = el('image', {
           x,
@@ -213,7 +217,7 @@ class GenerationNodeComponent extends GeometryComponent {
         18,
         promptY,
         13,
-        prompt ? '#535666' : '#a0a1ad'
+        prompt ? 'var(--aitu-ui-text-primary, #1e293b)' : 'var(--aitu-ui-text-secondary, #64748b)'
       );
       if (h > 200)
         text(
@@ -224,13 +228,13 @@ class GenerationNodeComponent extends GeometryComponent {
           18,
           promptY + 22,
           12,
-          '#9697a4'
+          'var(--aitu-ui-text-secondary, #64748b)'
         );
     }
     if (h > 100 && w > 140) {
       el('path', {
         d: `M16 ${h - 44}H${w - 16}`,
-        stroke: '#eeedf3',
+        stroke: 'var(--aitu-ui-border-subtle, #eeedf3)',
         'stroke-width': 1,
       });
       const model = data.model || '选择模型';
@@ -250,7 +254,7 @@ class GenerationNodeComponent extends GeometryComponent {
         cy: y * h,
         r: 4,
         fill: '#fff',
-        stroke: '#a394d8',
+        stroke: 'var(--aitu-ui-brand-text, #b45309)',
         'stroke-width': 1.5,
         'data-generation-port': ref.referenceId,
       });
@@ -503,8 +507,14 @@ export const withGenerationNode: PlaitPlugin = (board) => {
   let reconciling = false;
   let scheduled = false;
   let initialized = false;
+  let tasksChanged = true;
+  let knownChildren = board.children;
   const affected = new Set<string>();
   board.apply = (operation) => {
+    if (board.children !== knownChildren) {
+      initialized = false;
+      tasksChanged = true;
+    }
     let completedTarget:
       | { progressId: string; resultId: string; taskId?: string }
       | undefined;
@@ -579,8 +589,22 @@ export const withGenerationNode: PlaitPlugin = (board) => {
           : 'path' in operation
           ? board.children[operation.path[0]]
           : undefined;
+      const next = operation.type === 'set_node'
+        ? { ...element, ...operation.newProperties } as PlaitElement
+        : element;
+      const relevant = (value: PlaitElement | undefined) => !!value && (
+        isGenerationNode(value) || isGenerationSource(value) ||
+        isGenerationProgress(value) || value.type === 'video'
+      );
+      // Geometry needs wire updates, but does not change the sidebar's task data.
+      if (relevant(element) || relevant(next)) {
+        if (operation.type !== 'set_node' || Object.keys(operation.newProperties)
+          .some(key => !['points', 'angle'].includes(key))) tasksChanged = true;
+      }
       if (element && (isGenerationNode(element) || isGenerationSource(element)))
         affected.add(element.id);
+      if (next && (isGenerationNode(next) || isGenerationSource(next)))
+        affected.add(next.id);
       if (element && isGenerationInputLine(element))
         affected.add(element.generationInput.nodeId);
     }
@@ -606,9 +630,11 @@ export const withGenerationNode: PlaitPlugin = (board) => {
           apply(operation);
         });
       else apply(operation);
+      knownChildren = board.children;
       return;
     }
     apply(operation);
+    knownChildren = board.children;
     if (completedTarget?.resultId) {
       const target = completedTarget;
       const links = board.children
@@ -630,6 +656,11 @@ export const withGenerationNode: PlaitPlugin = (board) => {
     }
   };
   board.afterChange = () => {
+    if (board.children !== knownChildren) {
+      initialized = false;
+      tasksChanged = true;
+      knownChildren = board.children;
+    }
     afterChange();
     if (scheduled || reconciling) return;
     scheduled = true;
@@ -649,7 +680,11 @@ export const withGenerationNode: PlaitPlugin = (board) => {
       } finally {
         reconciling = false;
       }
-      notifyGenerationNodeChange(board);
+      const dataChanged = tasksChanged;
+      tasksChanged = false;
+      // Keep selection and rectangle-following consumers in sync while letting
+      // task summaries ignore view-only and geometry-only canvas updates.
+      notifyGenerationNodeChange(board, undefined, { dataChanged });
     });
   };
   board.buildFragment = (context, rectangle, operationType, originData) => {

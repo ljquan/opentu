@@ -38,7 +38,7 @@ import { taskQueueService } from '../../services/task-queue';
 import { taskStorageReader } from '../../services/task-storage-reader';
 import { TaskStatus, TaskType } from '../../types/task.types';
 import { isImageGenerationAnchorElement } from '../../types/image-generation-anchor.types';
-import { readGenerationOrigin } from '../../services/generation-node-lifecycle';
+import { isGenerationProgress, readGenerationOrigin } from '../../services/generation-node-lifecycle';
 
 function failedShots(board: PlaitBoard | null) {
   const shots = [];
@@ -100,6 +100,10 @@ export function DirectorDrafts({
   const [selected, setSelected] = useState<string[]>([]);
   const [preview, setPreview] = useState<ConfirmedCanvasDraft[]>([]);
   const [busy, setBusy] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [running, setRunning] = useState(0);
+  const [failedCount, setFailedCount] = useState(0);
+  const [draftCount, setDraftCount] = useState(0);
   const [notice, setNotice] = useState('');
   const busyRef = useRef(false);
   const batch = useRef<AbortController | null>(null);
@@ -108,6 +112,7 @@ export function DirectorDrafts({
   owner.current = { board, boardId, sessionId, engine };
   useEffect(() => {
     cancelled.current = false;
+    setExpanded(false);
     setSelected([]);
     setPreview([]);
     setNotice('');
@@ -118,8 +123,20 @@ export function DirectorDrafts({
   }, [board, boardId, sessionId, engine]);
   useEffect(() => {
     const refresh = () => {
-      setFailures(failedShots(board));
-      setDrafts((board?.children.filter(isGenerationNode) || []).slice(-24));
+      const retryable = failedShots(board);
+      setFailures(retryable);
+      setFailedCount(Math.max(retryable.length, (board?.children || []).filter(element =>
+        isGenerationProgress(element) && (element.phase === 'failed' || element.workflow?.status === 'failed')
+      ).length));
+      setRunning((board?.children || []).filter(element =>
+        isGenerationProgress(element) &&
+        element.phase !== 'completed' && element.phase !== 'failed' &&
+        element.workflow?.status !== 'completed' && element.workflow?.status !== 'failed' &&
+        element.workflow?.status !== 'cancelled'
+      ).length);
+      const allDrafts = board?.children.filter(isGenerationNode) || [];
+      setDraftCount(allDrafts.length);
+      setDrafts(allDrafts.slice(-24));
       setResults(
         (board?.children.filter((element) => resultInput(element)) || []).slice(
           -12
@@ -128,11 +145,16 @@ export function DirectorDrafts({
     };
     refresh();
     const change = (event: Event) => {
-      if ((event as CustomEvent).detail?.board === board) refresh();
+      const detail = (event as CustomEvent).detail;
+      if (detail?.board === board && detail.dataChanged !== false) refresh();
     };
     window.addEventListener(GENERATION_NODE_CHANGE, change);
     return () => window.removeEventListener(GENERATION_NODE_CHANGE, change);
   }, [board, boardId]);
+
+  useEffect(() => {
+    if (preview.length || notice || busy) setExpanded(true);
+  }, [preview.length, notice, busy]);
 
   const prepare = () => {
     setNotice('');
@@ -387,7 +409,8 @@ export function DirectorDrafts({
   if (
     (!drafts.length &&
       !results.length &&
-      !failures.length &&
+      !failedCount &&
+      !running &&
       !notice &&
       !busy) ||
     !board
@@ -395,7 +418,9 @@ export function DirectorDrafts({
     return null;
   const reuse = (result: PlaitElement, action: 'redo' | 'image' | 'video') => {
     try {
-      createShotDraft(board, result, action);
+      const current = board.children.find(element => element.id === result.id);
+      if (!current) throw new Error('结果已移除，请刷新后重试');
+      createShotDraft(board, current, action);
       setPreview([]);
       setNotice('已新建可编辑草稿，原分镜保留。尚未提交生成。');
     } catch (error) {
@@ -403,11 +428,23 @@ export function DirectorDrafts({
     }
   };
   return (
-    <details className="chat-drawer__director-drafts" open>
-      <summary>当前画板生成草稿（{drafts.length}）</summary>
+    <details className="chat-drawer__director-drafts" open={expanded}
+      onToggle={event => setExpanded(event.currentTarget.open)}>
+      <summary>
+        <span>当前画板</span>
+        <span className="chat-drawer__task-counts">
+          {busy ? '正在提交' : [
+            draftCount ? `${draftCount} 个待确认` : '',
+            running ? `${running} 个生成中` : '',
+            failedCount ? `${failedCount} 个失败` : '',
+          ].filter(Boolean).join(' · ') || `${results.length} 个结果`}
+        </span>
+      </summary>
+      <div className="chat-drawer__task-details">
       <p>
-        检查提示词、引用和媒体模型后生成。图片和视频使用画布媒体模型，费用按供应商实际用量结算。
+        检查提示词、引用和媒体模型后再生成；费用按供应商实际用量结算。
       </p>
+      {failedCount > failures.length && <p role="status">有 {failedCount - failures.length} 个失败节点，请在画布或任务队列中查看原因。</p>}
       {failures.length > 0 && (
         <section aria-label="失败分镜">
           <strong>图片生成失败</strong>
@@ -432,7 +469,8 @@ export function DirectorDrafts({
           </ul>
         </section>
       )}
-      <ul>
+      {draftCount > drafts.length && <p>显示最近 {drafts.length} 个草稿，共 {draftCount} 个；其余可在画布中选中编辑。</p>}
+      <ul className="chat-drawer__draft-list">
         {drafts.map((node, index) => (
           <li key={node.id}>
             <label>
@@ -450,9 +488,14 @@ export function DirectorDrafts({
                   );
                 }}
               />
-              {index + 1}.{' '}
-              {node.generationNode.generationType === 'video' ? '视频' : '图片'}{' '}
-              · {node.generationNode.prompt.slice(0, 40) || '未填写提示词'}
+              <span className="chat-drawer__draft-copy">
+                <span className="chat-drawer__draft-kind">
+                  {node.generationNode.generationType === 'video' ? '视频草稿' : '图片草稿'} · {index + 1}
+                </span>
+                <span className="chat-drawer__draft-prompt" title={node.generationNode.prompt}>
+                  {node.generationNode.prompt || '未填写提示词'}
+                </span>
+              </span>
             </label>
             <button
               type="button"
@@ -474,6 +517,7 @@ export function DirectorDrafts({
       </ul>
       {drafts.length > 0 && (
         <button
+          className="chat-drawer__draft-batch"
           type="button"
           disabled={
             !selected.length || busy || disabled || !generationSubmitterReady
@@ -568,6 +612,7 @@ export function DirectorDrafts({
         </p>
       )}
       {notice && <p role="status">{notice}</p>}
+      </div>
     </details>
   );
 }

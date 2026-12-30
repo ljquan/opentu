@@ -4,6 +4,7 @@
  * Shared utilities for chat handlers.
  */
 
+import { readHistory } from '../services/canvas-director/history';
 import type { ChatMessage, WorkflowMessageData } from '../types/chat.types';
 import type { Message, MessagePart } from '../types/chat-ui.types';
 import { MessageStatus, MessageRole } from '../types/chat.types';
@@ -144,6 +145,7 @@ export function toChatUIMessage(msg: ChatMessage): Message {
     id: msg.id,
     role: msg.role === MessageRole.USER ? 'user' : 'assistant',
     parts,
+    director: readHistory(msg.director),
   };
 }
 

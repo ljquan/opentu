@@ -1,10 +1,23 @@
 import { createServer } from 'node:http';
-import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { randomBytes, timingSafeEqual, createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { CodexAdapter } from './codex.mjs';
 import { PROTOCOL_VERSION, CODEX_VERSION, TOOLS, allowedOrigin, boundedString, exactKeys } from './protocol.mjs';
 const token = () => randomBytes(24).toString('base64url');
 const equal = (a, b) => typeof a === 'string' && typeof b === 'string' && Buffer.byteLength(a) === Buffer.byteLength(b) && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
+
+function validateImages(value = []) {
+  if (!Array.isArray(value) || value.length > 8) throw new Error('INVALID_IMAGES');
+  let size = 0;
+  for (const image of value) {
+    if (typeof image !== 'string' || (size += image.length) > 8 * 1024 * 1024) throw new Error('INVALID_IMAGES');
+    if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/i.test(image)) continue;
+    const url = new URL(image);
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || image.length > 4096) throw new Error('INVALID_IMAGES');
+  }
+  return value;
+}
 
 /**
  * @param {{origins:string[], pairingCode?:string, port?:number, now?:()=>number,
@@ -27,7 +40,7 @@ export function createBridge({ origins, pairingCode = token(), port = 47291, ada
     if (run.threadId && run.turnId) void run.adapter?.interrupt(run.threadId, run.turnId).catch(() => undefined);
     await run.adapter?.close();
   }
-  async function begin(run, prompt) {
+  async function begin(run, prompt, images) {
     const adapter = adapterFactory(message => {
       if (run.terminal || message.params?.threadId !== run.threadId) return;
       const p = message.params;
@@ -66,7 +79,7 @@ export function createBridge({ origins, pairingCode = token(), port = 47291, ada
       if (run.terminal) return;
       run.threadId = started.thread.id;
       emit(run, 'model', { model: started.model, provider: started.modelProvider, isolated: true, codexVersion: CODEX_VERSION });
-      const turn = await adapter.start(run.threadId, prompt);
+      const turn = await adapter.start(run.threadId, prompt, images);
       run.turnId = turn.turn.id;
       if (run.terminal) await adapter.close();
     } catch { if (!run.terminal) await stop(run, 'CODEX_START_OR_CONFIG_FAILED'); }
@@ -90,12 +103,15 @@ export function createBridge({ origins, pairingCode = token(), port = 47291, ada
         res.writeHead(204); res.end(); return;
       }
       const url = new URL(req.url, 'http://' + host);
-      if (req.method === 'GET' && url.pathname === '/v1/status') return ok({ protocolVersion: PROTOCOL_VERSION, codexVersion: CODEX_VERSION, capabilities: { tools: TOOLS.map(tool => tool.name), isolatedDynamicTools: true, receiptReplay: true }, pairable: !paired && now() < pairExpires, origins: [...allowed] });
+      if (req.method === 'GET' && url.pathname === '/v1/status') return ok({ protocolVersion: PROTOCOL_VERSION, codexVersion: CODEX_VERSION, capabilities: { tools: TOOLS.map(tool => tool.name), isolatedDynamicTools: true, receiptReplay: true, imageInput: true }, pairable: !paired && now() < pairExpires, origins: [...allowed] });
+      const authenticated = session && session.origin === origin && equal(req.headers.authorization, 'Bearer ' + session.token);
+      if (url.pathname !== '/v1/pair' && !authenticated) return fail(401, 'PAIRING_REQUIRED');
       let body = {};
       if (req.method === 'POST') {
         if (req.headers['content-type'] !== 'application/json') return fail(415, 'JSON_REQUIRED');
+        const limit = authenticated && url.pathname === '/v1/run' ? 8 * 1024 * 1024 + 100000 : 100000;
         let length = 0, chunks = [];
-        for await (const chunk of req) { length += chunk.length; if (length > 100000) return fail(413, 'INPUT_LIMIT'); chunks.push(chunk); }
+        for await (const chunk of req) { length += chunk.length; if (length > limit) return fail(413, 'INPUT_LIMIT'); chunks.push(chunk); }
         body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
       }
       if (req.method === 'POST' && url.pathname === '/v1/pair') {
@@ -110,9 +126,10 @@ export function createBridge({ origins, pairingCode = token(), port = 47291, ada
         await stop(session.run); session = undefined; return ok({ disconnected: true });
       }
       if (req.method === 'POST' && url.pathname === '/v1/run') {
-        exactKeys(body, ['runId','boardId','sessionId','prompt']);
+        exactKeys(body, ['runId','boardId','sessionId','prompt','images']);
+        const images = validateImages(body.images);
         boundedString(body.runId); boundedString(body.boardId); boundedString(body.sessionId); boundedString(body.prompt, 64000);
-        const input = JSON.stringify(body);
+        const input = createHash('sha256').update(JSON.stringify(body)).digest('hex');
         if (session.runIds.has(body.runId)) {
           if (session.runIds.get(body.runId) !== input || session.run?.id !== body.runId) return fail(409, 'RUN_MISMATCH');
           return ok({ runId: body.runId });
@@ -120,7 +137,7 @@ export function createBridge({ origins, pairingCode = token(), port = 47291, ada
         if (session.runIds.size >= 64) return fail(409, 'SESSION_LIMIT');
         if (session.run && !session.run.terminal) return fail(409, 'RUN_ACTIVE');
         const run = { id: body.runId, boardId: body.boardId, sessionId: body.sessionId, events: [], seq: 0, calls: new Map(), seenCalls: new Set(), receipts: new Map(), callCount: 0, terminal: false, created: now() };
-        session.runIds.set(body.runId,input); session.run = run; void begin(run, body.prompt); return ok({ runId: run.id });
+        session.runIds.set(body.runId,input); session.run = run; void begin(run, body.prompt, images); return ok({ runId: run.id });
       }
       const run = session.run;
       if (!run) return fail(409, 'NO_RUN');

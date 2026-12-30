@@ -114,11 +114,9 @@ test.describe('@visual 抽屉组件视觉回归', () => {
 
   test.describe('聊天抽屉', () => {
     test('聊天抽屉 - 空会话', async ({ page }) => {
-      const chatTrigger = app.chatDrawer.trigger;
-      if (await chatTrigger.isVisible()) {
-        await chatTrigger.click();
-        await page.waitForTimeout(500);
-      }
+      const chatTrigger = page.getByRole('button', { name: '展开对话', exact: true });
+      await expect(chatTrigger).toBeVisible();
+      await chatTrigger.click();
       
       const chatDrawer = app.chatDrawer.container;
       await expect(chatDrawer).toBeVisible();
@@ -128,24 +126,13 @@ test.describe('@visual 抽屉组件视觉回归', () => {
     });
 
     test('聊天抽屉 - 会话列表展开', async ({ page }) => {
-      const chatTrigger = app.chatDrawer.trigger;
-      if (await chatTrigger.isVisible()) {
-        await chatTrigger.click();
-        await page.waitForTimeout(500);
-      }
+      const chatTrigger = page.getByRole('button', { name: '展开对话', exact: true });
+      await expect(chatTrigger).toBeVisible();
+      await chatTrigger.click();
       
-      // 点击会话列表按钮
-      const sessionListBtn = page.locator('.chat-drawer__close-btn').filter({ has: page.locator('svg') });
-      const buttons = await sessionListBtn.all();
-      for (const btn of buttons) {
-        const ariaLabel = await btn.getAttribute('aria-label');
-        if (ariaLabel?.includes('会话')) {
-          await btn.click();
-          await page.waitForTimeout(300);
-          break;
-        }
-      }
-      
+      await page.getByRole('button', { name: '会话列表', exact: true }).click();
+      await expect(app.chatDrawer.sessionList).toBeVisible();
+
       const chatDrawer = app.chatDrawer.container;
       await expect(chatDrawer).toHaveScreenshot('chat-drawer-session-list.png', {
         maxDiffPixelRatio: 0.10,

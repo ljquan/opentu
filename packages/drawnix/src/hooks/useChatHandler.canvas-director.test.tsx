@@ -14,6 +14,7 @@ vi.mock('../services/canvas-director/runtime', async (original) => {
   return { ...actual, CanvasDirectorRuntime: class {
     runId = 'run-a'; boardId = 'board-a';
     constructor(_board: unknown, _id: string, _run: string, private current: () => boolean) {}
+    setAttachments() { return undefined; }
     historySteps() { return []; }
     context() { if (!this.current()) throw new Error('stale run'); return { elements: [] }; }
     execute(id: string, call: unknown) { this.context(); return mocks.execute(id, call); }
@@ -31,9 +32,11 @@ vi.mock('../services/chat-service', () => ({ chatService: {
 } }));
 vi.mock('../services/agent', () => ({ generateSystemPrompt: () => 'prompt' }));
 vi.mock('../mcp', () => ({ initializeMCP: vi.fn(), mcpRegistry: { executeTool: vi.fn() } }));
-vi.mock('./chat-utils', () => ({
+vi.mock('../services/provider-routing', async original => ({ ...await original(), resolveInvocationPlanFromRoute: () => ({binding:{metadata:{text:{supportsImageInput:true,maxImageCount:8}}}}) }));
+vi.mock('./chat-utils', async original => ({
+  ...await original(),
   WORKFLOW_MESSAGE_PREFIX: '[[WORKFLOW_MESSAGE]]', injectModelForGenerationTool: (tc: unknown) => tc,
-  toChatUIMessage: (msg: unknown) => msg, fromChatUIMessage: (msg: unknown) => msg, toApiMessage: (msg: unknown) => msg,
+  toChatUIMessage: (msg: unknown) => msg, toApiMessage: (msg: unknown) => msg,
   extractMessageText: (msg: { parts: { text?: string }[] }) => msg.parts.map(p => p.text || '').join(''),
 }));
 const userMessage = { id: 'user-1', role: 'user' as const, parts: [{ type: 'text' as const, text: 'create a card' }] };
@@ -73,6 +76,7 @@ describe('director run ownership', () => {
     expect(vi.mocked(chatService.sendChatMessage).mock.calls[1][1]).toContain('run-a:0');
     await t.answer(1); await t.sent();
     expect(t.hook.result.current.status).toBe('ready');
+    expect(t.hook.result.current.messages.find(message => message.role === 'assistant')?.director).toMatchObject({state: 'completed', runId: 'run-a'});
     expect(t.onToolCalls).not.toHaveBeenCalled();
     expect(vi.mocked(chatStorageService.updateMessage).mock.calls.at(-1)?.[1].content).toContain('已完成');
     expect(vi.mocked(chatStorageService.updateMessage).mock.calls.at(-1)?.[1].content).not.toContain('[[WORKFLOW');
@@ -96,6 +100,7 @@ describe('director run ownership', () => {
     const t = await setup(); await t.start();
     await act(async () => { await t.hook.result.current.stop(); });
     expect(mocks.pending[0].signal.aborted).toBe(true);
+    expect(t.hook.result.current.messages.find(message => message.role === 'assistant')?.director).toMatchObject({state: 'stopped'});
     await t.answer(0, toolResponse); await t.sent();
     expect(mocks.execute).not.toHaveBeenCalled();
     expect(chatService.stopGeneration).not.toHaveBeenCalled();
@@ -134,4 +139,18 @@ describe('director run ownership', () => {
     expect(chatService.sendChatMessage).not.toHaveBeenCalled();
     expect(t.hook.result.current.status).toBe('error');
   });
+});
+
+it('carries uploaded files from composer parts through the hook into provider requests', async () => {
+  const t = await setup();
+  const message = { ...userMessage, parts: [
+    {type:'text' as const,text:'参考此图做海报'},
+    {type:'data-file' as const,data:{filename:'reference.png',mediaType:'image/png',url:'https://example.test/reference.png'}},
+  ]};
+  let sent: Promise<unknown>;
+  await act(async () => { sent = t.hook.result.current.sendMessage(message); });
+  await waitFor(() => expect(mocks.pending).toHaveLength(1));
+  expect(vi.mocked(chatService.sendChatMessage).mock.calls[0][2]).toEqual([expect.objectContaining({name:'reference.png',type:'image/png',data:'https://example.test/reference.png'})]);
+  await t.answer(0); await sent!;
+  expect(t.hook.result.current.status).toBe('ready');
 });
