@@ -1,0 +1,110 @@
+.ai-input-composer-shell__submit-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  justify-self: end;
+}
+
+.generation-cost-estimate {
+  position: relative;
+  flex: 0 0 auto;
+  color: var(--td-text-color-secondary, #666);
+  font-size: 11px;
+
+  > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    max-width: 136px;
+    padding: 0 10px;
+    border: 1px solid #fed7aa;
+    border-radius: 999px;
+    background: #fff7ed;
+    color: #9a3412;
+    cursor: pointer;
+    list-style: none;
+    white-space: nowrap;
+    transition: background-color 120ms ease, box-shadow 120ms ease;
+
+    &::-webkit-details-marker { display: none; }
+    &:hover { background: #ffedd5; }
+    strong {
+      color: #c2410c;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &[open] > summary {
+    box-shadow: 0 0 0 2px rgb(249 115 22 / 12%);
+  }
+
+  &__summary { display: inline-flex; align-items: baseline; gap: 4px; }
+  &__label { color: #9a3412; font-size: 10px; }
+  &__status-icon {
+    display: inline-grid;
+    width: 15px;
+    height: 15px;
+    place-items: center;
+    border: 1px solid #fdba74;
+    border-radius: 50%;
+    color: #c2410c;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  &__info {
+    color: #c2410c;
+    font-size: 10px;
+    line-height: 1;
+  }
+
+  &__details {
+    position: absolute;
+    z-index: 30;
+    right: 0;
+    bottom: calc(100% + 8px);
+    display: grid;
+    gap: 7px;
+    width: min(300px, calc(100vw - 32px));
+    padding: 12px 14px;
+    border: 1px solid var(--td-component-border, #e7e7e7);
+    border-radius: 12px;
+    background: var(--td-bg-color-container, #fff);
+    box-shadow: 0 8px 28px rgb(0 0 0 / 12%);
+    line-height: 1.55;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  &__title { color: var(--td-text-color-primary, #222); }
+  &__amount {
+    color: #c2410c;
+    font-size: 20px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  &__source { white-space: pre-wrap; }
+
+  button {
+    justify-self: start;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--td-brand-color, #0052d9);
+    cursor: pointer;
+    font: inherit;
+  }
+}
+
+@media (max-width: 480px) {
+  .generation-cost-estimate > summary {
+    gap: 4px;
+    min-height: 28px;
+    padding: 0 8px;
+    font-size: 10px;
+    strong { font-size: 12px; }
+  }
+}

@@ -120,8 +120,8 @@ $ai-input-small-expanded-max-height: $ai-input-small-line-height * 6 +
     transition: top 0.18s ease, left 0.18s ease, bottom 0.18s ease;
   }
 
-  // 当有灵感板时，移除 gap 实现无缝连接，并添加统一阴影
-  &--with-inspiration {
+  // 只在灵感板实际渲染时拼接；用户“不再提示”后恢复独立输入框。
+  &:has(> .inspiration-board) {
     gap: 0;
 
     // 使用伪元素为整个组合添加统一的阴影和圆角边框
@@ -645,7 +645,7 @@ $ai-input-small-expanded-max-height: $ai-input-small-line-height * 6 +
     }
 
     // 当有灵感板时，上边缘直角与灵感板连接
-    .ai-input-bar--with-inspiration & {
+    .ai-input-bar:has(> .inspiration-board) & {
       border-radius: 0 0 24px 24px;
       box-shadow: none; // 移除阴影，由灵感板统一处理
 
