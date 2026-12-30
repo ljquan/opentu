@@ -24,3 +24,20 @@ The AI input bar SHALL show a pre-submit estimated total for canvas image and vi
 - **GIVEN** an estimate is visible before submission
 - **WHEN** the provider applies a different price or billing rule to the submitted request
 - **THEN** the UI's estimate label makes clear that the displayed amount was not a guaranteed final charge
+
+#### Scenario: Authenticated gateway quote
+- **GIVEN** the generation provider supports POST /api/pricing/estimate
+- **WHEN** the model or generation parameters change
+- **THEN** the canvas uses the gateway total for the token's billing group and displays the returned assumptions
+- **AND** immediately removes any previous quote until the new response arrives
+- **AND** quoting does not create a generation task or charge the account
+
+#### Scenario: Older gateway
+- **WHEN** the gateway quote endpoint returns 404 or 405
+- **THEN** the existing supported fixed-price estimate remains available
+- **AND** authorization failures, invalid responses and unsupported usage never fall back to a possibly different public price
+
+#### Scenario: Unsupported submission protocol
+- **WHEN** the selected image/video route has no shared normalized submission builder or uses an incompatible request schema
+- **THEN** the canvas displays an explicit unavailable reason and keeps generation available
+- **AND** it does not guess wire dimensions or use a numeric pricing fallback

@@ -16,3 +16,9 @@
 - [x] 4.2 Invalidate private pricing on credential changes without persisting credentials; preserve anonymous public Tuzi sharing.
 - [x] 4.3 Preserve upstream freshness across derived caches and prevent late responses from overwriting the current configuration.
 - [x] 4.4 Add cache lifecycle regressions and rerun related tests, typecheck, lint, builds, and strict spec validation.
+
+## 5. Gateway quote integration
+- [x] 5.1 Add authenticated, non-consuming gateway quote calculation for image and video rules.
+- [x] 5.2 Reuse image/video request builders and discard stale quotes on route, credential or parameter changes.
+- [x] 5.3 Validate authenticated HTTP behavior, browser display, and compare real generation charges.
+- [x] 5.4 Complete regression checks and document model coverage and rollout order.

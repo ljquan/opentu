@@ -2,6 +2,7 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { GenerationCostEstimate } from './GenerationCostEstimate';
+import { fetchGenerationEstimate } from '../../utils/gateway-generation-estimate';
 import { modelPricingService } from '../../utils/model-pricing-service';
 import type { NewApiPricingApiResponse } from '../../utils/model-pricing-types';
 
@@ -12,6 +13,7 @@ vi.mock('../../hooks/use-provider-profiles', () => ({ useProviderProfiles: () =>
 vi.mock('../../utils/settings-manager', () => ({ providerPricingCacheSettings: { get: () => [], update: async () => undefined } }));
 vi.mock('../../services/provider-routing', () => ({ resolveInvocationPlanFromRoute: (_type: string, ref: { profileId: string; modelId: string }) => ({ provider: { profileId: ref.profileId }, modelRef: ref, binding: {} }) }));
 vi.mock('../../utils/ai-input-parser', () => ({ parseAIInput: (_prompt: string, _selection: unknown, options: { params: { duration?: string } }) => ({ ...options, duration: options.params.duration }) }));
+vi.mock('../../utils/gateway-generation-estimate', async (original) => ({ ...await original<typeof import('../../utils/gateway-generation-estimate')>(), buildGenerationEstimateRequest: vi.fn(async (kind, model, request) => ({ kind, body: { model }, request_count: request.count })), fetchGenerationEstimate: vi.fn(async () => null) }));
 vi.mock('../../constants/tuzi-video-models', () => ({ getTuziVideoComposerParams: (_id: string, params: unknown) => params }));
 
 const response: NewApiPricingApiResponse = { success: true, group_ratio: { default: 1, vip: 2 }, data: [
@@ -25,6 +27,7 @@ function mockPrices() {
 }
 afterEach(() => {
   cleanup();
+  vi.mocked(fetchGenerationEstimate).mockReset().mockResolvedValue(null);
   vi.unstubAllGlobals();
   modelPricingService.removeCache('estimate-ui');
   state.profiles[0].pricingGroup = 'default';
@@ -38,7 +41,7 @@ describe('GenerationCostEstimate', () => {
     const view = render(<GenerationCostEstimate {...props} />);
     await waitFor(() => expect(screen.getByText('¥0.01')).toBeTruthy());
     view.rerender(<GenerationCostEstimate {...props} count={4} />);
-    expect(screen.getByText('¥0.04')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('¥0.04')).toBeTruthy());
     state.profiles[0].pricingGroup = 'vip';
     view.rerender(<GenerationCostEstimate {...props} count={4} />);
     // The previous group's numeric estimate must disappear immediately.
@@ -51,14 +54,15 @@ describe('GenerationCostEstimate', () => {
     const view = render(<GenerationCostEstimate {...videoProps} />);
     await waitFor(() => expect(screen.getByText('¥3.15')).toBeTruthy());
     view.rerender(<GenerationCostEstimate {...videoProps} params={{ duration: '10' }} />);
-    expect(screen.getByText('¥6.30')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('¥6.30')).toBeTruthy());
     view.rerender(<GenerationCostEstimate {...videoProps} params={{ duration: 'auto' }} />);
-    expect(screen.getByText('待估价')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('待估价')).toBeTruthy());
     expect(screen.queryByText('¥6.30')).toBeNull();
     view.rerender(<GenerationCostEstimate {...videoProps} modelRef={{ ...props.modelRef, modelId: 'tiered-video' }} />);
-    expect(screen.getByText('待估价')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('待估价')).toBeTruthy());
   });
   it('shows failure without a fabricated zero price', async () => {
+    vi.mocked(fetchGenerationEstimate).mockRejectedValue(new Error('offline'));
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
     // Unique source avoids the shared successful catalog cache.
     state.profiles[0].baseUrl = 'https://offline.example.com/v1';
@@ -67,7 +71,7 @@ describe('GenerationCostEstimate', () => {
     const details = screen.getByTestId('generation-cost-estimate');
     details.setAttribute('open', '');
     fireEvent(details, new Event('toggle'));
-    await waitFor(() => expect(screen.getByText('价格获取失败，可重试')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('报价获取失败，可重试')).toBeTruthy());
     expect(screen.queryByText('¥0.00')).toBeNull();
     state.profiles[0].baseUrl = 'https://example.com/v1';
   });
@@ -99,6 +103,21 @@ describe('GenerationCostEstimate', () => {
     expect(screen.queryByText('¥0.01')).toBeNull();
     await waitFor(() => expect(screen.getByText('¥0.70')).toBeTruthy());
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('uses the authenticated gateway quote and removes it on a model change', async () => {
+    mockPrices();
+    vi.mocked(fetchGenerationEstimate).mockResolvedValue({ available:true, model:'flat-image', request_count:1, amount_cny:0.1234, group:'actual-token-group', assumptions: ['gpt_image_2_family_estimate'] });
+    const view=render(<GenerationCostEstimate {...props} />);
+    await waitFor(()=>expect(screen.getByText('¥0.1234')).toBeTruthy());
+    expect(screen.getByText('粗估')).toBeTruthy();
+    vi.mocked(fetchGenerationEstimate).mockResolvedValue({ available:false, model:'unknown', request_count:1, reason:'image_usage_required' });
+    view.rerender(<GenerationCostEstimate {...props} modelRef={{...props.modelRef,modelId:'unknown'}} />);
+    expect(screen.queryByText('¥0.1234')).toBeNull();
+    await waitFor(()=>expect(screen.getByText('待估价')).toBeTruthy());
+    const details=screen.getByTestId('generation-cost-estimate');
+    details.setAttribute('open',''); fireEvent(details,new Event('toggle'));
+    await waitFor(()=>expect(screen.getByText('该模型的图片用量规则尚未确认')).toBeTruthy());
   });
 
 });

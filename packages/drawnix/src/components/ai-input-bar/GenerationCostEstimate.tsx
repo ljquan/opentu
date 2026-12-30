@@ -7,6 +7,8 @@ import { estimateGenerationCost, formatEstimatedCny } from '../../utils/generati
 import { modelPricingService, resolveProviderPricingConfig } from '../../utils/model-pricing-service';
 import type { ModelRef } from '../../utils/settings-manager';
 import './generation-cost-estimate.scss';
+import { useGenerationEstimate } from '../../hooks/use-generation-estimate';
+import { gatewayEstimateReason, gatewayEstimateAssumptions } from '../../utils/gateway-generation-estimate';
 
 interface Props {
   type: 'image' | 'video';
@@ -16,9 +18,12 @@ interface Props {
   count: number;
   prompt: string;
   language: string;
+  inputImageCount?: number;
+  hasInputVideo?: boolean;
+  selectedTexts?: string[];
 }
 
-export function GenerationCostEstimate({ type, modelId, modelRef, params, count, prompt, language }: Props) {
+export function GenerationCostEstimate({ type, modelId, modelRef, params, count, prompt, language, inputImageCount = 0, hasInputVideo = false, selectedTexts = [] }: Props) {
   const zh = language === 'zh';
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const [expanded, setExpanded] = useState(false);
@@ -57,7 +62,7 @@ export function GenerationCostEstimate({ type, modelId, modelRef, params, count,
   let request: ReturnType<typeof parseAIInput> | undefined;
   let plan: ReturnType<typeof resolveInvocationPlanFromRoute> = null;
   try {
-    request = parseAIInput(prompt, { texts: [], images: [], graphics: [], videos: [], audios: [] }, {
+    request = parseAIInput(prompt, { texts: selectedTexts, images: [], graphics: [], videos: [], audios: [] }, {
       generationType: type, modelId, modelRef, count,
       params: type === 'video' ? getTuziVideoComposerParams(modelId, params) : params,
     });
@@ -90,24 +95,36 @@ export function GenerationCostEstimate({ type, modelId, modelRef, params, count,
   const mappedModel = plan?.binding.metadata?.video?.durationToModelMap;
   const customRequest = Boolean(plan?.binding.metadata?.manualHttp);
   const price = plan && !mappedModel && !customRequest ? cache?.prices[plan.modelRef.modelId] : null;
-  const estimate = estimateGenerationCost(price, type, request?.count ?? count, request?.duration);
+  const gatewayEnabled = Boolean(profile?.baseUrl && apiKey && plan && request && !customRequest && !mappedModel);
+  const gateway = useGenerationEstimate({ enabled: gatewayEnabled, baseUrl: profile?.baseUrl || '', apiKey: apiKey || '',
+    model: plan?.modelRef.modelId || '', kind: type, request, inputImageCount, hasInputVideo, revision: clock + retry,
+    requestSchema: plan?.binding.requestSchema });
+  const quote = gateway?.quote;
+  const pending = gatewayEnabled && !gateway;
+  const localEstimate = estimateGenerationCost(price, type, request?.count ?? count, request?.duration);
+  const estimate = quote?.available && typeof quote.amount_cny === 'number'
+    ? { available: true as const, amount: quote.amount_cny, unitPrice: quote.amount_cny / quote.request_count, requests: quote.request_count, seconds: undefined }
+    : (!gatewayEnabled || gateway?.fallback) && !inputImageCount && !hasInputVideo ? localEstimate : { available: false as const, reason: 'missing-price' as const };
   const reasons = {
     'missing-price': zh ? '该模型暂无可用价格' : 'No price available for this model',
     'unsupported-billing': zh ? '按用量或复杂规则计费，需以实际结果为准' : 'Usage or complex billing depends on the result',
     'unknown-duration': zh ? '请先选择明确的视频时长' : 'Select an explicit video duration',
     'invalid-count': zh ? '生成数量尚未确定' : 'Generation count is unknown',
   };
-  const unavailableReason = !plan ? (zh ? '请先配置模型渠道' : 'Configure a model provider first')
+  const unavailableReason = pending ? (zh ? '正在获取网关报价…' : 'Loading gateway quote…')
+    : gateway?.failed ? gatewayEstimateReason(gateway.reason || 'quote_failed', zh)
+    : quote && !quote.available ? gatewayEstimateReason(quote.reason, zh)
+    : !plan ? (zh ? '请先配置模型渠道' : 'Configure a model provider first')
     : !cache ? (fetchState === 'loading' ? (zh ? '正在获取价格…' : 'Loading prices…')
       : fetchState === 'error' ? (zh ? '价格获取失败，可重试' : 'Could not load prices; retry')
       : (zh ? '当前分组暂无有效价格' : 'No valid pricing for this group'))
     : customRequest ? (zh ? '自定义请求的计费数量尚未确定' : 'Custom request billing units are unknown')
     : mappedModel ? (zh ? '当前渠道按时长切换模型，暂不支持估算' : 'Duration-based model routing is not supported')
     : !estimate.available ? reasons[estimate.reason] : '';
-  const basis = estimate.available
+  const basis = quote?.available ? `${zh ? '网关报价' : 'Gateway quote'} · ${quote.request_count}${zh ? ' 次生成' : ' requests'}` : estimate.available
     ? `${formatEstimatedCny(estimate.unitPrice)}${estimate.seconds === undefined ? (zh ? '/次' : '/request') : (zh ? '/秒' : '/s')} × ${estimate.seconds === undefined ? '' : `${estimate.seconds}${zh ? ' 秒' : ' s'} × `}${estimate.requests}${zh ? ' 次' : ' requests'}`
     : unavailableReason;
-  const source = config && profile
+  const source = quote ? `${profile?.name || ''} · ${zh ? '计费分组' : 'Billing group'} ${quote.group || ''}${quote.estimated_at ? ` · ${new Date(quote.estimated_at * 1000).toLocaleTimeString()}` : ''}` : config && profile
     ? `${profile.name} · ${zh ? '分组' : 'Group'} ${config.pricingGroup} · ${zh ? '折算系数' : 'Conversion'} ${config.cnyPerUsd}\n${config.pricingUrl}${cache ? `\n${zh ? '价格更新' : 'Updated'}: ${new Date(cache.fetchedAt).toLocaleString()}` : ''}`
     : '';
   return (
@@ -115,9 +132,9 @@ export function GenerationCostEstimate({ type, modelId, modelRef, params, count,
       <summary>
         <span className="generation-cost-estimate__summary" aria-live="polite">
           {estimate.available ? (
-            <><span className="generation-cost-estimate__label">{zh ? '预估' : 'Est.'}</span><strong>{formatEstimatedCny(estimate.amount)}</strong></>
+            <><span className="generation-cost-estimate__label">{quote?.assumptions?.includes('gpt_image_2_family_estimate') ? (zh ? '粗估' : 'Approx.') : (zh ? '预估' : 'Est.')}</span><strong>{formatEstimatedCny(estimate.amount)}</strong></>
           ) : (
-            <><span className="generation-cost-estimate__status-icon" aria-hidden="true">¥</span><span>{!cache && plan && fetchState === 'loading' ? (zh ? '估价中' : 'Loading') : (zh ? '待估价' : 'Unknown')}</span></>
+            <><span className="generation-cost-estimate__status-icon" aria-hidden="true">¥</span><span>{pending || (!gatewayEnabled && !cache && plan && fetchState === 'loading') ? (zh ? '估价中' : 'Loading') : (zh ? '待估价' : 'Unknown')}</span></>
           )}
         </span>
         <span className="generation-cost-estimate__info" aria-hidden="true">⌄</span>
@@ -128,8 +145,9 @@ export function GenerationCostEstimate({ type, modelId, modelRef, params, count,
           {estimate.available ? formatEstimatedCny(estimate.amount) : (zh ? '暂无法估算' : 'Unavailable')}
         </div>
         <div>{basis}</div>
+        {quote?.available && <div>{gatewayEstimateAssumptions(quote.assumptions, zh)}</div>}
         {source && <div className="generation-cost-estimate__source">{source}</div>}
-        <div>{zh ? '按当前渠道的分组和折算设置估算；实际扣费以上游账单为准，失败重试及额外处理可能产生费用。' : 'Based on provider group and conversion settings. Final billing, retries and additional processing may differ.'}</div>
+        <div>{zh ? '按当前价格和生成参数估算；实际输出用量、渠道调整和重试可能影响最终扣费。' : 'Based on provider group and conversion settings. Final billing, retries and additional processing may differ.'}</div>
         <button type="button" onClick={() => { forceNextFetch.current = true; if (profileId) modelPricingService.removeCache(profileId); setRetry((value) => value + 1); }}>{zh ? '刷新价格' : 'Refresh prices'}</button>
       </div>}
     </details>

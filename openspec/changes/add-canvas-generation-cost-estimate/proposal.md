@@ -12,4 +12,4 @@ Users cannot tell the expected charge for an image or video request before submi
 ## Impact
 - Affected specs: `ai-input-generation`
 - Affected code: AI input bar, model pricing utilities, and focused pricing tests.
-- No persisted fields or API schema changes are required.
+- Add the gateway POST /api/pricing/estimate contract; no database fields or migrations. The canvas prefers authenticated gateway quotes and falls back to its existing fixed-price calculation only for old gateways returning 404/405.

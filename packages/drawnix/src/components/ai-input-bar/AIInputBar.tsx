@@ -9466,7 +9466,10 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
             costEstimate={(generationType === 'image' || generationType === 'video') ? (
               <GenerationCostEstimate type={generationType} modelId={selectedModel}
                 modelRef={selectedModelRef} params={selectedParams} count={selectedCount}
-                prompt={prompt} language={language} />
+                prompt={prompt} language={language}
+                selectedTexts={allContent.filter(item => item.type === 'text' && item.text).map(item => item.text!)}
+                inputImageCount={allContent.filter(item => item.type === 'image' || item.type === 'graphics').length}
+                hasInputVideo={allContent.some(item => item.type === 'video' || item.type === 'audio')} />
             ) : null}
             sendButton={
               <button
