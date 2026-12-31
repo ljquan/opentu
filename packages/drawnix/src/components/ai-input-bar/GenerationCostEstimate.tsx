@@ -101,7 +101,13 @@ export function GenerationCostEstimate({ type, modelId, modelRef, params, count,
     requestSchema: plan?.binding.requestSchema });
   const quote = gateway?.quote;
   const pending = gatewayEnabled && !gateway;
-  const localEstimate = estimateGenerationCost(price, type, request?.count ?? count, request?.duration);
+  const localEstimate = estimateGenerationCost(
+    price,
+    type,
+    request?.count ?? count,
+    request?.duration,
+    { size: request?.size, ...(request?.extraParams || {}), ...params }
+  );
   const estimate = quote?.available && typeof quote.amount_cny === 'number'
     ? { available: true as const, amount: quote.amount_cny, unitPrice: quote.amount_cny / quote.request_count, requests: quote.request_count, seconds: undefined }
     : (!gatewayEnabled || gateway?.fallback) && !inputImageCount && !hasInputVideo ? localEstimate : { available: false as const, reason: 'missing-price' as const };
@@ -122,7 +128,7 @@ export function GenerationCostEstimate({ type, modelId, modelRef, params, count,
     : mappedModel ? (zh ? '当前渠道按时长切换模型，暂不支持估算' : 'Duration-based model routing is not supported')
     : !estimate.available ? reasons[estimate.reason] : '';
   const basis = quote?.available ? `${zh ? '网关报价' : 'Gateway quote'} · ${quote.request_count}${zh ? ' 次生成' : ' requests'}` : estimate.available
-    ? `${formatEstimatedCny(estimate.unitPrice)}${estimate.seconds === undefined ? (zh ? '/次' : '/request') : (zh ? '/秒' : '/s')} × ${estimate.seconds === undefined ? '' : `${estimate.seconds}${zh ? ' 秒' : ' s'} × `}${estimate.requests}${zh ? ' 次' : ' requests'}`
+    ? `${estimate.tierLabel ? `${estimate.tierLabel} · ` : ''}${formatEstimatedCny(estimate.unitPrice)}${estimate.seconds === undefined ? (zh ? '/次' : '/request') : (zh ? '/秒' : '/s')} × ${estimate.seconds === undefined ? '' : `${estimate.seconds}${zh ? ' 秒' : ' s'} × `}${estimate.requests}${zh ? ' 次' : ' requests'}`
     : unavailableReason;
   const source = quote ? `${profile?.name || ''} · ${zh ? '计费分组' : 'Billing group'} ${quote.group || ''}${quote.estimated_at ? ` · ${new Date(quote.estimated_at * 1000).toLocaleTimeString()}` : ''}` : config && profile
     ? `${profile.name} · ${zh ? '分组' : 'Group'} ${config.pricingGroup} · ${zh ? '折算系数' : 'Conversion'} ${config.cnyPerUsd}\n${config.pricingUrl}${cache ? `\n${zh ? '价格更新' : 'Updated'}: ${new Date(cache.fetchedAt).toLocaleString()}` : ''}`

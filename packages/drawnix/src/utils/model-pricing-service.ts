@@ -270,15 +270,45 @@ function extractTieredPerSecondPrices(
   return tiers;
 }
 
+function extractTieredPerRequestPrices(
+  billingExpr: string | undefined,
+  groupRatio: number,
+  cnyPerUsd: number
+): Array<{ label: string; perRequestCny: number }> {
+  if (!billingExpr || /\bsec\s*\*/i.test(billingExpr)) return [];
+
+  const tiers: Array<{ label: string; perRequestCny: number }> = [];
+  const tierPattern =
+    /tier\(\s*["']([^"']+)["']\s*,\s*(?:(?:output_image_count|image_count)\s*\*\s*)?(-?\d+(?:\.\d+)?)\s*\)/g;
+  let match: RegExpExecArray | null;
+  while ((match = tierPattern.exec(billingExpr)) !== null) {
+    const label = match[1]?.trim();
+    const usdPerRequest = Number(match[2]);
+    if (!label || !Number.isFinite(usdPerRequest)) continue;
+    tiers.push({
+      label,
+      perRequestCny: round4(usdPerRequest * groupRatio * cnyPerUsd),
+    });
+  }
+  return tiers;
+}
+
 function computeNewApiModelPrice(
   model: NewApiPricingModelInfo,
   groupRatio: number,
   cnyPerUsd: number,
   groupModelPricing?: NewApiGroupModelPricing
 ): ModelPrice {
-  if (model.billing_expr || model.billing_mode === 'tiered_expr' || model.task_per_second_pricing) {
-    const tieredCny = extractTieredPerSecondPrices(
-      model.billing_expr,
+  const billingExpr =
+    groupModelPricing?.billing_expr?.[model.model_name] || model.billing_expr;
+  if (billingExpr || model.billing_mode === 'tiered_expr' || model.task_per_second_pricing) {
+    const tieredPerSecondCny = extractTieredPerSecondPrices(
+      billingExpr,
+      groupRatio,
+      cnyPerUsd
+    );
+    const tieredPerRequestCny = extractTieredPerRequestPrices(
+      billingExpr,
       groupRatio,
       cnyPerUsd
     );
@@ -287,7 +317,9 @@ function computeNewApiModelPrice(
       outputCnyMtok: null,
       flatCny: null,
       billingType: 'tiered',
-      tieredCny,
+      tieredCny: tieredPerSecondCny.length > 0
+        ? tieredPerSecondCny
+        : tieredPerRequestCny,
     };
   }
 
@@ -554,7 +586,9 @@ function resolveNewApiModelEffectiveGroup(
 function buildModelPriceParts(price: ModelPrice): string[] {
   if (price.billingType === 'tiered' && price.tieredCny?.length) {
     return price.tieredCny.map(
-      (tier) => `${tier.label} ¥${tier.perSecondCny.toFixed(2)}/秒`
+      (tier) => tier.perSecondCny != null
+        ? `${tier.label} ¥${tier.perSecondCny.toFixed(2)}/秒`
+        : `${tier.label} ¥${tier.perRequestCny?.toFixed(2) || '0.00'}/次`
     );
   }
   if (price.billingType === 'per-second' && price.flatCny != null && price.flatCny > 0) {

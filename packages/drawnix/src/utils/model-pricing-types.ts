@@ -92,6 +92,7 @@ export interface NewApiPricingModelInfo {
 
 /** business.tu-zi.com /api/pricing 中按分组覆盖的模型价格表 */
 export interface NewApiGroupModelPricing {
+  billing_expr?: Record<string, string>;
   quota_type?: Record<string, number>;
   model_quota_type?: Record<string, number>;
   model_ratio?: Record<string, number>;
@@ -129,7 +130,11 @@ export interface ModelPrice {
   audioOutputCnyMtok?: number | null;
   flatCny: number | null;
   billingType: 'token' | 'flat' | 'per-second' | 'tiered';
-  tieredCny?: Array<{ label: string; perSecondCny: number }>;
+  tieredCny?: Array<{
+    label: string;
+    perSecondCny?: number;
+    perRequestCny?: number;
+  }>;
   description?: string;
   docsUrl?: string;
 }
