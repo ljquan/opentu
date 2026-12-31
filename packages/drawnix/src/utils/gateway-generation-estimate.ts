@@ -1,5 +1,6 @@
 import type { ParsedGenerationParams } from './ai-input-parser';
 import { getPricingRequestUrl } from './model-pricing-service';
+import { SEEDREAM_FLASH_MODEL_ID, SEEDREAM_FLASH_REQUEST_SCHEMA } from '../constants/seedream-flash';
 
 export interface GatewayEstimate {
   available: boolean;
@@ -60,6 +61,31 @@ export async function buildGenerationEstimateRequest(
       { model, prompt: request.prompt, size: request.size, params },
       model
     );
+  } else if (kind === 'image' && /seedream/i.test(model)) {
+    const allowedSchemas = new Set([
+      'openai.image.seedream-json',
+      SEEDREAM_FLASH_REQUEST_SCHEMA,
+    ]);
+    if (requestSchema && !allowedSchemas.has(requestSchema)) {
+      throw new Error('unsupported_request_format');
+    }
+    const imageRequest = {
+      model,
+      prompt: request.prompt,
+      size: request.size,
+      params,
+    };
+    if (model === SEEDREAM_FLASH_MODEL_ID) {
+      const { buildSeedreamFlashRequestBody } = await import(
+        '../services/model-adapters/seedream-flash-adapter'
+      );
+      body = buildSeedreamFlashRequestBody(imageRequest);
+    } else {
+      const { buildSeedreamRequestBody } = await import(
+        '../services/model-adapters/seedream-adapter'
+      );
+      body = buildSeedreamRequestBody(imageRequest);
+    }
   } else if (kind === 'video') {
     if (requestSchema && requestSchema !== 'tuzi.video.generation-json') {
       throw new Error('unsupported_request_format');

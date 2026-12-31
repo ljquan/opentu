@@ -160,6 +160,75 @@ const resolveBaseUrl = (context: AdapterContext): string => {
   return context.baseUrl.replace(/\/$/, '');
 };
 
+/** Build the exact Seedream body used by generation without performing I/O. */
+export function buildSeedreamRequestBody(
+  request: Pick<
+    ImageGenerationRequest,
+    'model' | 'prompt' | 'size' | 'params' | 'referenceImages' | 'background' | 'outputFormat'
+  >
+): Record<string, unknown> {
+  const model = request.model || DEFAULT_SEEDREAM_MODEL;
+  const isSeedream55 =
+    model.trim().toLowerCase() === SEEDREAM_55_MODEL_ID.toLowerCase();
+  const quality = (request.params?.seedream_quality as string) || '2k';
+  const size = isSeedream55
+    ? resolveSeedream55Size(
+        typeof request.params?.size === 'string'
+          ? request.params.size
+          : request.size,
+        typeof request.params?.aspect_ratio === 'string'
+          ? request.params.aspect_ratio
+          : undefined
+      )
+    : resolveSeedreamSize(request.size, quality);
+
+  if (isSeedream55 && (request.referenceImages?.length || 0) > 10) {
+    throw new Error('Seedream 5.5 最多支持 10 张参考图');
+  }
+
+  const body: Record<string, unknown> = {
+    model,
+    prompt: request.prompt,
+    // Seedream 5.5 returns links to keep the generation response small.
+    response_format: isSeedream55 ? 'url' : 'b64_json',
+  };
+
+  if (size) body.size = size;
+  if (request.referenceImages && request.referenceImages.length > 0) {
+    body.image =
+      request.referenceImages.length === 1
+        ? request.referenceImages[0]
+        : request.referenceImages;
+  }
+
+  if (isSeedream55) {
+    const background = request.background || request.params?.background;
+    if (background === 'transparent' || background === 'opaque') {
+      body.background = background;
+    }
+
+    const outputFormat = request.outputFormat || request.params?.output_format;
+    if (outputFormat === 'png' || outputFormat === 'jpeg') {
+      body.output_format = outputFormat;
+    }
+
+    body.watermark = readBooleanParam(request.params?.watermark) ?? false;
+
+    const layerDecomposition = readBooleanParam(
+      request.params?.layer_decomposition
+    );
+    if (layerDecomposition !== undefined) {
+      body.layer_decomposition = layerDecomposition;
+    }
+
+    if (isPlainRecord(request.params?.layer_decomposition_options)) {
+      body.layer_decomposition_options = request.params.layer_decomposition_options;
+    }
+  }
+
+  return body;
+}
+
 export const seedreamImageAdapter: ImageModelAdapter = {
   id: 'seedream-image-adapter',
   label: 'Seedream Image',
@@ -173,71 +242,8 @@ export const seedreamImageAdapter: ImageModelAdapter = {
 
   async generateImage(context, request: ImageGenerationRequest) {
     const model = request.model || DEFAULT_SEEDREAM_MODEL;
-    const isSeedream55 =
-      model.trim().toLowerCase() === SEEDREAM_55_MODEL_ID.toLowerCase();
-    const quality = (request.params?.seedream_quality as string) || '2k';
-    const size = isSeedream55
-      ? resolveSeedream55Size(
-          typeof request.params?.size === 'string'
-            ? request.params.size
-            : request.size,
-          typeof request.params?.aspect_ratio === 'string'
-            ? request.params.aspect_ratio
-            : undefined
-        )
-      : resolveSeedreamSize(request.size, quality);
-
-    if (isSeedream55 && (request.referenceImages?.length || 0) > 10) {
-      throw new Error('Seedream 5.5 最多支持 10 张参考图');
-    }
-
-    const body: Record<string, unknown> = {
-      model,
-      prompt: request.prompt,
-      // Seedream 5.5 returns links to keep the generation response small.
-      response_format: isSeedream55 ? 'url' : 'b64_json',
-    };
-
-    if (size) {
-      body.size = size;
-    }
-
-    // 参考图：单图传字符串，多图传数组
-    if (request.referenceImages && request.referenceImages.length > 0) {
-      body.image =
-        request.referenceImages.length === 1
-          ? request.referenceImages[0]
-          : request.referenceImages;
-    }
-
-    if (isSeedream55) {
-      const background = request.background || request.params?.background;
-      if (background === 'transparent' || background === 'opaque') {
-        body.background = background;
-      }
-
-      const outputFormat = request.outputFormat || request.params?.output_format;
-      if (
-        outputFormat === 'png' ||
-        outputFormat === 'jpeg'
-      ) {
-        body.output_format = outputFormat;
-      }
-
-      body.watermark = readBooleanParam(request.params?.watermark) ?? false;
-
-      const layerDecomposition = readBooleanParam(
-        request.params?.layer_decomposition
-      );
-      if (layerDecomposition !== undefined) {
-        body.layer_decomposition = layerDecomposition;
-      }
-
-      if (isPlainRecord(request.params?.layer_decomposition_options)) {
-        body.layer_decomposition_options =
-          request.params.layer_decomposition_options;
-      }
-    }
+    const isSeedream55 = model.trim().toLowerCase() === SEEDREAM_55_MODEL_ID.toLowerCase();
+    const body = buildSeedreamRequestBody(request);
 
     const baseUrl = resolveBaseUrl(context);
     const response = await sendAdapterRequest(

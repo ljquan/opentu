@@ -171,20 +171,49 @@ describe('gateway generation quote', () => {
       generationEstimateUrl('https://user:pass@example.com')
     ).toThrow();
   });
-  it('rejects unnormalized Seedream dimensions instead of quoting the wrong tier', async () => {
+  it('reuses the Seedream generation adapter when building an image quote', async () => {
     const request = {
       prompt: 'A blue cube',
       count: 1,
       size: '1x1',
-      extraParams: { seedream_quality: '4k' },
+      extraParams: { seedream_quality: '2k' },
     } as ParsedGenerationParams;
-    await expect(
-      buildGenerationEstimateRequest(
-        'image',
-        'doubao-seedream-5-0-pro-260628',
-        request
-      )
-    ).rejects.toThrow('unsupported_request_format');
+    const q = await buildGenerationEstimateRequest(
+      'image',
+      'doubao-seedream-4-5-251128',
+      request,
+      0,
+      false,
+      'openai.image.seedream-json'
+    );
+    expect(q.body).toMatchObject({
+      model: 'doubao-seedream-4-5-251128',
+      prompt: 'A blue cube',
+      size: '2048x2048',
+      response_format: 'b64_json',
+    });
+  });
+
+  it('builds a Seedream Flash quote body with its native size tier', async () => {
+    const request = {
+      prompt: 'A blue cube',
+      count: 1,
+      size: '1K',
+      extraParams: { output_format: 'png' },
+    } as ParsedGenerationParams;
+    const q = await buildGenerationEstimateRequest(
+      'image',
+      'doubao-seedream-5-0-flash-260915',
+      request,
+      0,
+      false,
+      'tuzi.image.seedream-flash-json'
+    );
+    expect(q.body).toMatchObject({
+      model: 'doubao-seedream-5-0-flash-260915',
+      size: '1K',
+      output_format: 'png',
+    });
   });
   it('does not substitute Tuzi bodies for an incompatible selected protocol', async () => {
     const request = {
