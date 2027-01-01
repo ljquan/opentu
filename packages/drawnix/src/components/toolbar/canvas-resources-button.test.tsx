@@ -95,7 +95,7 @@ describe('CanvasResourcesButton', () => {
     await click('[data-testid="toolbar-feedback"]');
     const content = document.querySelector('.feedback-qrcode-content');
     if (!content) throw new Error('Feedback popover did not open');
-    expect(content.querySelector('img')?.src).toBe('https://tuziai.oss-cn-shenzhen.aliyuncs.com/aitu/AiTu.png');
+    expect(content.querySelector('img')?.src).toBe('https://nav.ourzhishi.top/api/assets/public/b846510b-d3c7-489c-94c9-de04038e110b');
     const links = content.querySelectorAll('a');
     expect(links).toHaveLength(1);
     expect(links[0].href).toBe('https://x.com/shuidiyuAI');
