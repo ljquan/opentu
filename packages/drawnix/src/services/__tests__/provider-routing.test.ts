@@ -2323,6 +2323,42 @@ describe('provider routing', () => {
     );
   });
 
+  it('switches after a trusted Tuzi gateway rejects a POST before admission', async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        Response.json(
+          { error: { code: 'not_admitted', message: 'not_admitted' } },
+          { status: 403 }
+        )
+      )
+      .mockResolvedValueOnce(
+        Response.json({
+          data: [{ url: 'https://images.example.com/result.png' }],
+        })
+      );
+
+    const response = await providerTransport.send(
+      { ...tuziTransportContext, baseUrl: 'https://apihk.tu-zi.com/v1' },
+      {
+        path: '/api/v3/images/generations',
+        baseUrlStrategy: 'trim-v1',
+        method: 'POST',
+        body: '{}',
+        fetcher,
+      }
+    );
+
+    expect(response.ok).toBe(true);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual(
+      [
+        'https://apihk.tu-zi.com/api/v3/images/generations',
+        'https://api.tu-zi.com/api/v3/images/generations',
+      ].map((url) => withTuziClientChannel(url))
+    );
+  });
+
   it.each([
     new Response('{}', { status: 429 }),
     new Response('{}', {

@@ -9,7 +9,7 @@ The application already resolves a model reference to a provider profile and bin
 - Domestic classification is centralized and deterministic. It uses known domestic vendor/model families (Doubao/Seedream/Seedance, Kling, Vidu, MiniMax, Qwen/Wan, Hunyuan, GLM, StepFun, DeepSeek, and HappyHorse) and can be extended without changing transport code.
 - The acceleration origin is normalized to `https://apihk.tu-zi.com`; existing binding `baseUrlStrategy` values still decide whether `/v1` is trimmed or ensured.
 - The invocation planner changes the transient provider context base URL only when the selected model is domestic and the selected profile is Tuzi-compatible. Stored profile settings remain untouched.
-- Transport fallback is safe by construction: GET/HEAD requests can try trusted endpoints after an ambiguous network failure; mutating requests may switch only after a response explicitly reports `X-Tuzi-Request-Accepted: false` and `X-Tuzi-Request-Retryable: true`. A lost response with unknown acceptance remains on the existing recovery path.
+- Transport fallback is safe by construction: GET/HEAD requests can try trusted endpoints after an ambiguous network failure; mutating requests may switch only after a response explicitly reports `X-Tuzi-Request-Accepted: false` and `X-Tuzi-Request-Retryable: true`, or after the gateway returns the known pre-admission `not_admitted` error. A lost response with unknown acceptance remains on the existing recovery path.
 - Fallback candidates preserve the requested version suffix and are deduplicated. The accelerated endpoint is excluded when already used as the primary target.
 
 ## Risks / Trade-offs

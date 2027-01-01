@@ -408,15 +408,38 @@ async function shouldRetryTuziResponse(
   request: ProviderTransportRequest,
   response: Response
 ): Promise<boolean> {
-  return (
-    request.allowImageSubmissionRetry !== false &&
-    isPostRequestMethod(request.method) &&
-    isTrustedTuziRequestTarget(context, request) &&
+  if (
+    request.allowImageSubmissionRetry === false ||
+    !isPostRequestMethod(request.method) ||
+    !isTrustedTuziRequestTarget(context, request)
+  ) {
+    return false;
+  }
+
+  if (
     response.headers.get('X-Tuzi-Request-Accepted')?.trim().toLowerCase() ===
       'false' &&
     response.headers.get('X-Tuzi-Request-Retryable')?.trim().toLowerCase() ===
       'true'
-  );
+  ) {
+    return true;
+  }
+
+  // The acceleration gateway can reject a request before admission without
+  // emitting the normal retry headers. This response is known to be safe to
+  // replay because the upstream task was never accepted.
+  if (response.status !== 403) {
+    return false;
+  }
+
+  try {
+    const payload = (await response.clone().json()) as {
+      error?: { code?: unknown };
+    };
+    return payload.error?.code === 'not_admitted';
+  } catch {
+    return false;
+  }
 }
 
 async function getTuziFallbackBaseUrls(

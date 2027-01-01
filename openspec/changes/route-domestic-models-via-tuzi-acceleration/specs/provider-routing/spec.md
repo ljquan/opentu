@@ -25,13 +25,20 @@ The system SHALL route domestic model invocations through `https://apihk.tu-zi.c
 
 ### Requirement: Fail over across Tuzi endpoints without duplicating accepted media requests
 
-The system SHALL use trusted Tuzi endpoints after the accelerated endpoint only when a request is safe to retry. Read-only requests MAY fail over after an ambiguous network error. Mutating requests SHALL fail over only after the response explicitly indicates that the request was not accepted and is retryable. An ambiguous mutating submission SHALL NOT be replayed automatically.
+The system SHALL use trusted Tuzi endpoints after the accelerated endpoint only when a request is safe to retry. Read-only requests MAY fail over after an ambiguous network error. Mutating requests SHALL fail over only after the response explicitly indicates that the request was not accepted and is retryable, or after a known pre-admission gateway refusal such as error.code = not_admitted. An ambiguous mutating submission SHALL NOT be replayed automatically.
 
 #### Scenario: Explicitly retryable submission switches endpoint
 
 - **GIVEN** a Tuzi media POST receives `X-Tuzi-Request-Accepted: false` and `X-Tuzi-Request-Retryable: true`
 - **WHEN** the transport handles the response
 - **THEN** it SHALL try the next trusted Tuzi endpoint in order
+- **AND** it SHALL preserve the request body, credentials, path, and version suffix
+
+#### Scenario: Acceleration gateway refuses admission before upstream submission
+
+- **GIVEN** the accelerated Tuzi endpoint returns HTTP 403 with error.code = not_admitted
+- **WHEN** the transport handles the response
+- **THEN** it SHALL try the next trusted Tuzi endpoint
 - **AND** it SHALL preserve the request body, credentials, path, and version suffix
 
 #### Scenario: Read-only polling switches endpoint
