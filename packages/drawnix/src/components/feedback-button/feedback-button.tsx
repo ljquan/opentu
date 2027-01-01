@@ -15,7 +15,7 @@ import { WeComIcon } from '../icons';
 import { ToolButton } from '../tool-button';
 import './feedback-button.scss';
 
-const QR_CODE_URL = 'https://tuziai.oss-cn-shenzhen.aliyuncs.com/aitu/AiTu.png';
+const QR_CODE_URL = 'https://nav.ourzhishi.top/api/assets/public/b846510b-d3c7-489c-94c9-de04038e110b';
 
 export const FeedbackButton: React.FC = () => {
   const board = useBoard();
