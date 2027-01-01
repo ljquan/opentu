@@ -5,6 +5,8 @@ import {
   inferBindingsForProviderModel,
   InvocationPlanner,
   InvocationPlanningError,
+  isDomesticModelId,
+  resolveDomesticTuziBaseUrl,
   supportsTextBindingImageInput,
 } from '../provider-routing';
 import {
@@ -74,6 +76,14 @@ const tuziDirectEndpoints = [
   'https://api.sydney-ai.com',
   'https://api.ourzhishi.top',
   'https://apisz.ourzhishi.top',
+] as const;
+
+const tuziFallbackEndpoints = [
+  'https://api.tu-zi.com',
+  'https://apihk.tu-zi.com',
+  ...tuziDirectEndpoints.filter(
+    (endpoint) => endpoint !== 'https://api.tu-zi.com'
+  ),
 ] as const;
 
 function sendTuzi(
@@ -262,6 +272,78 @@ describe('provider routing', () => {
     expect(plan.binding.id).toBe('openai-image');
     expect(plan.binding.protocol).toBe('openai.images.generations');
     expect(plan.provider.profileId).toBe('provider-a');
+  });
+
+  it.each([
+    'doubao-seedream-5-5-261028',
+    'seedance-2.0',
+    'kling-v3',
+    'vidu-q1',
+    'minimax-video-01',
+    'qwen-image-edit',
+    'hunyuan-video',
+    'glm-4.6',
+    'stepfun-step-1v',
+    'deepseek-chat',
+    'happyhorse-video',
+    'kimi-k2',
+  ])('recognizes domestic model %s', (modelId) => {
+    expect(isDomesticModelId(modelId)).toBe(true);
+  });
+
+  it('prioritizes the accelerated Tuzi endpoint for domestic models', () => {
+    expect(
+      resolveDomesticTuziBaseUrl(
+        'https://api.tu-zi.com/v1',
+        'doubao-seedream-5-5-261028'
+      )
+    ).toBe('https://apihk.tu-zi.com/v1');
+    expect(
+      resolveDomesticTuziBaseUrl(
+        'https://api.openai.com/v1',
+        'doubao-seedream-5-5-261028'
+      )
+    ).toBe('https://api.openai.com/v1');
+
+    const planner = new InvocationPlanner(
+      createRepositories({
+        profiles: [
+          {
+            id: 'provider-tuzi',
+            name: 'Tuzi',
+            providerType: 'openai-compatible',
+            baseUrl: 'https://api.tu-zi.com/v1',
+            apiKey: 'secret',
+            authType: 'bearer',
+          },
+        ],
+        bindings: [
+          {
+            id: 'seedream-image',
+            profileId: 'provider-tuzi',
+            modelId: 'doubao-seedream-5-5-261028',
+            operation: 'image',
+            protocol: 'openai.images.generations',
+            requestSchema: 'openai.image.basic-json',
+            responseSchema: 'openai.image.basic',
+            submitPath: '/images/generations',
+            priority: 100,
+            confidence: 'high',
+            source: 'template',
+          },
+        ],
+      })
+    );
+
+    expect(
+      planner.plan({
+        operation: 'image',
+        modelRef: {
+          profileId: 'provider-tuzi',
+          modelId: 'doubao-seedream-5-5-261028',
+        },
+      }).provider.baseUrl
+    ).toBe('https://apihk.tu-zi.com/v1');
   });
 
   it('uses preferred request schema when a model has generation and edit bindings', () => {
@@ -1817,7 +1899,7 @@ describe('provider routing', () => {
     ['GET', 'connection terminated'],
     ['HEAD', 'connection terminated'],
   ])(
-    'does not switch the configured endpoint for %s after %s',
+    'switches through trusted endpoints for %s after %s',
     async (method, message) => {
       const networkError = new Error(message);
       const fetcher = vi.fn<typeof fetch>().mockRejectedValue(networkError);
@@ -1831,16 +1913,18 @@ describe('provider routing', () => {
         })
       ).rejects.toBe(networkError);
 
-      expect(fetcher).toHaveBeenCalledTimes(1);
-      expect(String(fetcher.mock.calls[0]?.[0])).toBe(
-        withTuziClientChannel(
-          'https://api.tu-zi.com/v1/images/generations/result'
+      expect(fetcher).toHaveBeenCalledTimes(tuziFallbackEndpoints.length);
+      expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual(
+        tuziFallbackEndpoints.map((endpoint) =>
+          withTuziClientChannel(`${endpoint}/v1/images/generations/result`)
         )
       );
-      const headers = new Headers(fetcher.mock.calls[0]?.[1]?.headers);
-      expect(headers.get('X-Request-Id')).toBe(
-        method === 'GET' ? 'get-request-id-that-must-not-change-routing' : null
-      );
+      for (const [, init] of fetcher.mock.calls) {
+        const headers = new Headers(init?.headers);
+        expect(headers.get('X-Request-Id')).toBe(
+          method === 'GET' ? 'get-request-id-that-must-not-change-routing' : null
+        );
+      }
     }
   );
 
@@ -2182,7 +2266,7 @@ describe('provider routing', () => {
     expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual(
       [
         'https://api.tu-zi.com/v1/images/generations',
-        'https://apius.tu-zi.com/v1/images/generations',
+        'https://apihk.tu-zi.com/v1/images/generations',
       ].map((url) => withTuziClientChannel(url))
     );
     for (const [, init] of fetcher.mock.calls) {
@@ -2220,8 +2304,7 @@ describe('provider routing', () => {
       );
     const fetcher = vi
       .fn<typeof fetch>()
-      .mockResolvedValueOnce(retryableResponse())
-      .mockResolvedValueOnce(retryableResponse());
+      .mockImplementation(async () => retryableResponse());
 
     const response = await sendTuzi({
       path: '/images/generations',
@@ -2232,12 +2315,11 @@ describe('provider routing', () => {
     });
 
     expect(response.status).toBe(429);
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher).toHaveBeenCalledTimes(tuziFallbackEndpoints.length);
     expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual(
-      [
-        'https://api.tu-zi.com/v1/images/generations',
-        'https://apius.tu-zi.com/v1/images/generations',
-      ].map((url) => withTuziClientChannel(url))
+      tuziFallbackEndpoints.map((endpoint) =>
+        withTuziClientChannel(`${endpoint}/v1/images/generations`)
+      )
     );
   });
 
