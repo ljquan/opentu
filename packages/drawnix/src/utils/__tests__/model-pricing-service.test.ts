@@ -46,15 +46,70 @@ describe('model-pricing-service', () => {
     vi.stubGlobal('fetch', fetchMock);
     vi.spyOn(providerPricingCacheSettings, 'update').mockResolvedValue();
 
+    const caseId = `${groupName}-${Date.now()}`;
     return modelPricingService.fetchAndCache(
-      `test-${groupName}-${Date.now()}`,
-      `https://example.com/api/pricing?case=${groupName}-${Date.now()}`,
+      `test-${caseId}`,
+      `https://example.com/api/pricing?case=${caseId}`,
       'test-key',
       groupName,
       cnyPerUsd,
       { force: true }
     );
   }
+
+  it('does not estimate unsupported billing expressions using their fallback quota', async () => {
+    const cache = await fetchCache({ success: true, group_ratio: { default: 1 }, data: [
+      { model_name: 'output-dependent', quota_type: 0, model_price: 2, billing_mode: 'tiered_expr', billing_expr: 'v2:tier("per_image", p * 0.01)' },
+      { model_name: 'resolution-video', quota_type: 2, model_price: 0.9, task_per_second_pricing: { variants: [{ resolution: '720P', unit_price: 0.9 }, { resolution: '1080P', unit_price: 1.8 }] } },
+      { model_name: 'missing', quota_type: 0 },
+      { model_name: 'free-video', quota_type: 2, model_price: 0 },
+    ] }, 'default', 0.7);
+    expect(cache.prices['output-dependent']).toMatchObject({ billingType: 'tiered', flatCny: null });
+    expect(cache.prices['resolution-video']).toMatchObject({ billingType: 'tiered', flatCny: null });
+    expect(cache.prices.missing.flatCny).toBeNull();
+    expect(cache.prices['free-video']).toMatchObject({ billingType: 'per-second', flatCny: 0 });
+  });
+
+  it('parses image resolution billing expressions from group pricing', async () => {
+    const cache = await fetchCache({
+      success: true,
+      group_ratio: { default: 1 },
+      group_model_pricing: {
+        default: {
+          billing_expr: {
+            'gpt-image-2.6-flare': 'v2: tier("4K", output_image_count * 0.3) : tier("2K", output_image_count * 0.228571428571) : tier("1K", output_image_count * 0.171428571429)',
+          },
+        },
+      },
+      data: [{
+        model_name: 'gpt-image-2.6-flare',
+        quota_type: 1,
+        model_ratio: 0,
+        model_price: 0,
+        enable_groups: ['default'],
+      }],
+    }, 'default', 0.7);
+    expect(cache.prices['gpt-image-2.6-flare']).toMatchObject({
+      billingType: 'tiered',
+      tieredCny: [
+        { label: '4K', perRequestCny: 0.21 },
+        { label: '2K', perRequestCny: 0.16 },
+        { label: '1K', perRequestCny: 0.12 },
+      ],
+    });
+  });
+
+  it('rejects stale caches, changed settings and unknown groups for estimates', async () => {
+    const cache = await fetchCache({ success: true, group_ratio: { default: 1 }, data: [
+      { model_name: 'image', quota_type: 0, model_price: 0.01 },
+    ] }, 'default', 0.7);
+    const config = { pricingUrl: `https://example.com/api/pricing?case=default-${cache.profileId.split('test-default-')[1]}`, pricingGroup: 'default', cnyPerUsd: 0.7 };
+    expect(modelPricingService.getEstimateCache(cache.profileId, config, 'test-key')).toBe(cache);
+    expect(modelPricingService.getEstimateCache(cache.profileId, { ...config, cnyPerUsd: 1 }, 'test-key')).toBeNull();
+    expect(modelPricingService.getEstimateCache(cache.profileId, { ...config, pricingGroup: 'unknown' }, 'test-key')).toBeNull();
+    cache.fetchedAt = Date.now() - MODEL_PRICING_CACHE_TTL_MS - 1;
+    expect(modelPricingService.getEstimateCache(cache.profileId, config, 'test-key')).toBeNull();
+  });
 
   it('times out a stalled shared request and allows a fresh retry', async () => {
     vi.useFakeTimers();

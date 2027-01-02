@@ -79,6 +79,8 @@ export interface NewApiPricingModelInfo {
   audio_completion_ratio?: number | null;
   billing_mode?: string;
   billing_expr?: string;
+  /** Structured per-second variants can change prices by resolution or other inputs. */
+  task_per_second_pricing?: unknown;
   /** new-api 实际字段 */
   enable_groups?: string[];
   /** 兼容旧文档中的单数字段 */
@@ -90,6 +92,7 @@ export interface NewApiPricingModelInfo {
 
 /** business.tu-zi.com /api/pricing 中按分组覆盖的模型价格表 */
 export interface NewApiGroupModelPricing {
+  billing_expr?: Record<string, string>;
   quota_type?: Record<string, number>;
   model_quota_type?: Record<string, number>;
   model_ratio?: Record<string, number>;
@@ -127,7 +130,11 @@ export interface ModelPrice {
   audioOutputCnyMtok?: number | null;
   flatCny: number | null;
   billingType: 'token' | 'flat' | 'per-second' | 'tiered';
-  tieredCny?: Array<{ label: string; perSecondCny: number }>;
+  tieredCny?: Array<{
+    label: string;
+    perSecondCny?: number;
+    perRequestCny?: number;
+  }>;
   description?: string;
   docsUrl?: string;
 }
