@@ -17,4 +17,6 @@
 - 回移后迁移测试 10/10、现有统一缓存测试 19/19 通过。
 - `tsc -p packages/drawnix/tsconfig.lib.json --noEmit` 通过。
 
-真实浏览器的“部分迁移后回滚”验收需使用这个 hotfix 构建重新执行；上述单测不替代该验收，也不代表未经修改的旧版兼容性。
+后续已用此 hotfix 的真实构建验证“部分迁移后回滚”：Chrome、Firefox、WebKit 均恢复两条素材，内容及历史字段一致。Web 和 Service Worker 构建通过。
+
+这不代表整体存储验收全绿：WebKit 的独立 idb-only 场景在导航后再次出现 Blob.size 正常但内容读取 NotFoundError，根因未关闭，仍阻塞发布确认。完整证据位于集成工作树的 `docs/audits/2027-01-02-integration-evidence/`，最终结论见 `2027-01-02-integration-acceptance.md`。不能将本次结果解释为未经修改的旧版兼容。
