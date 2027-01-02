@@ -403,7 +403,7 @@ class AssetStorageService {
   /**
    * Get All Assets
    * 获取所有素材 - 使用分批并行加载优化性能
-   * 只返回 Cache Storage 中实际存在的素材
+   * 本地素材同时检查 Cache Storage 与 IndexedDB Blob 回退存储。
    */
   async getAllAssets(): Promise<Asset[]> {
     // console.log('[AssetStorageService] getAllAssets called');
@@ -442,11 +442,13 @@ class AssetStorageService {
             const stored = (await this.store!.getItem(key)) as StoredAsset | null;
             if (!stored) return null;
 
-            // 验证 Cache Storage 中是否有实际数据
-            // 只检查 /asset-library/ 前缀的本地上传素材
-            if (stored.url.startsWith('/asset-library/')) {
-              if (validCacheUrls.size > 0 && !validCacheUrls.has(stored.url)) {
-                // Cache Storage 中没有实际数据，跳过此素材
+            // Cache Storage may contain only some media: unavailable writes fall
+            // back to IndexedDB. Keep those assets visible without network reads.
+            if (stored.url.startsWith('/asset-library/') && !validCacheUrls.has(stored.url)) {
+              const localBlob = await unifiedCacheService.getCachedBlob(stored.url, {
+                allowNetwork: false,
+              });
+              if (!localBlob) {
                 return null;
               }
             }
