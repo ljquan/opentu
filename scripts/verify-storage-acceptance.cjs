@@ -89,8 +89,8 @@ const server = createServer(
 );
 const results = [];
 let browser;
-async function seedAssets(page) {
-  return page.evaluate(async () => {
+async function seedAssets(page, count = 2) {
+  return page.evaluate(async (count) => {
     const db = await new Promise((resolve, reject) => {
       const r = indexedDB.open('aitu-assets');
       r.onupgradeneeded = () => r.result.createObjectStore('assets');
@@ -98,12 +98,16 @@ async function seedAssets(page) {
       r.onerror = () => reject(new Error('IDB request: ' + r.error));
     });
     const rows = [];
-    for (const [i, color] of ['red', 'blue'].entries()) {
+    for (let i = 0; i < count; i++) {
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = 64;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = color;
+      ctx.fillStyle = i % 2 ? 'blue' : 'red';
       ctx.fillRect(0, 0, 64, 64);
+      // Keep every PNG distinct so content deduplication cannot reduce the
+      // number of cross-database Blob migrations exercised by a large library.
+      ctx.fillStyle = `rgb(${i % 256}, ${Math.floor(i / 256) % 256}, 0)`;
+      ctx.fillRect(0, 0, 1, 1);
       const blobData = await new Promise((resolve) => canvas.toBlob(resolve));
       rows.push({
         id: `old-${i}`,
@@ -135,10 +139,12 @@ async function seedAssets(page) {
     return Promise.all(
       rows.map(async (row) => ({
         id: row.id,
+        name: row.name,
+        character: row.characterMeta.name,
         bytes: Array.from(new Uint8Array(await row.blobData.arrayBuffer())),
       }))
     );
-  });
+  }, count);
 }
 async function rawAssets(page) {
   return page.evaluate(async () => {
@@ -215,14 +221,14 @@ async function rawAssets(page) {
           state: 'attached',
         });
       };
-      await run({ page, context, load, origin });
+      const verification = await run({ page, context, load, origin });
       expect(outgoing).toEqual([]);
       expect(
         errors.filter(
           (error) => !allowedErrors.some((pattern) => pattern.test(error))
         )
       ).toEqual([]);
-      results.push({ name, passed: true });
+      results.push({ name, passed: true, ...verification });
     } catch (error) {
       results.push({
         name,
@@ -241,6 +247,7 @@ async function rawAssets(page) {
         ) {
           // Preserve the synthetic test data for native Blob-file diagnosis.
           result.profile = profile;
+          result.origin = origin;
         } else {
           fs.rmSync(profile, { recursive: true, force: true });
         }
@@ -252,6 +259,7 @@ async function rawAssets(page) {
     'normal',
     'mixed-cache-idb',
     'idb-only',
+    'idb-only-large-library',
     'paused-retry',
     'metadata-abort',
     'rollback-during-partial-migration',
@@ -262,11 +270,12 @@ async function rawAssets(page) {
     await scenario(
       `migration-${mode}`,
       async ({ page, context, load }) => {
-        if (mode === 'idb-only')
+        const largeLibrary = mode === 'idb-only-large-library';
+        if (mode === 'idb-only' || largeLibrary)
           await context.addInitScript(() =>
             Object.defineProperty(window, 'caches', { value: undefined })
           );
-        const originals = await seedAssets(page);
+        const originals = await seedAssets(page, largeLibrary ? 200 : 2);
         await load('current');
         await page.evaluate(async (mode) => {
           if (mode === 'mixed-cache-idb') {
@@ -319,7 +328,9 @@ async function rawAssets(page) {
               await window.acceptance.assets.initialize();
               return (await window.acceptance.assets.getAllAssets()).map((row) => row.id);
             });
-            expect(recovered.sort()).toEqual(['old-0', 'old-1']);
+            expect(recovered.sort()).toEqual(
+              originals.map((row) => row.id).sort()
+            );
             await load('current');
           }
           await page.evaluate(async () => {
@@ -328,14 +339,18 @@ async function rawAssets(page) {
           });
         }
         const stored = await rawAssets(page);
-        expect(stored).toHaveLength(2);
+        expect(stored).toHaveLength(originals.length);
         expect(stored.every((row) => !row.legacy)).toBe(true);
+        expect(new Set(stored.map((row) => row.url)).size).toBe(originals.length);
         expect(
           await page.evaluate(() =>
             localStorage.getItem('drawnix_asset_migration_v5')
           )
         ).toBe('done');
-        for (const version of ['current', 'current', 'previous']) {
+        const versions = largeLibrary
+          ? ['current', 'current', 'previous', 'current', 'current']
+          : ['current', 'current', 'previous'];
+        for (const version of versions) {
           await load(version);
           const data = await page.evaluate(async (version) => {
             const a = window.acceptance;
@@ -367,16 +382,17 @@ async function rawAssets(page) {
               })
             );
           }, version);
-          expect(data).toHaveLength(2);
+          expect(data).toHaveLength(originals.length);
           for (const row of data) {
-            expect(row.name).toBe(`保留名称${row.id.slice(-1)}`);
-            expect(row.character).toBe(`角色${row.id.slice(-1)}`);
+            const original = originals.find((original) => original.id === row.id);
+            expect(original).toBeDefined();
+            expect(row.name).toBe(original.name);
+            expect(row.character).toBe(original.character);
             expect(row.blobSize).toBe(row.size);
-            expect(row.bytes).toEqual(
-              originals.find((original) => original.id === row.id).bytes
-            );
+            expect(row.bytes).toEqual(original.bytes);
           }
         }
+        return { assetCount: originals.length, verifiedVersions: versions };
       },
       [/\[AssetStorageService\] Failed to process asset old-/]
     );
