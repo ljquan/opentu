@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102/packages/drawnix
+
+ ✓ src/services/asset-storage-migration.test.ts (11 tests) 136ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  14:19:53
+   Duration  1.11s (transform 93ms, setup 8ms, collect 31ms, tests 136ms, environment 355ms, prepare 326ms)
+

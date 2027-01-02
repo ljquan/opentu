@@ -1,0 +1,50 @@
+{
+  "checked_at": "2027-01-02T06:58:39.909727+00:00",
+  "modified_files": [
+    "apps/web-e2e/src/smoke/asset-migration-browser.spec.ts"
+  ],
+  "product_changed": false,
+  "browser_test_counts": {
+    "chrome": 1,
+    "firefox": 1,
+    "webkit": 1
+  },
+  "visits_per_test": [
+    "current",
+    "current",
+    "baseline",
+    "current"
+  ],
+  "assets_per_visit": 12,
+  "byte_comparison": "exact full byte array against Node-held canvas original",
+  "metadata_comparison": "all original metadata fields",
+  "console_gate": "inherited, no exclusions added",
+  "baseline_dist": "/Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102/dist/apps/web",
+  "typescript": "targeted spec and imported fixture, passed with explicit Node types",
+  "diagnostic_evidence": [
+    "/tmp/editor-review-webkit-ui-seed.json",
+    "/tmp/editor-review-webkit-ui-bytes.json"
+  ],
+  "files": [
+    {
+      "path": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/apps/web-e2e/src/smoke/asset-migration-browser.spec.ts",
+      "sha256": "7203d086407afb106b6097e3a278c291c88321d6e2c11b56efd5cc8436a91412"
+    },
+    {
+      "path": "/tmp/editor-review-asset-ui-chrome.log",
+      "sha256": "0d0c2dcbc644f2203260254ab9d09a51e0ddf98e9798e06beb5813f278535bc8"
+    },
+    {
+      "path": "/tmp/editor-review-asset-ui-firefox.log",
+      "sha256": "0dec5390207c7f4906ce2b6ecf50aa96a0ebf877709c38b92ccbc9f7eebd1a8a"
+    },
+    {
+      "path": "/tmp/editor-review-asset-ui-webkit.log",
+      "sha256": "752ed0c5a71d8e10130b64c7dd6ba77c4672c60ffa9dd6d124d15cce90c69317"
+    },
+    {
+      "path": "/tmp/editor-review-asset-ui-types.log",
+      "sha256": "69b69aeab7fc0d0eb7e14738cbfef737433ce726f37995bf3ede446839dd5b4d"
+    }
+  ]
+}

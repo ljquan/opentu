@@ -1,0 +1,81 @@
+{
+  "browser": "webkit",
+  "results": [
+    {
+      "name": "migration-normal",
+      "passed": true,
+      "assetCount": 2,
+      "verifiedVersions": [
+        "current",
+        "current",
+        "previous"
+      ]
+    },
+    {
+      "name": "migration-mixed-cache-idb",
+      "passed": true,
+      "assetCount": 2,
+      "verifiedVersions": [
+        "current",
+        "current",
+        "previous"
+      ]
+    },
+    {
+      "name": "migration-idb-only",
+      "passed": true,
+      "assetCount": 2,
+      "verifiedVersions": [
+        "current",
+        "current",
+        "previous"
+      ]
+    },
+    {
+      "name": "migration-idb-only-large-library",
+      "passed": true,
+      "assetCount": 200,
+      "verifiedVersions": [
+        "current",
+        "current",
+        "previous",
+        "current",
+        "current"
+      ]
+    },
+    {
+      "name": "migration-paused-retry",
+      "passed": true,
+      "assetCount": 2,
+      "verifiedVersions": [
+        "current",
+        "current",
+        "previous"
+      ]
+    },
+    {
+      "name": "migration-metadata-abort",
+      "passed": true,
+      "assetCount": 2,
+      "verifiedVersions": [
+        "current",
+        "current",
+        "previous"
+      ]
+    },
+    {
+      "name": "migration-rollback-during-partial-migration",
+      "passed": true,
+      "assetCount": 2,
+      "verifiedVersions": [
+        "current",
+        "current",
+        "previous"
+      ]
+    },
+    {
+      "name": "pricing-cache-real-persistence-reload-rollback",
+      "passed": true
+    }
+  ]
+}

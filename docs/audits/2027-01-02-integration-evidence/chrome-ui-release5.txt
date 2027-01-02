@@ -1,0 +1,44 @@
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+[WebServer] (node:64540) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 31 tests using 1 worker
+
+(node:64541) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64541) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 apps/web-e2e/src/smoke/asset-migration-browser.spec.ts:3:5 › @production 旧素材在真实 IndexedDB 和 Cache Storage 迁移、刷新后仍可读 (2.4s)
+  ✓   2 apps/web-e2e/src/smoke/canvas-director.spec.ts:41:5 › @production 侧栏在窄窗口保留画布空间、收起重复输入栏并记住创作模式 (1.6s)
+  ✓   3 apps/web-e2e/src/smoke/canvas-director.spec.ts:95:5 › @production 桌面侧栏可拖到最大宽度并通过按钮还原 (1.2s)
+  ✓   4 apps/web-e2e/src/smoke/canvas-director.spec.ts:184:5 › @production 创作示例只补充草稿，模式和会话操作保持可用 (2.0s)
+  ✓   5 apps/web-e2e/src/smoke/canvas-director.spec.ts:257:7 › @production 侧栏布局和弹层边界 1440x900 (1.8s)
+  ✓   6 apps/web-e2e/src/smoke/canvas-director.spec.ts:257:7 › @production 侧栏布局和弹层边界 390x844 (1.8s)
+  ✓   7 apps/web-e2e/src/smoke/canvas-director.spec.ts:257:7 › @production 侧栏布局和弹层边界 320x568 (1.8s)
+  ✓   8 apps/web-e2e/src/smoke/canvas-director.spec.ts:459:5 › @production 创作环境不可用时保留提示词并阻止请求与配对 (1.1s)
+  ✓   9 apps/web-e2e/src/smoke/canvas-director.spec.ts:494:5 › @production 本地 Codex 连接入口显示本站安装命令且拒绝未配对创作 (1.6s)
+  ✓  10 apps/web-e2e/src/smoke/canvas-director.spec.ts:530:5 › @production 本地助手配对到真实画布工具执行、回执与完成 (4.4s)
+  ✓  11 apps/web-e2e/src/smoke/canvas-director.spec.ts:1506:5 › @production 缺少供应商配置时保留创作输入且不会自动提交 (1.3s)
+  ✓  12 apps/web-e2e/src/smoke/canvas-director.spec.ts:1537:7 › @production 供应商完整响应与实际选择的模型一致，结束原因 stop (1.4s)
+  ✓  13 apps/web-e2e/src/smoke/canvas-director.spec.ts:1537:7 › @production 供应商完整响应与实际选择的模型一致，结束原因 length (1.5s)
+  ✓  14 apps/web-e2e/src/smoke/canvas-director.spec.ts:1593:5 › @production 供应商说明换行后只创建两份草稿，读回和刷新不会提交媒体 (3.3s)
+  ✘  15 apps/web-e2e/src/smoke/console-gate.spec.ts:3:5 › console gate runs even when no fixture is explicitly requested (122ms)
+  ✓  16 apps/web-e2e/src/smoke/console-gate.spec.ts:13:5 › console gate retains actual Error messages across browsers (100ms)
+  ✓  17 apps/web-e2e/src/smoke/mermaid-rendering.spec.ts:3:5 › @production Mermaid 普通图表在消息和大图中保留中文标签 (843ms)
+  ✓  18 apps/web-e2e/src/smoke/mobile-chat-entry.spec.ts:4:7 › @production 手机首次打开可进入、关闭和重新进入对话 320px (1.5s)
+  ✓  19 apps/web-e2e/src/smoke/mobile-chat-entry.spec.ts:4:7 › @production 手机首次打开可进入、关闭和重新进入对话 360px (1.4s)
+  ✓  20 apps/web-e2e/src/smoke/mobile-chat-entry.spec.ts:4:7 › @production 手机首次打开可进入、关闭和重新进入对话 390px (1.5s)
+  ✓  21 apps/web-e2e/src/smoke/mobile-chat-entry.spec.ts:4:7 › @production 手机首次打开可进入、关闭和重新进入对话 768px (1.4s)
+  ✓  22 apps/web-e2e/src/smoke/release-assets.spec.ts:3:5 › @production 调试页可加载原路径的备份模块并识别历史版本 (194ms)
+  ✓  23 apps/web-e2e/src/smoke/release-assets.spec.ts:33:5 › @production 调试页只读检查不创建空数据库且保留已有配置 (646ms)
+  ✓  24 apps/web-e2e/src/smoke/release-assets.spec.ts:81:11 › 正式构建的缓存与画板 › @production 首次安装后接管页面且刷新保留草稿 (1.2s)
+  ✓  25 apps/web-e2e/src/smoke/release-assets.spec.ts:81:11 › 正式构建的缓存与画板 › @production 等待中的缓存服务经确认后接管并保留原草稿 (4.6s)
+  ✓  26 apps/web-e2e/src/smoke/release-assets.spec.ts:202:7 › @production 320×568 画布输入框可编辑且与工具栏分离 (677ms)
+  ✓  27 apps/web-e2e/src/smoke/release-assets.spec.ts:202:7 › @production 375×667 画布输入框可编辑且与工具栏分离 (662ms)
+  ✓  28 apps/web-e2e/src/smoke/release-assets.spec.ts:202:7 › @production 640×360 画布输入框可编辑且与工具栏分离 (655ms)
+  ✓  29 apps/web-e2e/src/smoke/smoke.spec.ts:9:7 › @smoke 核心功能验证 › 画布右键：可创建文字、图片和视频节点 (730ms)
+  ✓  30 apps/web-e2e/src/smoke/smoke.spec.ts:50:7 › @smoke 核心功能验证 › 主画布：加载、工具栏、AI输入栏、视图导航 (4.1s)
+  ✓  31 apps/web-e2e/src/smoke/smoke.spec.ts:154:7 › @smoke 核心功能验证 › 弹窗抽屉：设置、项目、工具箱 (3.5s)
+
+  31 passed (52.1s)

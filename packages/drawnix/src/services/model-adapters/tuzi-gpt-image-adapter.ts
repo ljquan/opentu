@@ -233,8 +233,10 @@ export function buildTuziGPTImageRequestBody(
   if (options.resolution) {
     body.resolution = options.resolution;
   }
-  // Auto controls aspect ratio only; retain the selected tier for Tuzi billing.
-  if (options.imageSize) {
+  // Extended Image 2.5 already carries its tier in resolution. Mixing a
+  // Gemini generationConfig into that OpenAI body makes high-tier routes
+  // classify it as native Gemini and reject the missing contents field.
+  if (options.imageSize && !options.resolution) {
     body.generationConfig = { imageConfig: { imageSize: options.imageSize } };
   }
   if (options.image && options.image.length > 0) {

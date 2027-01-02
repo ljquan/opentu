@@ -1,0 +1,102 @@
+[WARN] Ignored project-level auth setting "//registry.npmjs.org/:_authToken" in "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/.npmrc": environment variables are not expanded in registry credentials that come from a project .npmrc, because that file is committed to the repository and could leak the secret to an attacker-controlled registry. Move this credential to a trusted source that pnpm still expands — put the line in your user-level ~/.npmrc, or set it with pnpm config set (for example, run: pnpm config set "//registry.npmjs.org/:_authToken" <value>). See https://pnpm.io/npmrc
+
+/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/packages/drawnix/src/components/ai-input-bar/AIInputBar.tsx
+   130:10   warning  'ModelHealthBadge' is defined but never used                                                                                                                 @typescript-eslint/no-unused-vars
+  1299:45   warning  Unexpected any. Specify a different type                                                                                                                     @typescript-eslint/no-explicit-any
+  1844:16   warning  'promptHistory' is assigned a value but never used                                                                                                           @typescript-eslint/no-unused-vars
+  1845:22   warning  'deletePromptHistory' is assigned a value but never used                                                                                                     @typescript-eslint/no-unused-vars
+  3550:45   warning  Unexpected any. Specify a different type                                                                                                                     @typescript-eslint/no-explicit-any
+  3582:16   warning  Forbidden non-null assertion                                                                                                                                 @typescript-eslint/no-non-null-assertion
+  4213:8    warning  React Hook useEffect has a missing dependency: 'generationNodeEditor'. Either include it or remove the dependency array                                      react-hooks/exhaustive-deps
+  4302:18   warning  Unexpected any. Specify a different type                                                                                                                     @typescript-eslint/no-explicit-any
+  6211:30   warning  Forbidden non-null assertion                                                                                                                                 @typescript-eslint/no-non-null-assertion
+  6212:46   warning  Forbidden non-null assertion                                                                                                                                 @typescript-eslint/no-non-null-assertion
+  6215:30   warning  Forbidden non-null assertion                                                                                                                                 @typescript-eslint/no-non-null-assertion
+  6218:30   warning  Forbidden non-null assertion                                                                                                                                 @typescript-eslint/no-non-null-assertion
+  6219:51   warning  Forbidden non-null assertion                                                                                                                                 @typescript-eslint/no-non-null-assertion
+  6342:124  warning  Forbidden non-null assertion                                                                                                                                 @typescript-eslint/no-non-null-assertion
+  6701:65   warning  Forbidden non-null assertion                                                                                                                                 @typescript-eslint/no-non-null-assertion
+  7137:17   warning  Forbidden non-null assertion                                                                                                                                 @typescript-eslint/no-non-null-assertion
+  7184:17   warning  Forbidden non-null assertion                                                                                                                                 @typescript-eslint/no-non-null-assertion
+  7204:15   warning  Forbidden non-null assertion                                                                                                                                 @typescript-eslint/no-non-null-assertion
+  7382:19   warning  'currentWorkflow' is assigned a value but never used                                                                                                         @typescript-eslint/no-unused-vars
+  7531:7    warning  React Hook useCallback has missing dependencies: 'generationNodeEditor.activeRef' and 'uploadedContent'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  7699:13   warning  Forbidden non-null assertion                                                                                                                                 @typescript-eslint/no-non-null-assertion
+  8069:19   warning  Unexpected any. Specify a different type                                                                                                                     @typescript-eslint/no-explicit-any
+  8660:8    warning  React Hook useMemo has an unnecessary dependency: 'boundInputLayoutTick'. Either exclude it or remove the dependency array                                   react-hooks/exhaustive-deps
+  9470:105  warning  Forbidden non-null assertion                                                                                                                                 @typescript-eslint/no-non-null-assertion
+
+/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/packages/drawnix/src/components/chat-drawer/MermaidRenderer.tsx
+  126:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/packages/drawnix/src/components/chat-drawer/__tests__/MermaidRenderer.test.tsx
+  19:62  warning  Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all  react/jsx-no-useless-fragment
+  50:18  warning  Forbidden non-null assertion                                                                     @typescript-eslint/no-non-null-assertion
+  53:5   warning  Forbidden non-null assertion                                                                     @typescript-eslint/no-non-null-assertion
+
+/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/packages/drawnix/src/components/retry-image.tsx
+  726:14  warning  Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all  react/jsx-no-useless-fragment
+
+/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/packages/drawnix/src/plugins/components/image.loading.test.tsx
+  23:6   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  79:19  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+
+/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/packages/drawnix/src/services/__tests__/provider-routing.test.ts
+  2894:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  2938:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/packages/drawnix/src/services/asset-storage-service.ts
+  180:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  229:57  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  341:33  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  348:33  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  401:13  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  415:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  450:26  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  479:35  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  510:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  527:29  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  534:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  552:33  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  556:29  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  562:13  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  563:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  585:29  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  597:13  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  605:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  624:29  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  632:13  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  641:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  661:26  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  663:31  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  670:13  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  671:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  721:26  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  730:31  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  755:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/packages/drawnix/src/services/model-adapters/seedream-adapter.ts
+  270:66  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  282:66  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  289:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/packages/drawnix/src/services/model-adapters/tuzi-gpt-image-adapter.ts
+  397:66  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/packages/drawnix/src/services/unified-cache-service.ts
+   118:20  warning  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any
+   149:14  warning  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any
+   152:20  warning  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any
+   844:16  warning  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any
+  1123:44  warning  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any
+  1908:35  warning  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any
+  2013:11  warning  'migratedCount' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  2085:13  warning  'skippedCount' is assigned a value but never used   @typescript-eslint/no-unused-vars
+  2100:13  warning  'migratedCount' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  2150:14  warning  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any
+
+/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/packages/drawnix/src/utils/__tests__/model-pricing-rollback.test.ts
+  47:38  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+✖ 76 problems (0 errors, 76 warnings)
+

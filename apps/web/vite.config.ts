@@ -1038,6 +1038,11 @@ const reactNodeEnv = isWatchMode || isServeMode ? 'development' : 'production';
 
 export default defineConfig({
   root: __dirname,
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+  },
   cacheDir: `../../node_modules/.vite/apps/web-${devCacheNamespace}`,
 
   // 使用相对路径，静态资源全部走自建服务器，SW 只负责缓存

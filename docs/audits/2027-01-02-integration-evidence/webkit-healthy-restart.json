@@ -1,0 +1,321 @@
+{
+  "browser": "webkit",
+  "results": [
+    {
+      "name": "migration-idb-only",
+      "passed": true,
+      "profile": "/var/folders/z5/q3nn77s577d3mzdfxf_2jpdw0000gn/T/opentu-storage-webkit-n5TRhF",
+      "origin": "https://127.0.0.1:64210",
+      "diagnostic": {
+        "location": "https://127.0.0.1:64210/previous/index.html",
+        "rows": [
+          {
+            "name": "aitu-assets",
+            "store": "assets",
+            "key": "old-0",
+            "id": "old-0",
+            "url": "/asset-library/content-7826b4cce0f01f39d7c87f21c0ad6c83c0c2e47668e3d3a5241fe0adac1fc370.png",
+            "read": null
+          },
+          {
+            "name": "aitu-assets",
+            "store": "assets",
+            "key": "old-1",
+            "id": "old-1",
+            "url": "/asset-library/content-4a645172c67298fc319dee7c9f9bd212340435e2dcb78ae0877604c546cc342a.png",
+            "read": null
+          },
+          {
+            "name": "drawnix-unified-cache",
+            "store": "media",
+            "key": "/asset-library/content-4a645172c67298fc319dee7c9f9bd212340435e2dcb78ae0877604c546cc342a.png",
+            "url": "/asset-library/content-4a645172c67298fc319dee7c9f9bd212340435e2dcb78ae0877604c546cc342a.png",
+            "read": null
+          },
+          {
+            "name": "drawnix-unified-cache",
+            "store": "media",
+            "key": "/asset-library/content-7826b4cce0f01f39d7c87f21c0ad6c83c0c2e47668e3d3a5241fe0adac1fc370.png",
+            "url": "/asset-library/content-7826b4cce0f01f39d7c87f21c0ad6c83c0c2e47668e3d3a5241fe0adac1fc370.png",
+            "read": null
+          },
+          {
+            "name": "drawnix-unified-cache",
+            "store": "media-blobs",
+            "key": "/asset-library/content-4a645172c67298fc319dee7c9f9bd212340435e2dcb78ae0877604c546cc342a.png",
+            "read": {
+              "size": 289,
+              "bytes": 289,
+              "prefix": [
+                137,
+                80,
+                78,
+                71,
+                13,
+                10,
+                26,
+                10
+              ]
+            }
+          },
+          {
+            "name": "drawnix-unified-cache",
+            "store": "media-blobs",
+            "key": "/asset-library/content-7826b4cce0f01f39d7c87f21c0ad6c83c0c2e47668e3d3a5241fe0adac1fc370.png",
+            "read": {
+              "size": 289,
+              "bytes": 289,
+              "prefix": [
+                137,
+                80,
+                78,
+                71,
+                13,
+                10,
+                26,
+                10
+              ]
+            }
+          }
+        ]
+      },
+      "filesBeforeClose": [
+        {
+          "path": "CacheStorage/salt",
+          "size": 8
+        },
+        {
+          "path": "IndexedDB/v1/https_127.0.0.1_64210/244BF0B5205816F2AAFDEA5D7166BD880095D732F5A695060C50B36EC02AF175/IndexedDB.sqlite3",
+          "size": 73728
+        },
+        {
+          "path": "IndexedDB/v1/https_127.0.0.1_64210/244BF0B5205816F2AAFDEA5D7166BD880095D732F5A695060C50B36EC02AF175/IndexedDB.sqlite3-shm",
+          "size": 32768
+        },
+        {
+          "path": "IndexedDB/v1/https_127.0.0.1_64210/244BF0B5205816F2AAFDEA5D7166BD880095D732F5A695060C50B36EC02AF175/IndexedDB.sqlite3-wal",
+          "size": 0
+        },
+        {
+          "path": "IndexedDB/v1/https_127.0.0.1_64210/D70B3B26A15682FE56F81888EC0462391923C03CB6BB70D2140A1C3399532924/1.blob",
+          "size": 289
+        },
+        {
+          "path": "IndexedDB/v1/https_127.0.0.1_64210/D70B3B26A15682FE56F81888EC0462391923C03CB6BB70D2140A1C3399532924/2.blob",
+          "size": 289
+        },
+        {
+          "path": "IndexedDB/v1/https_127.0.0.1_64210/D70B3B26A15682FE56F81888EC0462391923C03CB6BB70D2140A1C3399532924/IndexedDB.sqlite3",
+          "size": 73728
+        },
+        {
+          "path": "IndexedDB/v1/https_127.0.0.1_64210/D70B3B26A15682FE56F81888EC0462391923C03CB6BB70D2140A1C3399532924/IndexedDB.sqlite3-shm",
+          "size": 32768
+        },
+        {
+          "path": "IndexedDB/v1/https_127.0.0.1_64210/D70B3B26A15682FE56F81888EC0462391923C03CB6BB70D2140A1C3399532924/IndexedDB.sqlite3-wal",
+          "size": 82432
+        },
+        {
+          "path": "IndexedDB/v1/https_127.0.0.1_64210/E4C41F9EC4C615A0413DAFDF7FF6FEC405063362AF969BBAA15F884B440653A8/IndexedDB.sqlite3",
+          "size": 73728
+        },
+        {
+          "path": "IndexedDB/v1/https_127.0.0.1_64210/E4C41F9EC4C615A0413DAFDF7FF6FEC405063362AF969BBAA15F884B440653A8/IndexedDB.sqlite3-shm",
+          "size": 32768
+        },
+        {
+          "path": "IndexedDB/v1/https_127.0.0.1_64210/E4C41F9EC4C615A0413DAFDF7FF6FEC405063362AF969BBAA15F884B440653A8/IndexedDB.sqlite3-wal",
+          "size": 8272
+        },
+        {
+          "path": "LocalStorage/https_127.0.0.1_64210.localstorage",
+          "size": 4096
+        },
+        {
+          "path": "LocalStorage/https_127.0.0.1_64210.localstorage-shm",
+          "size": 32768
+        },
+        {
+          "path": "LocalStorage/https_127.0.0.1_64210.localstorage-wal",
+          "size": 12392
+        },
+        {
+          "path": "MediaKeys/v1/salt",
+          "size": 8
+        },
+        {
+          "path": "NetworkCache/Development/Version 17/salt",
+          "size": 8
+        },
+        {
+          "path": "ResourceLoadStatistics/observations.db",
+          "size": 4096
+        },
+        {
+          "path": "ResourceLoadStatistics/observations.db-shm",
+          "size": 32768
+        },
+        {
+          "path": "ResourceLoadStatistics/observations.db-wal",
+          "size": 407912
+        }
+      ],
+      "filesAfterClose": [
+        {
+          "path": "CacheStorage/salt",
+          "size": 8
+        },
+        {
+          "path": "IndexedDB/v1/https_127.0.0.1_64210/244BF0B5205816F2AAFDEA5D7166BD880095D732F5A695060C50B36EC02AF175/IndexedDB.sqlite3",
+          "size": 73728
+        },
+        {
+          "path": "IndexedDB/v1/https_127.0.0.1_64210/244BF0B5205816F2AAFDEA5D7166BD880095D732F5A695060C50B36EC02AF175/IndexedDB.sqlite3-shm",
+          "size": 32768
+        },
+        {
+          "path": "IndexedDB/v1/https_127.0.0.1_64210/244BF0B5205816F2AAFDEA5D7166BD880095D732F5A695060C50B36EC02AF175/IndexedDB.sqlite3-wal",
+          "size": 0
+        },
+        {
+          "path": "IndexedDB/v1/https_127.0.0.1_64210/D70B3B26A15682FE56F81888EC0462391923C03CB6BB70D2140A1C3399532924/1.blob",
+          "size": 289
+        },
+        {
+          "path": "IndexedDB/v1/https_127.0.0.1_64210/D70B3B26A15682FE56F81888EC0462391923C03CB6BB70D2140A1C3399532924/2.blob",
+          "size": 289
+        },
+        {
+          "path": "IndexedDB/v1/https_127.0.0.1_64210/D70B3B26A15682FE56F81888EC0462391923C03CB6BB70D2140A1C3399532924/IndexedDB.sqlite3",
+          "size": 73728
+        },
+        {
+          "path": "IndexedDB/v1/https_127.0.0.1_64210/D70B3B26A15682FE56F81888EC0462391923C03CB6BB70D2140A1C3399532924/IndexedDB.sqlite3-shm",
+          "size": 32768
+        },
+        {
+          "path": "IndexedDB/v1/https_127.0.0.1_64210/D70B3B26A15682FE56F81888EC0462391923C03CB6BB70D2140A1C3399532924/IndexedDB.sqlite3-wal",
+          "size": 82432
+        },
+        {
+          "path": "IndexedDB/v1/https_127.0.0.1_64210/E4C41F9EC4C615A0413DAFDF7FF6FEC405063362AF969BBAA15F884B440653A8/IndexedDB.sqlite3",
+          "size": 73728
+        },
+        {
+          "path": "IndexedDB/v1/https_127.0.0.1_64210/E4C41F9EC4C615A0413DAFDF7FF6FEC405063362AF969BBAA15F884B440653A8/IndexedDB.sqlite3-shm",
+          "size": 32768
+        },
+        {
+          "path": "IndexedDB/v1/https_127.0.0.1_64210/E4C41F9EC4C615A0413DAFDF7FF6FEC405063362AF969BBAA15F884B440653A8/IndexedDB.sqlite3-wal",
+          "size": 8272
+        },
+        {
+          "path": "LocalStorage/https_127.0.0.1_64210.localstorage",
+          "size": 12288
+        },
+        {
+          "path": "LocalStorage/https_127.0.0.1_64210.localstorage-shm",
+          "size": 32768
+        },
+        {
+          "path": "LocalStorage/https_127.0.0.1_64210.localstorage-wal",
+          "size": 0
+        },
+        {
+          "path": "MediaKeys/v1/salt",
+          "size": 8
+        },
+        {
+          "path": "NetworkCache/Development/Version 17/salt",
+          "size": 8
+        },
+        {
+          "path": "ResourceLoadStatistics/observations.db",
+          "size": 4096
+        },
+        {
+          "path": "ResourceLoadStatistics/observations.db-shm",
+          "size": 32768
+        },
+        {
+          "path": "ResourceLoadStatistics/observations.db-wal",
+          "size": 407912
+        }
+      ],
+      "reopenedRead": {
+        "location": "https://127.0.0.1:64210/empty.html",
+        "rows": [
+          {
+            "name": "aitu-assets",
+            "store": "assets",
+            "key": "old-0",
+            "id": "old-0",
+            "url": "/asset-library/content-7826b4cce0f01f39d7c87f21c0ad6c83c0c2e47668e3d3a5241fe0adac1fc370.png",
+            "read": null
+          },
+          {
+            "name": "aitu-assets",
+            "store": "assets",
+            "key": "old-1",
+            "id": "old-1",
+            "url": "/asset-library/content-4a645172c67298fc319dee7c9f9bd212340435e2dcb78ae0877604c546cc342a.png",
+            "read": null
+          },
+          {
+            "name": "drawnix-unified-cache",
+            "store": "media",
+            "key": "/asset-library/content-4a645172c67298fc319dee7c9f9bd212340435e2dcb78ae0877604c546cc342a.png",
+            "url": "/asset-library/content-4a645172c67298fc319dee7c9f9bd212340435e2dcb78ae0877604c546cc342a.png",
+            "read": null
+          },
+          {
+            "name": "drawnix-unified-cache",
+            "store": "media",
+            "key": "/asset-library/content-7826b4cce0f01f39d7c87f21c0ad6c83c0c2e47668e3d3a5241fe0adac1fc370.png",
+            "url": "/asset-library/content-7826b4cce0f01f39d7c87f21c0ad6c83c0c2e47668e3d3a5241fe0adac1fc370.png",
+            "read": null
+          },
+          {
+            "name": "drawnix-unified-cache",
+            "store": "media-blobs",
+            "key": "/asset-library/content-4a645172c67298fc319dee7c9f9bd212340435e2dcb78ae0877604c546cc342a.png",
+            "read": {
+              "size": 289,
+              "bytes": 289,
+              "prefix": [
+                137,
+                80,
+                78,
+                71,
+                13,
+                10,
+                26,
+                10
+              ]
+            }
+          },
+          {
+            "name": "drawnix-unified-cache",
+            "store": "media-blobs",
+            "key": "/asset-library/content-7826b4cce0f01f39d7c87f21c0ad6c83c0c2e47668e3d3a5241fe0adac1fc370.png",
+            "read": {
+              "size": 289,
+              "bytes": 289,
+              "prefix": [
+                137,
+                80,
+                78,
+                71,
+                13,
+                10,
+                26,
+                10
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "revision": "b62f39fe8eea9444957bd2891331a0c7ebea87c8",
+  "importerCount": 5,
+  "issues": [],
+  "versions": {
+    "xlsx": [
+      "xlsx@https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+    ],
+    "fast-xml-parser": [
+      "fast-xml-parser@5.12.1"
+    ],
+    "prosemirror-view": [
+      "prosemirror-view@1.42.3"
+    ],
+    "prosemirror-model": [
+      "prosemirror-model@1.25.8"
+    ],
+    "lodash": [
+      "lodash@4.18.1"
+    ],
+    "lodash-es": [
+      "lodash-es@4.18.1"
+    ]
+  },
+  "overrides": {
+    "mermaid": "10.9.8",
+    "dompurify": "3.5.3",
+    "prosemirror-view": "1.42.3",
+    "prosemirror-model": "1.25.8",
+    "lodash": "4.18.1",
+    "lodash-es": "4.18.1"
+  }
+}

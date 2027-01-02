@@ -1,0 +1,20 @@
+[
+  {
+    "browser": "chrome",
+    "exit_code": 0,
+    "seconds": 5.61,
+    "log": "/tmp/opentu-site-pricing-final-chrome.log"
+  },
+  {
+    "browser": "firefox",
+    "exit_code": 0,
+    "seconds": 6.34,
+    "log": "/tmp/opentu-site-pricing-final-firefox.log"
+  },
+  {
+    "browser": "webkit",
+    "exit_code": 0,
+    "seconds": 4.92,
+    "log": "/tmp/opentu-site-pricing-final-webkit.log"
+  }
+]

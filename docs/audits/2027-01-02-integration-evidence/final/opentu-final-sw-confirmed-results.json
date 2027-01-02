@@ -1,0 +1,23 @@
+[
+  {
+    "browser": "chrome",
+    "https": false,
+    "exit_code": 0,
+    "seconds": 8.52,
+    "log": "/tmp/opentu-final-sw-confirmed-chrome.log"
+  },
+  {
+    "browser": "firefox",
+    "https": false,
+    "exit_code": 0,
+    "seconds": 10.04,
+    "log": "/tmp/opentu-final-sw-confirmed-firefox.log"
+  },
+  {
+    "browser": "webkit",
+    "https": true,
+    "exit_code": 0,
+    "seconds": 8.37,
+    "log": "/tmp/opentu-final-sw-confirmed-webkit.log"
+  }
+]

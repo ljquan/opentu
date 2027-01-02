@@ -59,7 +59,7 @@ export interface RetryImageProps
   skipCacheFallback?: boolean;
   /** Reports the URL currently used by the underlying image element. */
   onSourceChange?: (src: string) => void;
-  /** Defer cache reads for offscreen canvas media while keeping its DOM source. */
+  /** Defer cache reads for offscreen canvas media. */
   deferCacheRead?: boolean;
   /** Total loading budget, including retries. Opt in only for eager previews. */
   loadTimeoutMs?: number;
@@ -215,6 +215,10 @@ export const RetryImage = forwardRef<HTMLImageElement, RetryImageProps>(
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [hasError, setHasError] = useState<boolean>(false);
     const [bypassSW, setBypassSW] = useState<boolean>(false);
+    // Virtual paths exist only in local storage. Without a controller, even
+    // one render with that src sends an impossible request to the web server.
+    const renderedSrc =
+      isVirtualUrl(imageSrc) && !isSWAvailable() ? undefined : imageSrc;
     const shouldHideWhileLoading = showSkeleton && isLoading;
     // 存储降级创建的 blob URL，用于清理
     const blobUrlRef = useRef<string | null>(null);
@@ -295,8 +299,8 @@ export const RetryImage = forwardRef<HTMLImageElement, RetryImageProps>(
     );
 
     useEffect(() => {
-      onSourceChange?.(imageSrc);
-    }, [imageSrc, onSourceChange]);
+      if (renderedSrc) onSourceChange?.(renderedSrc);
+    }, [renderedSrc, onSourceChange]);
 
     /**
      * 尝试将虚拟路径降级为 blob URL
@@ -415,7 +419,10 @@ export const RetryImage = forwardRef<HTMLImageElement, RetryImageProps>(
           return;
         }
 
-        if (retryCount < maxRetries) {
+        if (
+          retryCount < maxRetries &&
+          !(isVirtualUrl(sourceAtError) && !isSWAvailable())
+        ) {
           const delay = getRetryDelay(retryCount);
           const nextRetryCount = retryCount + 1;
 
@@ -489,6 +496,15 @@ export const RetryImage = forwardRef<HTMLImageElement, RetryImageProps>(
           // All retries exhausted
           settledRef.current = true;
           sourceVersionRef.current += 1;
+          clearLoadTimeout();
+          if (retryTimeoutRef.current) {
+            clearTimeout(retryTimeoutRef.current);
+            retryTimeoutRef.current = null;
+          }
+          if (blobUrlRef.current) {
+            URL.revokeObjectURL(blobUrlRef.current);
+            blobUrlRef.current = null;
+          }
           setIsLoading(false);
           setHasError(true);
           externalRecoveryRef.current = {
@@ -517,6 +533,7 @@ export const RetryImage = forwardRef<HTMLImageElement, RetryImageProps>(
         isCurrentBlobAttempt,
         deferCacheRead,
         skipCacheFallback,
+        clearLoadTimeout,
       ]
     );
 
@@ -541,16 +558,18 @@ export const RetryImage = forwardRef<HTMLImageElement, RetryImageProps>(
       clearLoadTimeout();
 
       let active = true;
+      const needsLocalBlob = isVirtualUrl(normalizedSrc) && !isSWAvailable();
       const shouldReadCachedBlob =
         !deferCacheRead &&
         !skipCacheFallback &&
         ((preferCachedBlob &&
           (isVirtualUrl(normalizedSrc) || isExternalUrl(normalizedSrc))) ||
-          (isVirtualUrl(normalizedSrc) && !isSWAvailable()));
+          needsLocalBlob);
 
       if (shouldReadCachedBlob) {
         cacheFallbackTriedRef.current = true;
-        tryFallbackToBlobUrl(normalizedSrc).then((blobUrl) => {
+        const readCachedBlob = async (attempt: number) => {
+          const blobUrl = await tryFallbackToBlobUrl(normalizedSrc);
           if (!active || !isCurrentSource(normalizedSrc, sourceVersion)) {
             if (blobUrl) {
               URL.revokeObjectURL(blobUrl);
@@ -559,8 +578,31 @@ export const RetryImage = forwardRef<HTMLImageElement, RetryImageProps>(
           }
           if (blobUrl) {
             adoptBlobUrl(normalizedSrc, blobUrl, sourceVersion);
+          } else if (needsLocalBlob) {
+            // A writer may still be saving this media. Retry the local read
+            // within the existing budget without using HTTP as a timer.
+            if (attempt < maxRetries) {
+              retryTimeoutRef.current = setTimeout(() => {
+                retryTimeoutRef.current = null;
+                if (!active || !isCurrentSource(normalizedSrc, sourceVersion))
+                  return;
+                setRetryCount(attempt + 1);
+                void readCachedBlob(attempt + 1);
+              }, getRetryDelay(attempt));
+            } else {
+              imageElementRef.current?.dispatchEvent(new Event('error'));
+            }
           } else {
             cacheFallbackTriedRef.current = false;
+          }
+        };
+        void readCachedBlob(0);
+      } else if (needsLocalBlob && !deferCacheRead) {
+        // Callers that skip the cache still need the usual failure callback
+        // so canvas-level recovery can adopt a fresh URL.
+        void Promise.resolve().then(() => {
+          if (active && isCurrentSource(normalizedSrc, sourceVersion)) {
+            imageElementRef.current?.dispatchEvent(new Event('error'));
           }
         });
       } else {
@@ -585,6 +627,8 @@ export const RetryImage = forwardRef<HTMLImageElement, RetryImageProps>(
       deferCacheRead,
       skipCacheFallback,
       clearLoadTimeout,
+      getRetryDelay,
+      maxRetries,
     ]);
 
     // Browser-cached images can finish before the component subscribes/reset
@@ -688,7 +732,7 @@ export const RetryImage = forwardRef<HTMLImageElement, RetryImageProps>(
       <img
         {...imgProps}
         ref={setImageElementRef}
-        src={imageSrc}
+        src={renderedSrc}
         alt={alt}
         loading={shouldEagerLoad ? 'eager' : 'lazy'}
         decoding={imgProps.decoding || 'async'}

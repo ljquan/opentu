@@ -1,0 +1,12 @@
+[WebServer] (node:64237) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:64238) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64238) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 ../../../../../private/tmp/review-firefox-race/race.spec.ts:3:5 › @production 旧素材在真实 IndexedDB 和 Cache Storage 迁移、刷新后仍可读 (2.8s)
+
+  1 passed (3.8s)

@@ -1,0 +1,21 @@
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+ DEPRECATED  "cache.dir" is deprecated, use Vite's "cacheDir" instead if you want to change the cache director. Note caches will be written to "cacheDir/vitest"
+
+ RUN  v3.2.4 /Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/packages/drawnix
+
+ ✓ src/services/asset-storage-migration.test.ts (9 tests) 49ms
+stderr | src/services/unified-cache-service.test.ts > persists the Blob in IndexedDB when Cache Storage resolves without retaining it
+[UnifiedCache] Cache Storage unavailable, using IndexedDB blob fallback: Error: Cache Storage write could not be read back
+    at /Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/packages/drawnix/src/services/unified-cache-service.ts:1586:21
+    at UnifiedCacheService.withMediaWriteLock (/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/packages/drawnix/src/services/unified-cache-service.ts:360:14)
+    at UnifiedCacheService.cacheMediaFromBlob (/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/packages/drawnix/src/services/unified-cache-service.ts:1556:14)
+    at /Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/packages/drawnix/src/services/unified-cache-service.test.ts:109:3
+    at file:///Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/@vitest+runner@3.2.4/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+ ✓ src/services/unified-cache-service.test.ts (22 tests) 146ms
+
+ Test Files  2 passed (2)
+      Tests  31 passed (31)
+   Start at  12:47:30
+   Duration  592ms (transform 146ms, setup 0ms, collect 183ms, tests 195ms, environment 241ms, prepare 61ms)

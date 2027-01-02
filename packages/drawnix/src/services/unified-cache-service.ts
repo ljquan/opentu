@@ -1557,6 +1557,7 @@ class UnifiedCacheService {
         let cacheStorage: Cache | null = null;
         let previousCacheResponse: Response | undefined;
         let storedInCacheStorage = false;
+        let cacheWriteCompleted = false;
         const cacheWriteId = `${Date.now()}-${Math.random()
           .toString(36)
           .slice(2)}`;
@@ -1577,10 +1578,21 @@ class UnifiedCacheService {
               },
             });
             await cacheStorage.put(cacheUrl, response);
+            cacheWriteCompleted = true;
+            // Some browser storage contexts resolve put() without retaining the
+            // response. Use the existing IDB fallback unless this write is readable.
+            const persisted = await cacheStorage.match(cacheUrl);
+            if (persisted?.headers.get(CACHE_WRITE_ID_HEADER) !== cacheWriteId) {
+              throw new Error('Cache Storage write could not be read back');
+            }
             storedInCacheStorage = true;
           } catch (error) {
-            cacheStorage = null;
-            previousCacheResponse = undefined;
+            // A completed put may have replaced an existing response even when
+            // readback fails. Preserve its rollback state until IDB commits.
+            if (!cacheWriteCompleted) {
+              cacheStorage = null;
+              previousCacheResponse = undefined;
+            }
             console.warn(
               '[UnifiedCache] Cache Storage unavailable, using IndexedDB blob fallback:',
               error
@@ -1596,7 +1608,7 @@ class UnifiedCacheService {
             item
           );
         } catch (error) {
-          if (storedInCacheStorage && cacheStorage) {
+          if (cacheWriteCompleted && cacheStorage) {
             try {
               await this.rollbackCacheStorageWrite(
                 cacheStorage,

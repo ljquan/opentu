@@ -46,10 +46,9 @@ export default defineConfig({
       external: ['react', 'react-dom', 'react/jsx-runtime', 'slate', 'slate-react', 'slate-history', 'is-hotkey', '@plait/text-plugins', '@plait/common'],
     },
   },
-  resolve: {
-    alias: {
-      '@plait': path.resolve(__dirname, 'src'), // 根据项目结构调整路径
-      'react-text': path.resolve(__dirname, 'packages/react-text/src'), // 配置 lib 包的别名
-    },
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
   },
 });

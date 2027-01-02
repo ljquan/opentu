@@ -1,0 +1,236 @@
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+[2m[WebServer] [22m(node:78424) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 31 tests using 1 worker
+
+(node:78425) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78425) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   1 apps/web-e2e/src/smoke/asset-migration-browser.spec.ts:3:5 › @production 旧素材在真实 IndexedDB 和 Cache Storage 迁移、刷新后仍可读 (995ms)
+(node:78437) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78437) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 apps/web-e2e/src/smoke/canvas-director.spec.ts:41:5 › @production 侧栏在窄窗口保留画布空间、收起重复输入栏并记住创作模式 (2.0s)
+  ✓   3 apps/web-e2e/src/smoke/canvas-director.spec.ts:95:5 › @production 桌面侧栏可拖到最大宽度并通过按钮还原 (1.6s)
+  ✓   4 apps/web-e2e/src/smoke/canvas-director.spec.ts:184:5 › @production 创作示例只补充草稿，模式和会话操作保持可用 (2.1s)
+  ✓   5 apps/web-e2e/src/smoke/canvas-director.spec.ts:257:7 › @production 侧栏布局和弹层边界 1440x900 (2.1s)
+  ✓   6 apps/web-e2e/src/smoke/canvas-director.spec.ts:257:7 › @production 侧栏布局和弹层边界 390x844 (2.0s)
+  ✓   7 apps/web-e2e/src/smoke/canvas-director.spec.ts:257:7 › @production 侧栏布局和弹层边界 320x568 (2.0s)
+  ✓   8 apps/web-e2e/src/smoke/canvas-director.spec.ts:459:5 › @production 创作环境不可用时保留提示词并阻止请求与配对 (1.3s)
+  ✓   9 apps/web-e2e/src/smoke/canvas-director.spec.ts:494:5 › @production 本地 Codex 连接入口显示本站安装命令且拒绝未配对创作 (1.8s)
+  ✘  10 apps/web-e2e/src/smoke/canvas-director.spec.ts:530:5 › @production 本地助手配对到真实画布工具执行、回执与完成 (11.4s)
+(node:78567) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78567) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  11 apps/web-e2e/src/smoke/canvas-director.spec.ts:1506:5 › @production 缺少供应商配置时保留创作输入且不会自动提交 (1.7s)
+  ✓  12 apps/web-e2e/src/smoke/canvas-director.spec.ts:1537:7 › @production 供应商完整响应与实际选择的模型一致，结束原因 stop (1.6s)
+  ✓  13 apps/web-e2e/src/smoke/canvas-director.spec.ts:1537:7 › @production 供应商完整响应与实际选择的模型一致，结束原因 length (2.1s)
+  ✓  14 apps/web-e2e/src/smoke/canvas-director.spec.ts:1593:5 › @production 供应商说明换行后只创建两份草稿，读回和刷新不会提交媒体 (4.1s)
+  ✘  15 apps/web-e2e/src/smoke/console-gate.spec.ts:3:5 › console gate runs even when no fixture is explicitly requested (139ms)
+  ✓  16 apps/web-e2e/src/smoke/console-gate.spec.ts:13:5 › console gate retains actual Error messages across browsers (126ms)
+  ✓  17 apps/web-e2e/src/smoke/mermaid-rendering.spec.ts:3:5 › @production Mermaid 普通图表在消息和大图中保留中文标签 (1.5s)
+  ✓  18 apps/web-e2e/src/smoke/mobile-chat-entry.spec.ts:4:7 › @production 手机首次打开可进入、关闭和重新进入对话 320px (1.8s)
+  ✓  19 apps/web-e2e/src/smoke/mobile-chat-entry.spec.ts:4:7 › @production 手机首次打开可进入、关闭和重新进入对话 360px (2.2s)
+  ✓  20 apps/web-e2e/src/smoke/mobile-chat-entry.spec.ts:4:7 › @production 手机首次打开可进入、关闭和重新进入对话 390px (1.8s)
+  ✓  21 apps/web-e2e/src/smoke/mobile-chat-entry.spec.ts:4:7 › @production 手机首次打开可进入、关闭和重新进入对话 768px (2.1s)
+  ✓  22 apps/web-e2e/src/smoke/release-assets.spec.ts:3:5 › @production 调试页可加载原路径的备份模块并识别历史版本 (289ms)
+  ✘  23 apps/web-e2e/src/smoke/release-assets.spec.ts:33:5 › @production 调试页只读检查不创建空数据库且保留已有配置 (356ms)
+(node:78633) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78633) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  24 apps/web-e2e/src/smoke/release-assets.spec.ts:81:11 › 正式构建的缓存与画板 › @production 首次安装后接管页面且刷新保留草稿 (1.8s)
+(node:78646) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78646) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  25 apps/web-e2e/src/smoke/release-assets.spec.ts:81:11 › 正式构建的缓存与画板 › @production 等待中的缓存服务经确认后接管并保留原草稿 (17.5s)
+(node:78783) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78783) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  26 apps/web-e2e/src/smoke/release-assets.spec.ts:202:7 › @production 320×568 画布输入框可编辑且与工具栏分离 (1.0s)
+  ✓  27 apps/web-e2e/src/smoke/release-assets.spec.ts:202:7 › @production 375×667 画布输入框可编辑且与工具栏分离 (741ms)
+  ✓  28 apps/web-e2e/src/smoke/release-assets.spec.ts:202:7 › @production 640×360 画布输入框可编辑且与工具栏分离 (703ms)
+  ✓  29 apps/web-e2e/src/smoke/smoke.spec.ts:9:7 › @smoke 核心功能验证 › 画布右键：可创建文字、图片和视频节点 (1.2s)
+  ✓  30 apps/web-e2e/src/smoke/smoke.spec.ts:50:7 › @smoke 核心功能验证 › 主画布：加载、工具栏、AI输入栏、视图导航 (4.6s)
+  ✓  31 apps/web-e2e/src/smoke/smoke.spec.ts:154:7 › @smoke 核心功能验证 › 弹窗抽屉：设置、项目、工具箱 (4.3s)
+
+
+  1) apps/web-e2e/src/smoke/asset-migration-browser.spec.ts:3:5 › @production 旧素材在真实 IndexedDB 和 Cache Storage 迁移、刷新后仍可读 
+
+    Error: page.evaluate: null
+
+       5 | }) => {
+       6 |   await page.goto('/sw-debug.html');
+    >  7 |   await page.evaluate(async () => {
+         |              ^
+       8 |     const db = await new Promise<IDBDatabase>((resolve, reject) => {
+       9 |       const request = indexedDB.open('aitu-assets');
+      10 |       request.onupgradeneeded = () =>
+        at /Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/apps/web-e2e/src/smoke/asset-migration-browser.spec.ts:7:14
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    apps/web-e2e/test-results/director-production-webkit/asset-migration-browser--p-f93c9-B-和-Cache-Storage-迁移、刷新后仍可读/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: apps/web-e2e/test-results/director-production-webkit/asset-migration-browser--p-f93c9-B-和-Cache-Storage-迁移、刷新后仍可读/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    apps/web-e2e/test-results/director-production-webkit/asset-migration-browser--p-f93c9-B-和-Cache-Storage-迁移、刷新后仍可读/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace apps/web-e2e/test-results/director-production-webkit/asset-migration-browser--p-f93c9-B-和-Cache-Storage-迁移、刷新后仍可读/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) apps/web-e2e/src/smoke/canvas-director.spec.ts:530:5 › @production 本地助手配对到真实画布工具执行、回执与完成 ──────
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByRole('button', { name: 'Codex 已连接' })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 10000ms[22m
+    [2m  - waiting for getByRole('button', { name: 'Codex 已连接' })[22m
+
+
+      689 |     await expect(
+      690 |       page.getByRole('button', { name: 'Codex 已连接' })
+    > 691 |     ).toBeVisible();
+          |       ^
+      692 |     await page.locator('.enhanced-chat-input__textarea').fill('创建文字');
+      693 |     await page.getByRole('button', { name: '发送', exact: true }).click();
+      694 |     await expect(page.getByTestId('chat-drawer')).toContainText(
+        at /Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/apps/web-e2e/src/smoke/canvas-director.spec.ts:691:7
+
+    Error: 检测到 console error: Not allowed to request resource (https://127.0.0.1:7203/assets/bootstrap-DgIfu5gU.js) | /127.0.0.1:47291/v1/status due to access control checks.
+
+       at ../fixtures/test-base.ts:159
+
+      157 |           contentType: 'application/json',
+      158 |         });
+    > 159 |         throw new Error(
+          |               ^
+      160 |           `检测到 console error: ${unexpectedErrors.join(' | ')}`
+      161 |         );
+      162 |       }
+        at Object.exports.test._test.test.extend.consoleLogs.auto (/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/apps/web-e2e/src/fixtures/test-base.ts:159:15)
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    apps/web-e2e/test-results/director-production-webkit/canvas-director--production-本地助手配对到真实画布工具执行、回执与完成/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: apps/web-e2e/test-results/director-production-webkit/canvas-director--production-本地助手配对到真实画布工具执行、回执与完成/error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    apps/web-e2e/test-results/director-production-webkit/canvas-director--production-本地助手配对到真实画布工具执行、回执与完成/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace apps/web-e2e/test-results/director-production-webkit/canvas-director--production-本地助手配对到真实画布工具执行、回执与完成/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) apps/web-e2e/src/smoke/release-assets.spec.ts:33:5 › @production 调试页只读检查不创建空数据库且保留已有配置 ────────
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mnot[2m.[22mtoContain[2m([22m[32mexpected[39m[2m) // indexOf[22m
+
+    Expected value: not [32m"aitu-storage"[39m
+    Received array:     [31m["aitu-workspace", [7m"aitu-storage"[27m][39m
+
+      48 |   });
+      49 |   expect(inspected.diagnosis).toEqual({ name: 'aitu-storage', version: 0, stores: {} });
+    > 50 |   expect(inspected.names).not.toContain('aitu-storage');
+         |                               ^
+      51 |   expect(inspected.names).not.toContain('aitu-workspace');
+      52 |   const existingConfig = await page.evaluate(async () => {
+      53 |     await new Promise<void>((resolve, reject) => {
+        at /Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/apps/web-e2e/src/smoke/release-assets.spec.ts:50:31
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    apps/web-e2e/test-results/director-production-webkit/release-assets--production-调试页只读检查不创建空数据库且保留已有配置/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: apps/web-e2e/test-results/director-production-webkit/release-assets--production-调试页只读检查不创建空数据库且保留已有配置/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    apps/web-e2e/test-results/director-production-webkit/release-assets--production-调试页只读检查不创建空数据库且保留已有配置/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace apps/web-e2e/test-results/director-production-webkit/release-assets--production-调试页只读检查不创建空数据库且保留已有配置/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) apps/web-e2e/src/smoke/release-assets.spec.ts:81:11 › 正式构建的缓存与画板 › @production 首次安装后接管页面且刷新保留草稿 
+
+    Error: 检测到 console error: Failed to load resource: the server responded with a status of 404 (Not Found) (https://127.0.0.1:7203/__opentu_tuzi_session__/api/pricing) | Failed to load resource: the server responded with a status of 404 (Not Found) (https://127.0.0.1:7203/__opentu_tuzi_session__/api/pricing)
+
+       at ../fixtures/test-base.ts:159
+
+      157 |           contentType: 'application/json',
+      158 |         });
+    > 159 |         throw new Error(
+          |               ^
+      160 |           `检测到 console error: ${unexpectedErrors.join(' | ')}`
+      161 |         );
+      162 |       }
+        at Object.exports.test._test.test.extend.consoleLogs.auto (/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/apps/web-e2e/src/fixtures/test-base.ts:159:15)
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    apps/web-e2e/test-results/director-production-webkit/release-assets-正式构建的缓存与画板-production-首次安装后接管页面且刷新保留草稿/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: apps/web-e2e/test-results/director-production-webkit/release-assets-正式构建的缓存与画板-production-首次安装后接管页面且刷新保留草稿/error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    apps/web-e2e/test-results/director-production-webkit/release-assets-正式构建的缓存与画板-production-首次安装后接管页面且刷新保留草稿/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace apps/web-e2e/test-results/director-production-webkit/release-assets-正式构建的缓存与画板-production-首次安装后接管页面且刷新保留草稿/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) apps/web-e2e/src/smoke/release-assets.spec.ts:81:11 › 正式构建的缓存与画板 › @production 等待中的缓存服务经确认后接管并保留原草稿 
+
+    Error: 检测到 console error: Failed to load resource: the server responded with a status of 404 (Not Found) (https://127.0.0.1:7203/__opentu_tuzi_session__/api/pricing) | Failed to load resource: the server responded with a status of 504 (Gateway Timeout) (https://nav.ourzhishi.top/api/assets/public/b846510b-d3c7-489c-94c9-de04038e110b)
+
+       at ../fixtures/test-base.ts:159
+
+      157 |           contentType: 'application/json',
+      158 |         });
+    > 159 |         throw new Error(
+          |               ^
+      160 |           `检测到 console error: ${unexpectedErrors.join(' | ')}`
+      161 |         );
+      162 |       }
+        at Object.exports.test._test.test.extend.consoleLogs.auto (/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/apps/web-e2e/src/fixtures/test-base.ts:159:15)
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    apps/web-e2e/test-results/director-production-webkit/release-assets-正式构建的缓存与画板-production-等待中的缓存服务经确认后接管并保留原草稿/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: apps/web-e2e/test-results/director-production-webkit/release-assets-正式构建的缓存与画板-production-等待中的缓存服务经确认后接管并保留原草稿/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    apps/web-e2e/test-results/director-production-webkit/release-assets-正式构建的缓存与画板-production-等待中的缓存服务经确认后接管并保留原草稿/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace apps/web-e2e/test-results/director-production-webkit/release-assets-正式构建的缓存与画板-production-等待中的缓存服务经确认后接管并保留原草稿/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5 failed
+    apps/web-e2e/src/smoke/asset-migration-browser.spec.ts:3:5 › @production 旧素材在真实 IndexedDB 和 Cache Storage 迁移、刷新后仍可读 
+    apps/web-e2e/src/smoke/canvas-director.spec.ts:530:5 › @production 本地助手配对到真实画布工具执行、回执与完成 ───────
+    apps/web-e2e/src/smoke/release-assets.spec.ts:33:5 › @production 调试页只读检查不创建空数据库且保留已有配置 ─────────
+    apps/web-e2e/src/smoke/release-assets.spec.ts:81:11 › 正式构建的缓存与画板 › @production 首次安装后接管页面且刷新保留草稿 
+    apps/web-e2e/src/smoke/release-assets.spec.ts:81:11 › 正式构建的缓存与画板 › @production 等待中的缓存服务经确认后接管并保留原草稿 
+  26 passed (1.4m)

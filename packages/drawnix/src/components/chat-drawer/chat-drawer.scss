@@ -941,8 +941,13 @@ $drawer-input-max-height: 280px;
   }
 
   .chat-drawer-trigger {
-    // 移动端隐藏侧边触发器，使用其他方式打开
-    display: none;
+    width: 44px;
+    height: 48px;
+
+    // The fullscreen drawer has its own header close button.
+    &--active {
+      display: none;
+    }
   }
 
   // 消息列表调整

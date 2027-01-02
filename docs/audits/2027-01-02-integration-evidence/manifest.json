@@ -1,0 +1,301 @@
+{
+  "date": "2027-01-02",
+  "timezone": "Asia/Shanghai",
+  "application_source": "50cbbfaf",
+  "acceptance_diagnostics": "c0564edc",
+  "rollback_application_source": "c00ebeaf",
+  "results": {
+    "drawnix": {
+      "passed": 5987,
+      "skipped": 12
+    },
+    "web": {
+      "passed": 68
+    },
+    "react_text": {
+      "passed": 2
+    },
+    "chrome_ui": {
+      "passed": 31
+    },
+    "firefox_ui": {
+      "passed": 31
+    },
+    "webkit_ui": {
+      "passed": 10,
+      "failed": 1
+    },
+    "chrome_storage": {
+      "passed": 8
+    },
+    "firefox_storage": {
+      "passed": 7
+    },
+    "webkit_storage": {
+      "passed": 6,
+      "failed": 1
+    },
+    "types": "pass",
+    "builds": "pass",
+    "lint": {
+      "errors": 0,
+      "warnings": 76
+    },
+    "bundle_budget": "pass"
+  },
+  "release_ready": false,
+  "open_items": [
+    "WebKit Blob read after navigation",
+    "WebKit HTTPS page to local HTTP bridge",
+    "Authenticated staging quote/generation/billing acceptance",
+    "iPhone and Android real-device acceptance"
+  ],
+  "files": [
+    {
+      "name": "bundle-release5.json",
+      "bytes": 5811,
+      "sha256": "166c506d9ec874d9b80489b98f11e186d59bb39d3a649be2424c771de9bf01eb"
+    },
+    {
+      "name": "chrome-ui-release5.txt",
+      "bytes": 5474,
+      "sha256": "012f22064bad9b58cf10dfecb5ce8199eb508d9f6a60a7c48d89706ffd72ec64"
+    },
+    {
+      "name": "codex-firefox.txt",
+      "bytes": 716,
+      "sha256": "9a03af81402202e55704a3e7a710485ffbe0d5d4889dde1c0fb2aa58b8aceb2b"
+    },
+    {
+      "name": "codex-webkit.txt",
+      "bytes": 716,
+      "sha256": "0ad5a0833b53e37931afecd469162f18e3cb5f1b08fe63f819e6b1f3fba61644"
+    },
+    {
+      "name": "drawnix-release5.txt",
+      "bytes": 780820,
+      "sha256": "ba38d846e046c6617d31b43f4befaa965c5ada6ea904dc88f9c189ec413fbe21"
+    },
+    {
+      "name": "drawnix-types-release5.txt",
+      "bytes": 294,
+      "sha256": "69b69aeab7fc0d0eb7e14738cbfef737433ce726f37995bf3ede446839dd5b4d"
+    },
+    {
+      "name": "e2e-types-release5.txt",
+      "bytes": 294,
+      "sha256": "69b69aeab7fc0d0eb7e14738cbfef737433ce726f37995bf3ede446839dd5b4d"
+    },
+    {
+      "name": "firefox-ui-release5.txt",
+      "bytes": 5473,
+      "sha256": "f63e913b06ba89468831bf2070077f98aa8800c0e3c2ad42b02ac5e94a812bd3"
+    },
+    {
+      "name": "independent-review.txt",
+      "bytes": 1333,
+      "sha256": "14f7c1e83aa2e1a72d7744ac3699eafe3dc1a4c912b29683b2c76cdef3735526"
+    },
+    {
+      "name": "lint-release5.txt",
+      "bytes": 12604,
+      "sha256": "c768f5178a6a18c0c59e3882f0ba021554ba30a8af138a573122e079c44156fc"
+    },
+    {
+      "name": "migration-body-before.txt",
+      "bytes": 3059,
+      "sha256": "173dfc15ead0057db449bd2554caa832d20483b0020cb350379f215b3290e698"
+    },
+    {
+      "name": "migration-race-firefox-after.txt",
+      "bytes": 738,
+      "sha256": "4f4f82a9481de9227d734fec5970a93bbf9ab8bd0280d17d132bf02bb8bac392"
+    },
+    {
+      "name": "migration-race-firefox-before-trace.zip",
+      "bytes": 1653804,
+      "sha256": "a187fa0f8c416f83b16997dda5b94bad7032194fddcbbb0c3dafb30854c686ea"
+    },
+    {
+      "name": "migration-race-firefox-before.txt",
+      "bytes": 35969,
+      "sha256": "037d5b0c948b990f0624ebf7fc233f9073ed63c0ed6f40a3911f2f16c95e7a7e"
+    },
+    {
+      "name": "migration-race-unit-after.txt",
+      "bytes": 796,
+      "sha256": "672e7f9c3da1f9e89333102ad11e3cd2cff1eda9a37653ae1644427e8f0e4352"
+    },
+    {
+      "name": "migration-race-unit-before.txt",
+      "bytes": 2367,
+      "sha256": "a4663bcc2d0f92b49e22cf59236bf111179aaf58522beb7a28ebf03fc2ed93f5"
+    },
+    {
+      "name": "native-blob-copy.json",
+      "bytes": 647,
+      "sha256": "4f73ff1a73f13f838d75cf63036709ac1819a930da714bf0e8b651a3be124d61"
+    },
+    {
+      "name": "nx-boundary-rejection.txt",
+      "bytes": 291,
+      "sha256": "72da68e1f4478ef5afb05e5c7e98cff7e0f324f58c161a5126001e3ef320d4e7"
+    },
+    {
+      "name": "partial-rollback-before.json",
+      "bytes": 1683,
+      "sha256": "3f5399390bc3cdee67147ad40ced1acf5219ab591ad68de8b4ce9773e17d8d80"
+    },
+    {
+      "name": "pr-status.json",
+      "bytes": 1155,
+      "sha256": "31ee1356a7540b64d6d6613dbd1e5203aaf41641b8a9bd34b73ef926bef4c623"
+    },
+    {
+      "name": "retry-image-consumers.txt",
+      "bytes": 1139,
+      "sha256": "57f91bfbd924733781837d86d4132801a6fc5afee689a855497e2a53f4d37230"
+    },
+    {
+      "name": "retry-image-recovery-review.txt",
+      "bytes": 266,
+      "sha256": "e99ee541a3673b0b82e2e36e46a263995c143f0f1d5c6bb7737943b2174d4a6b"
+    },
+    {
+      "name": "retry-image-unit.txt",
+      "bytes": 790,
+      "sha256": "0912c105a2595e3b17a761b99f5b4769b87350ef9c911a254e60599c7f8dab5d"
+    },
+    {
+      "name": "rollback-sw-build-release5.txt",
+      "bytes": 558,
+      "sha256": "a399756a2fae90ea935fce2e6423aef003243a410b557a2d92d912676458843b"
+    },
+    {
+      "name": "rollback-web-build-release5.txt",
+      "bytes": 88332,
+      "sha256": "9756d4af1f88bbe1465deaaa41f3cdaca7350f7987379147879a2b1436bd6857"
+    },
+    {
+      "name": "size-release5.txt",
+      "bytes": 1138,
+      "sha256": "83c41c57cd41b2ca3f1197ff3a1525dd2fbc480c88f238a4da049a75267c7898"
+    },
+    {
+      "name": "storage-chrome-release5.json",
+      "bytes": 684,
+      "sha256": "b204e8f86d23cbe44f42dc10f5d85082479c591c511349c9787d0370094a2a5d"
+    },
+    {
+      "name": "storage-chrome.json",
+      "bytes": 589,
+      "sha256": "a6bfa63dbb8a5030dff0bc90895ca23043a26783424334cbc4de3576894dc745"
+    },
+    {
+      "name": "storage-firefox-release5.json",
+      "bytes": 604,
+      "sha256": "4f93efc830399c492350cd6a1e4dca60b67e0e6a465609d87f74a974dd110b8a"
+    },
+    {
+      "name": "storage-firefox.json",
+      "bytes": 509,
+      "sha256": "ace6d501ddb0da264ea775a5aea7ccf02a4536b7b2509c7e4e1c3c2ecf976b29"
+    },
+    {
+      "name": "storage-unit.txt",
+      "bytes": 1894,
+      "sha256": "75ea4c934fb83facbfd1788a764d371140c54252b0b4558bf8b23471dcfe81cb"
+    },
+    {
+      "name": "storage-webkit-release5.json",
+      "bytes": 1447,
+      "sha256": "2fcc2180ae35669f92f0ecaa89668408b3340376fd00a056be557ffca22df9e3"
+    },
+    {
+      "name": "sw-build-release5.txt",
+      "bytes": 546,
+      "sha256": "82215448603e3dce08822e6120cc3ab5a4b6952e86a3c0905da597f02cb4b1e5"
+    },
+    {
+      "name": "web-build-release5.txt",
+      "bytes": 88230,
+      "sha256": "f1e247221be04f3dc70b49b6df83c5c9296c480a1bde3080bc8434dd64a5f42a"
+    },
+    {
+      "name": "web-react-tests.txt",
+      "bytes": 7738,
+      "sha256": "8065c321c3cb70eb72b815cfb74e335f021bdde92c51f406b7ee9a98246528d7"
+    },
+    {
+      "name": "web-types-release5.txt",
+      "bytes": 294,
+      "sha256": "69b69aeab7fc0d0eb7e14738cbfef737433ce726f37995bf3ede446839dd5b4d"
+    },
+    {
+      "name": "webkit-followup-pass.txt",
+      "bytes": 307,
+      "sha256": "442b39d345cb4b46de5aff99a20999ad6669fd627f1ccabddc797f3c714f6bac"
+    },
+    {
+      "name": "webkit-fresh-origin-matrix.txt",
+      "bytes": 832,
+      "sha256": "8a55e29717a9aea995ac58bec24d577048e92e219aaeacf91fd8d2631c7fb8bd"
+    },
+    {
+      "name": "webkit-healthy-profile-inventory.json",
+      "bytes": 1745,
+      "sha256": "c38f8296fdba57e62a515fbc8a792f60bc10c215e905e9d4256dd4999b7b4b87"
+    },
+    {
+      "name": "webkit-healthy-restart.json",
+      "bytes": 11075,
+      "sha256": "4d5153c4842e41d63f027e095632a4866912936aaecdb9130da22faac6ba5ff9"
+    },
+    {
+      "name": "webkit-https-codex-failure-trace.zip",
+      "bytes": 1465233,
+      "sha256": "b6c4082300b4e1f5631b6fa4dd2671963d3ccd583d7a14541facb7f084f59434"
+    },
+    {
+      "name": "webkit-https-loopback-matrix.txt",
+      "bytes": 1798,
+      "sha256": "7e96dace02f1924443fd35a63907295a55ccba3c62e7bd62e28d95006234a316"
+    },
+    {
+      "name": "webkit-intermittent-failure.txt",
+      "bytes": 1745,
+      "sha256": "829c62865172afba3504a86e20e4981e51468aa15288d053e02aec760d13a68b"
+    },
+    {
+      "name": "webkit-native-matrix.txt",
+      "bytes": 1239,
+      "sha256": "f91aa7340b7d5baa7b66a76b3fe917f4cbb847a31e60a08446e0d8b2119cb4ff"
+    },
+    {
+      "name": "webkit-native-open-matrix.txt",
+      "bytes": 2053,
+      "sha256": "7a6fb75474a1a0da963c1ff6fd7d8f5a560032966e8044ff8f4aff6fd6aee454"
+    },
+    {
+      "name": "webkit-profile-restart.txt",
+      "bytes": 258,
+      "sha256": "d035cce32aabdd3f681c46e059025df36d75ba946263dc0d59fd1a2373329f33"
+    },
+    {
+      "name": "webkit-route-matrix.txt",
+      "bytes": 1535,
+      "sha256": "ecc9530409ce907f2804b24fbed94757660373360c79eb710df76e9e79711c34"
+    },
+    {
+      "name": "webkit-service-repeat.json",
+      "bytes": 2225,
+      "sha256": "d191add7404bc9d7d97fb924e2de88bf59053816285303bf8ed0753cdcca0b91"
+    },
+    {
+      "name": "webkit-ui-release5.txt",
+      "bytes": 6379,
+      "sha256": "23fa9c71bc508be852816fcb74a1a2a902c8372290c88b1ccf40aca74d99cc14"
+    }
+  ],
+  "log_normalization": "ANSI escape codes and trailing whitespace removed; original /tmp logs retained."
+}

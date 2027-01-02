@@ -1,0 +1,1242 @@
+{
+  "source_commit": "c86e537095efbfacda1578b9a963bc17a1711238",
+  "modules": [
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/cloneDeep.js",
+      "rendered_bytes": 607
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/mergeWith.js",
+      "rendered_bytes": 1124
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_arrayReduce.js",
+      "rendered_bytes": 755
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/isUndefined.js",
+      "rendered_bytes": 384
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/last.js",
+      "rendered_bytes": 376
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/memoize.js",
+      "rendered_bytes": 2156
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/isEmpty.js",
+      "rendered_bytes": 1644
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/xlsx@https+++cdn.sheetjs.com+xlsx-0.20.3+xlsx-0.20.3.tgz/node_modules/xlsx/xlsx.mjs",
+      "rendered_bytes": 1001474
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/katex@0.16.27/node_modules/katex/dist/katex.mjs",
+      "rendered_bytes": 609757
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/clone.js",
+      "rendered_bytes": 997
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_customOmitClone.js",
+      "rendered_bytes": 390
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/omit.js",
+      "rendered_bytes": 1261
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_parent.js",
+      "rendered_bytes": 330
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseUnset.js",
+      "rendered_bytes": 1369
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/flatten.js",
+      "rendered_bytes": 412
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_flatRest.js",
+      "rendered_bytes": 307
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/isBoolean.js",
+      "rendered_bytes": 561
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseHas.js",
+      "rendered_bytes": 531
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/has.js",
+      "rendered_bytes": 658
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/isNull.js",
+      "rendered_bytes": 354
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/get.js",
+      "rendered_bytes": 822
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseHasIn.js",
+      "rendered_bytes": 344
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_hasPath.js",
+      "rendered_bytes": 829
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/hasIn.js",
+      "rendered_bytes": 648
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseSet.js",
+      "rendered_bytes": 1115
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_basePickBy.js",
+      "rendered_bytes": 646
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_basePick.js",
+      "rendered_bytes": 396
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/pick.js",
+      "rendered_bytes": 525
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_isKey.js",
+      "rendered_bytes": 779
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_memoizeCapped.js",
+      "rendered_bytes": 562
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_stringToPath.js",
+      "rendered_bytes": 757
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_castPath.js",
+      "rendered_bytes": 385
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_toKey.js",
+      "rendered_bytes": 377
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseGet.js",
+      "rendered_bytes": 515
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_isFlattenable.js",
+      "rendered_bytes": 462
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseFlatten.js",
+      "rendered_bytes": 893
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/uuid@9.0.1/node_modules/uuid/dist/esm-browser/regex.js",
+      "rendered_bytes": 132
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/uuid@9.0.1/node_modules/uuid/dist/esm-browser/validate.js",
+      "rendered_bytes": 82
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/uuid@9.0.1/node_modules/uuid/dist/esm-browser/stringify.js",
+      "rendered_bytes": 938
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/uuid@9.0.1/node_modules/uuid/dist/esm-browser/parse.js",
+      "rendered_bytes": 1044
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/uuid@9.0.1/node_modules/uuid/dist/esm-browser/v35.js",
+      "rendered_bytes": 1664
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/uuid@9.0.1/node_modules/uuid/dist/esm-browser/sha1.js",
+      "rendered_bytes": 2452
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/uuid@9.0.1/node_modules/uuid/dist/esm-browser/v5.js",
+      "rendered_bytes": 33
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/isEqualWith.js",
+      "rendered_bytes": 1274
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/throttle.js",
+      "rendered_bytes": 2603
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/isNumber.js",
+      "rendered_bytes": 767
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_arrayEach.js",
+      "rendered_bytes": 507
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseAssign.js",
+      "rendered_bytes": 365
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseAssignIn.js",
+      "rendered_bytes": 371
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_copySymbols.js",
+      "rendered_bytes": 327
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_getSymbolsIn.js",
+      "rendered_bytes": 549
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_copySymbolsIn.js",
+      "rendered_bytes": 345
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_getAllKeysIn.js",
+      "rendered_bytes": 322
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_initCloneArray.js",
+      "rendered_bytes": 657
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_cloneDataView.js",
+      "rendered_bytes": 417
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_cloneRegExp.js",
+      "rendered_bytes": 407
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_cloneSymbol.js",
+      "rendered_bytes": 460
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_initCloneByTag.js",
+      "rendered_bytes": 2054
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseIsMap.js",
+      "rendered_bytes": 370
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/isMap.js",
+      "rendered_bytes": 465
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseIsSet.js",
+      "rendered_bytes": 370
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/isSet.js",
+      "rendered_bytes": 465
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseClone.js",
+      "rendered_bytes": 4669
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/capitalize.js",
+      "rendered_bytes": 417
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_basePropertyOf.js",
+      "rendered_bytes": 323
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_deburrLetter.js",
+      "rendered_bytes": 3326
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/deburr.js",
+      "rendered_bytes": 1524
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_asciiWords.js",
+      "rendered_bytes": 373
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_hasUnicodeWord.js",
+      "rendered_bytes": 456
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_unicodeWords.js",
+      "rendered_bytes": 3033
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/words.js",
+      "rendered_bytes": 805
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_createCompounder.js",
+      "rendered_bytes": 486
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/camelCase.js",
+      "rendered_bytes": 573
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/castArray.js",
+      "rendered_bytes": 701
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/set.js",
+      "rendered_bytes": 898
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/unset.js",
+      "rendered_bytes": 736
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/noop.js",
+      "rendered_bytes": 225
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseFindIndex.js",
+      "rendered_bytes": 694
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseIsNaN.js",
+      "rendered_bytes": 266
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_strictIndexOf.js",
+      "rendered_bytes": 566
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseIndexOf.js",
+      "rendered_bytes": 487
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_arrayIncludes.js",
+      "rendered_bytes": 446
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseIsMatch.js",
+      "rendered_bytes": 1502
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_isStrictComparable.js",
+      "rendered_bytes": 336
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_getMatchData.js",
+      "rendered_bytes": 450
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_matchesStrictComparable.js",
+      "rendered_bytes": 530
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseMatches.js",
+      "rendered_bytes": 516
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseMatchesProperty.js",
+      "rendered_bytes": 789
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseProperty.js",
+      "rendered_bytes": 327
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_basePropertyDeep.js",
+      "rendered_bytes": 316
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/property.js",
+      "rendered_bytes": 595
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseIteratee.js",
+      "rendered_bytes": 643
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseForOwn.js",
+      "rendered_bytes": 357
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_createBaseEach.js",
+      "rendered_bytes": 763
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseEach.js",
+      "rendered_bytes": 331
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_castFunction.js",
+      "rendered_bytes": 254
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/forEach.js",
+      "rendered_bytes": 1163
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseFilter.js",
+      "rendered_bytes": 519
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/filter.js",
+      "rendered_bytes": 1481
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseValues.js",
+      "rendered_bytes": 463
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/values.js",
+      "rendered_bytes": 632
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseReduce.js",
+      "rendered_bytes": 878
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/reduce.js",
+      "rendered_bytes": 1565
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_createSet.js",
+      "rendered_bytes": 368
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseUniq.js",
+      "rendered_bytes": 1390
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/union.js",
+      "rendered_bytes": 543
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/fast-xml-parser@5.12.1/node_modules/fast-xml-parser/src/util.js",
+      "rendered_bytes": 1403
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/fast-xml-parser@5.12.1/node_modules/fast-xml-parser/src/validator.js",
+      "rendered_bytes": 17707
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/fast-xml-parser@5.12.1/node_modules/fast-xml-parser/src/xmlparser/OptionsBuilder.js",
+      "rendered_bytes": 5273
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/fast-xml-parser@5.12.1/node_modules/fast-xml-parser/src/xmlparser/xmlNode.js",
+      "rendered_bytes": 1801
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/fast-xml-parser@5.12.1/node_modules/fast-xml-parser/src/xmlparser/DocTypeReader.js",
+      "rendered_bytes": 15538
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/fast-xml-parser@5.12.1/node_modules/fast-xml-parser/src/ignoreAttributes.js",
+      "rendered_bytes": 571
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/fast-xml-parser@5.12.1/node_modules/fast-xml-parser/src/xmlparser/OrderedObjParser.js",
+      "rendered_bytes": 32080
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/fast-xml-parser@5.12.1/node_modules/fast-xml-parser/src/xmlparser/node2json.js",
+      "rendered_bytes": 5529
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/fast-xml-parser@5.12.1/node_modules/fast-xml-parser/src/xmlparser/XMLParser.js",
+      "rendered_bytes": 2729
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/fast-xml-parser@5.12.1/node_modules/fast-xml-parser/src/fxp.js",
+      "rendered_bytes": 46
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/toFinite.js",
+      "rendered_bytes": 800
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/toInteger.js",
+      "rendered_bytes": 691
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/defaults.js",
+      "rendered_bytes": 1574
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_createFind.js",
+      "rendered_bytes": 697
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/findIndex.js",
+      "rendered_bytes": 1488
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/find.js",
+      "rendered_bytes": 1195
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseMap.js",
+      "rendered_bytes": 556
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/map.js",
+      "rendered_bytes": 1434
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/forIn.js",
+      "rendered_bytes": 920
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/forOwn.js",
+      "rendered_bytes": 874
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseGt.js",
+      "rendered_bytes": 330
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseLt.js",
+      "rendered_bytes": 327
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/mapValues.js",
+      "rendered_bytes": 1161
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseExtremum.js",
+      "rendered_bytes": 825
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/max.js",
+      "rendered_bytes": 469
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/min.js",
+      "rendered_bytes": 469
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/minBy.js",
+      "rendered_bytes": 832
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseSortBy.js",
+      "rendered_bytes": 512
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_compareAscending.js",
+      "rendered_bytes": 1267
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_compareMultiple.js",
+      "rendered_bytes": 1507
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseOrderBy.js",
+      "rendered_bytes": 1155
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseRange.js",
+      "rendered_bytes": 799
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_createRange.js",
+      "rendered_bytes": 690
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/range.js",
+      "rendered_bytes": 1079
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/sortBy.js",
+      "rendered_bytes": 1457
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/uniqueId.js",
+      "rendered_bytes": 494
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseZipObject.js",
+      "rendered_bytes": 626
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/zipObject.js",
+      "rendered_bytes": 539
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_freeGlobal.js",
+      "rendered_bytes": 142
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_root.js",
+      "rendered_bytes": 231
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_Symbol.js",
+      "rendered_bytes": 61
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_getRawTag.js",
+      "rendered_bytes": 1103
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_objectToString.js",
+      "rendered_bytes": 534
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseGetTag.js",
+      "rendered_bytes": 637
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/isObjectLike.js",
+      "rendered_bytes": 581
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/isSymbol.js",
+      "rendered_bytes": 563
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_arrayMap.js",
+      "rendered_bytes": 527
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/isArray.js",
+      "rendered_bytes": 460
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseToString.js",
+      "rendered_bytes": 895
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/isObject.js",
+      "rendered_bytes": 704
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/identity.js",
+      "rendered_bytes": 341
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/isFunction.js",
+      "rendered_bytes": 884
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_coreJsData.js",
+      "rendered_bytes": 94
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_isMasked.js",
+      "rendered_bytes": 491
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_toSource.js",
+      "rendered_bytes": 535
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseIsNative.js",
+      "rendered_bytes": 1241
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_getValue.js",
+      "rendered_bytes": 296
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_getNative.js",
+      "rendered_bytes": 366
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_WeakMap.js",
+      "rendered_bytes": 106
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseCreate.js",
+      "rendered_bytes": 616
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_apply.js",
+      "rendered_bytes": 688
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_copyArray.js",
+      "rendered_bytes": 424
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_shortOut.js",
+      "rendered_bytes": 912
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/constant.js",
+      "rendered_bytes": 499
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_defineProperty.js",
+      "rendered_bytes": 156
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseSetToString.js",
+      "rendered_bytes": 477
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_setToString.js",
+      "rendered_bytes": 267
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_isIndex.js",
+      "rendered_bytes": 735
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseAssignValue.js",
+      "rendered_bytes": 537
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/eq.js",
+      "rendered_bytes": 776
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_assignValue.js",
+      "rendered_bytes": 795
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_copyObject.js",
+      "rendered_bytes": 829
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_overRest.js",
+      "rendered_bytes": 1033
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseRest.js",
+      "rendered_bytes": 407
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/isLength.js",
+      "rendered_bytes": 773
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/isArrayLike.js",
+      "rendered_bytes": 717
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_isIterateeCall.js",
+      "rendered_bytes": 696
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_createAssigner.js",
+      "rendered_bytes": 916
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_isPrototype.js",
+      "rendered_bytes": 452
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseTimes.js",
+      "rendered_bytes": 474
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseIsArguments.js",
+      "rendered_bytes": 366
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/isArguments.js",
+      "rendered_bytes": 908
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/stubFalse.js",
+      "rendered_bytes": 250
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/isBuffer.js",
+      "rendered_bytes": 1035
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseIsTypedArray.js",
+      "rendered_bytes": 2081
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseUnary.js",
+      "rendered_bytes": 302
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_nodeUtil.js",
+      "rendered_bytes": 944
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/isTypedArray.js",
+      "rendered_bytes": 526
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_arrayLikeKeys.js",
+      "rendered_bytes": 1509
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_overArg.js",
+      "rendered_bytes": 354
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_nativeKeys.js",
+      "rendered_bytes": 135
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseKeys.js",
+      "rendered_bytes": 666
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/keys.js",
+      "rendered_bytes": 726
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_nativeKeysIn.js",
+      "rendered_bytes": 457
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseKeysIn.js",
+      "rendered_bytes": 716
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/keysIn.js",
+      "rendered_bytes": 614
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_nativeCreate.js",
+      "rendered_bytes": 112
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_hashClear.js",
+      "rendered_bytes": 203
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_hashDelete.js",
+      "rendered_bytes": 414
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_hashGet.js",
+      "rendered_bytes": 708
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_hashHas.js",
+      "rendered_bytes": 558
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_hashSet.js",
+      "rendered_bytes": 522
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_Hash.js",
+      "rendered_bytes": 526
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_listCacheClear.js",
+      "rendered_bytes": 183
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_assocIndexOf.js",
+      "rendered_bytes": 427
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_listCacheDelete.js",
+      "rendered_bytes": 691
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_listCacheGet.js",
+      "rendered_bytes": 339
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_listCacheHas.js",
+      "rendered_bytes": 322
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_listCacheSet.js",
+      "rendered_bytes": 472
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_ListCache.js",
+      "rendered_bytes": 593
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_Map.js",
+      "rendered_bytes": 98
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_mapCacheClear.js",
+      "rendered_bytes": 257
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_isKeyable.js",
+      "rendered_bytes": 400
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_getMapData.js",
+      "rendered_bytes": 327
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_mapCacheDelete.js",
+      "rendered_bytes": 371
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_mapCacheGet.js",
+      "rendered_bytes": 254
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_mapCacheHas.js",
+      "rendered_bytes": 306
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_mapCacheSet.js",
+      "rendered_bytes": 413
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_MapCache.js",
+      "rendered_bytes": 604
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/toString.js",
+      "rendered_bytes": 503
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_arrayPush.js",
+      "rendered_bytes": 407
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_getPrototype.js",
+      "rendered_bytes": 92
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/isPlainObject.js",
+      "rendered_bytes": 1487
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseSlice.js",
+      "rendered_bytes": 726
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_castSlice.js",
+      "rendered_bytes": 445
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_hasUnicode.js",
+      "rendered_bytes": 946
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_asciiToArray.js",
+      "rendered_bytes": 224
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_unicodeToArray.js",
+      "rendered_bytes": 1553
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_stringToArray.js",
+      "rendered_bytes": 274
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_createCaseFirst.js",
+      "rendered_bytes": 603
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/upperFirst.js",
+      "rendered_bytes": 385
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_stackClear.js",
+      "rendered_bytes": 181
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_stackDelete.js",
+      "rendered_bytes": 373
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_stackGet.js",
+      "rendered_bytes": 242
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_stackHas.js",
+      "rendered_bytes": 294
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_stackSet.js",
+      "rendered_bytes": 714
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_Stack.js",
+      "rendered_bytes": 461
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_cloneBuffer.js",
+      "rendered_bytes": 992
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_arrayFilter.js",
+      "rendered_bytes": 600
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/stubArray.js",
+      "rendered_bytes": 360
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_getSymbols.js",
+      "rendered_bytes": 769
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseGetAllKeys.js",
+      "rendered_bytes": 626
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_getAllKeys.js",
+      "rendered_bytes": 299
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_DataView.js",
+      "rendered_bytes": 108
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_Promise.js",
+      "rendered_bytes": 108
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_Set.js",
+      "rendered_bytes": 98
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_getTag.js",
+      "rendered_bytes": 1563
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_Uint8Array.js",
+      "rendered_bytes": 67
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_cloneArrayBuffer.js",
+      "rendered_bytes": 368
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_cloneTypedArray.js",
+      "rendered_bytes": 435
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_initCloneObject.js",
+      "rendered_bytes": 314
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_createBaseFor.js",
+      "rendered_bytes": 593
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseFor.js",
+      "rendered_bytes": 515
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_assignMergeValue.js",
+      "rendered_bytes": 465
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/isArrayLikeObject.js",
+      "rendered_bytes": 613
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_safeGet.js",
+      "rendered_bytes": 428
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/toPlainObject.js",
+      "rendered_bytes": 632
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseMergeDeep.js",
+      "rendered_bytes": 2354
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseMerge.js",
+      "rendered_bytes": 1014
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/isString.js",
+      "rendered_bytes": 568
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/merge.js",
+      "rendered_bytes": 1101
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_trimmedEndIndex.js",
+      "rendered_bytes": 479
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseTrim.js",
+      "rendered_bytes": 361
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/toNumber.js",
+      "rendered_bytes": 1374
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_setCacheAdd.js",
+      "rendered_bytes": 392
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_setCacheHas.js",
+      "rendered_bytes": 285
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_SetCache.js",
+      "rendered_bytes": 473
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_arraySome.js",
+      "rendered_bytes": 564
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_cacheHas.js",
+      "rendered_bytes": 308
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_equalArrays.js",
+      "rendered_bytes": 2518
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_mapToArray.js",
+      "rendered_bytes": 332
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_setToArray.js",
+      "rendered_bytes": 314
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_equalByTag.js",
+      "rendered_bytes": 3491
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_equalObjects.js",
+      "rendered_bytes": 2906
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseIsEqualDeep.js",
+      "rendered_bytes": 2650
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_baseIsEqual.js",
+      "rendered_bytes": 887
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/now.js",
+      "rendered_bytes": 464
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/debounce.js",
+      "rendered_bytes": 5968
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/isEqual.js",
+      "rendered_bytes": 914
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/_customDefaultsMerge.js",
+      "rendered_bytes": 933
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash-es@4.18.1/node_modules/lodash-es/defaultsDeep.js",
+      "rendered_bytes": 634
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/prosemirror-model@1.25.8/node_modules/prosemirror-model/dist/index.js",
+      "rendered_bytes": 124802
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/prosemirror-view@1.42.3/node_modules/prosemirror-view/dist/index.js",
+      "rendered_bytes": 248348
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/nanoid@5.1.16/node_modules/nanoid/index.browser.js",
+      "rendered_bytes": 1052
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/prosemirror-virtual-cursor@0.4.2_prosemirror-model@1.25.8_prosemirror-state@1.4.4_prosemirror-view@1.42.3/node_modules/prosemirror-virtual-cursor/dist/index.js",
+      "rendered_bytes": 5897
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/@milkdown+crepe@7.18.0_prosemirror-model@1.25.8_prosemirror-state@1.4.4_prosemirror-view@1.42.3_typescript@5.8.2/node_modules/@milkdown/crepe/lib/esm/index.js",
+      "rendered_bytes": 99562
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/isObject.js",
+      "rendered_bytes": 899
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_freeGlobal.js",
+      "rendered_bytes": 384
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_root.js",
+      "rendered_bytes": 430
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/now.js",
+      "rendered_bytes": 657
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_trimmedEndIndex.js",
+      "rendered_bytes": 747
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_baseTrim.js",
+      "rendered_bytes": 616
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_Symbol.js",
+      "rendered_bytes": 262
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_getRawTag.js",
+      "rendered_bytes": 1341
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_objectToString.js",
+      "rendered_bytes": 792
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_baseGetTag.js",
+      "rendered_bytes": 980
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/isObjectLike.js",
+      "rendered_bytes": 811
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/isSymbol.js",
+      "rendered_bytes": 860
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/toNumber.js",
+      "rendered_bytes": 1724
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/debounce.js",
+      "rendered_bytes": 6419
+    },
+    {
+      "module": "\u0000/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/debounce.js?commonjs-es-import",
+      "rendered_bytes": 112
+    },
+    {
+      "module": "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/throttle.js",
+      "rendered_bytes": 2926
+    },
+    {
+      "module": "\u0000/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/throttle.js?commonjs-es-import",
+      "rendered_bytes": 112
+    }
+  ],
+  "image_size_in_bundle": false
+}

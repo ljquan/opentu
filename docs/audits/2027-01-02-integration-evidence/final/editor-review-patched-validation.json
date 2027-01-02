@@ -1,0 +1,61 @@
+{
+  "checked_at": "2027-01-02T14:41:09.521555+08:00",
+  "source_head": "135ed8a4bab1b9aab264a3ce78cb18544efeeaef",
+  "worktree": "/Users/sdy09/Documents/ChatGPT/opentu1-dependency-browser-20270102",
+  "product_changes_by_reviewer": false,
+  "files": [
+    {
+      "path": "/Users/sdy09/Documents/ChatGPT/opentu1-dependency-browser-20270102/patches/@milkdown__components@7.18.0.patch",
+      "sha256": "0a1a69f40af181b417ba241c996cf96febfb33197c6f039e3b5d316be38ca9e6"
+    },
+    {
+      "path": "/Users/sdy09/Documents/ChatGPT/opentu1-dependency-browser-20270102/pnpm-lock.yaml",
+      "sha256": "a69577740929343cb6e19f3b52c2bb6ba68466af33b917e5e56e70be4ddd97b2"
+    },
+    {
+      "path": "/Users/sdy09/Documents/ChatGPT/opentu1-dependency-browser-20270102/pnpm-workspace.yaml",
+      "sha256": "974e59ad29a6384d2d7e6d36b57d547288db37c32266e1b6f98d93c3529840d4"
+    }
+  ],
+  "runs": [
+    {
+      "path": "/tmp/editor-review-patched-chrome.log",
+      "passed": 4,
+      "elapsed": "13.5s",
+      "sha256": "b74a8bb9d5952c4f5fbaecbeaa5b07c7921eb168e773e7d4d4efcce71c98e880"
+    },
+    {
+      "path": "/tmp/editor-review-patched-chrome-repeat.log",
+      "passed": 3,
+      "elapsed": "18.1s",
+      "sha256": "4fef57b231f004a8924dbd8009902d770c5f6fb5e2f19cbcefae03f697153678"
+    },
+    {
+      "path": "/tmp/editor-review-patched-firefox.log",
+      "passed": 4,
+      "elapsed": "18.5s",
+      "sha256": "e23b2bdfcd163d6eab728890fef2862d74bbdc4c7020a4c018a4db045e33c5ee"
+    },
+    {
+      "path": "/tmp/editor-review-patched-firefox-repeat.log",
+      "passed": 3,
+      "elapsed": "25.1s",
+      "sha256": "e31c7794716d31e35f198872c0a4ee80abbdc7d5f8773671cae5f196805b4593"
+    },
+    {
+      "path": "/tmp/editor-review-patched-webkit.log",
+      "passed": 4,
+      "elapsed": "16.0s",
+      "sha256": "3c4c5af43c15ec4a1e6c015dbd7a7b3938f2328ffc2e8a2d84fb53ab4486bab9"
+    },
+    {
+      "path": "/tmp/editor-review-patched-webkit-repeat.log",
+      "passed": 3,
+      "elapsed": "19.5s",
+      "sha256": "0c571c28245d6eff60a69c0b7dde7e7971ffb85a6a60d7f2f39e8b9e1c346822"
+    }
+  ],
+  "passed_cases": 21,
+  "console_exemptions_added": false,
+  "historical_webkit_reload_issue": "not reproduced in this run; not attributed to this patch"
+}

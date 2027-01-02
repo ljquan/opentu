@@ -1,0 +1,111 @@
+diff --git a/lib/table-block/index.js b/lib/table-block/index.js
+index 481953bec6d784fd93036ea8ebe668c7f4c3e669..b244642be0db4b1fa9bae43a69581e8995bb7f7f 100644
+--- a/lib/table-block/index.js
++++ b/lib/table-block/index.js
+@@ -999,6 +999,7 @@ class TableNodeView {
+     this.contentDOM = contentDOM;
+     contentDOM.setAttribute("data-content-dom", "true");
+     contentDOM.classList.add("content-dom");
++    this.destroyed = false;
+     this.nodeRef = shallowRef(node);
+     const app = createApp(TableBlock, {
+       view,
+@@ -1043,6 +1044,7 @@ class TableNodeView {
+     return true;
+   }
+   destroy() {
++    this.destroyed = true;
+     this.app.unmount();
+     this.dom.remove();
+     this.contentDOM.remove();
+@@ -1052,7 +1054,7 @@ _TableNodeView_instances = new WeakSet();
+ handleClick_fn = function(event) {
+   const view = this.view;
+   if (!view.editable) return false;
+-  const { state, dispatch } = view;
++  const { state } = view;
+   const pos = view.posAtCoords({ left: event.clientX, top: event.clientY });
+   if (!pos) return false;
+   const $pos = state.doc.resolve(pos.inside);
+@@ -1069,14 +1071,17 @@ handleClick_fn = function(event) {
+   const { from } = node;
+   const selection = NodeSelection.create(state.doc, from + 1);
+   if (state.selection.eq(selection)) return false;
++  // Ignore deferred clicks superseded by typing, selection changes, or teardown.
++  const applySelection = () => {
++    if (this.destroyed || view.isDestroyed) return;
++    const current = view.state;
++    if (current.doc !== state.doc || !current.selection.eq(state.selection)) return;
++    view.dispatch(current.tr.setSelection(NodeSelection.create(current.doc, from + 1)).scrollIntoView());
++  };
+   if (state.selection instanceof CellSelection) {
+-    setTimeout(() => {
+-      dispatch(state.tr.setSelection(selection).scrollIntoView());
+-    }, 20);
++    setTimeout(applySelection, 20);
+   } else {
+-    requestAnimationFrame(() => {
+-      dispatch(state.tr.setSelection(selection).scrollIntoView());
+-    });
++    requestAnimationFrame(applySelection);
+   }
+   return true;
+ };
+diff --git a/src/table-block/view/view.ts b/src/table-block/view/view.ts
+index 95d2e3cc25bfedccc6d55747118302cd4a6a4a7b..aa1b45a93521c3bc2f174801d38b58a61ce834c8 100644
+--- a/src/table-block/view/view.ts
++++ b/src/table-block/view/view.ts
+@@ -22,6 +22,7 @@ export class TableNodeView implements NodeView {
+   dom: HTMLElement
+   contentDOM: HTMLElement
+   app: App
++  destroyed = false
+ 
+   nodeRef: ShallowRef<Node>
+ 
+@@ -72,7 +73,7 @@ export class TableNodeView implements NodeView {
+     const view = this.view
+     if (!view.editable) return false
+ 
+-    const { state, dispatch } = view
++    const { state } = view
+     const pos = view.posAtCoords({ left: event.clientX, top: event.clientY })
+ 
+     if (!pos) return false
+@@ -99,14 +100,22 @@ export class TableNodeView implements NodeView {
+     const selection = NodeSelection.create(state.doc, from + 1)
+     if (state.selection.eq(selection)) return false
+ 
++    // Native selection, typing, or unmount can invalidate this deferred click.
++    // Never replay a transaction or selection captured against an older document.
++    const applySelection = () => {
++      if (this.destroyed || view.isDestroyed) return
++      const current = view.state
++      if (current.doc !== state.doc || !current.selection.eq(state.selection)) return
++      view.dispatch(
++        current.tr
++          .setSelection(NodeSelection.create(current.doc, from + 1))
++          .scrollIntoView()
++      )
++    }
+     if (state.selection instanceof CellSelection) {
+-      setTimeout(() => {
+-        dispatch(state.tr.setSelection(selection).scrollIntoView())
+-      }, 20)
++      setTimeout(applySelection, 20)
+     } else {
+-      requestAnimationFrame(() => {
+-        dispatch(state.tr.setSelection(selection).scrollIntoView())
+-      })
++      requestAnimationFrame(applySelection)
+     }
+     return true
+   }
+@@ -144,6 +153,7 @@ export class TableNodeView implements NodeView {
+   }
+ 
+   destroy() {
++    this.destroyed = true
+     this.app.unmount()
+     this.dom.remove()
+     this.contentDOM.remove()

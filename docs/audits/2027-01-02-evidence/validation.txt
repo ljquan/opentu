@@ -1,0 +1,80 @@
+=== hardening-drawnix-tests-isolated.log ===
+ Test Files  434 passed | 4 skipped (438)
+      Tests  5902 passed | 12 skipped (5914)
+   Start at  11:37:43
+   Duration  60.86s (transform 8.38s, setup 0ms, collect 64.23s, tests 48.57s, environment 74.11s, prepare 15.33s)
+
+
+=== hardening-nx-tests.log ===
+react-text: Browserslist: browsers data (caniuse-lite) is 13 months old. Please run:
+react-text:   npx update-browserslist-db@latest
+react-text:   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+react-text:  ✓ src/text.spec.tsx (2 tests) 31ms
+react-text:  Test Files  1 passed (1)
+react-text:       Tests  2 passed (2)
+react-text:    Start at  11:34:42
+react-text:    Duration  961ms (transform 181ms, setup 0ms, collect 397ms, tests 31ms, environment 231ms, prepare 156ms)
+react-text: (node:45067) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+react-text: (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+
+ NX   Successfully ran target test for 2 projects
+
+
+
+=== hardening-e2e-tsc-passed.log ===
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-hardening-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-hardening-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+
+=== hardening-e2e-lint.log ===
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-hardening-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-hardening-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+
+/Users/sdy09/Documents/ChatGPT/opentu1-hardening-20270102/apps/web-e2e/src/smoke/console-gate.spec.ts
+  3:1  warning  Test has no assertions  playwright/expect-expect
+
+/Users/sdy09/Documents/ChatGPT/opentu1-hardening-20270102/apps/web-e2e/src/smoke/mobile-chat-entry.spec.ts
+  23:12  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  24:12  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  25:12  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  26:12  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  26:21  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+✖ 6 problems (0 errors, 6 warnings)
+
+
+=== hardening-lint-final.log ===
+  566:29  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  578:13  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  586:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  605:29  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  613:13  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  622:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  642:26  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  644:31  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  651:13  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  652:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  702:26  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  711:31  warning  Forbidden non-null assertion              @typescript-eslint/no-non-null-assertion
+  736:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+✖ 32 problems (0 errors, 32 warnings)
+
+
+=== hardening-size.log ===
+
+  Office Data
+  Size limit:   300 kB
+  Size:         269.25 kB gzipped
+  Loading time: 5.3 s     on slow 3G
+
+  Knowledge Base Editor Entry
+  Size limit:   870 kB
+  Size:         351.57 kB gzipped
+  Loading time: 6.9 s     on slow 3G
+
+  Media Viewer
+  Size limit:   20 kB
+  Size:         12.12 kB gzipped
+  Loading time: 237 ms   on slow 3G

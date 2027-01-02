@@ -1,0 +1,1236 @@
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+[Vite] Loaded version from version.json: 1.2.30
+vite v6.4.1 building for production...
+transforming...
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+4 │ @import 'tailwindcss';
+  │         ^^^^^^^^^^^^^
+  ╵
+    apps/web/src/styles.scss 4:9  root stylesheet
+
+Browserslist: browsers data (caniuse-lite) is 13 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+1 │ @import './../../../../node_modules/@plait/draw/styles/styles.scss';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/styles/index.scss 1:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+2 │ @import './../../../../node_modules/@plait/mind/styles/styles.scss';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/styles/index.scss 2:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+3 │ @import 'tailwindcss';
+  │         ^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/styles/index.scss 3:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+4 │ @import './tdesign-theme.scss';
+  │         ^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/styles/index.scss 4:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+5 │ @import './theme.scss';
+  │         ^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/styles/index.scss 5:9  root stylesheet
+
+DEPRECATION WARNING [global-builtin]: Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+Use string.unquote instead.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+    ╷
+126 │   themeFilter: unquote($theme-filter);
+    │                ^^^^^^^^^^^^^^^^^^^^^^
+    ╵
+    packages/drawnix/src/styles/variables.module.scss 126:16  @import
+    packages/drawnix/src/styles/theme.scss 1:9                @import
+    packages/drawnix/src/styles/index.scss 5:9                root stylesheet
+
+DEPRECATION WARNING [global-builtin]: Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+Use string.unquote instead.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+    ╷
+127 │   rightSidebarWidth: unquote($right-sidebar-width);
+    │                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ╵
+    packages/drawnix/src/styles/variables.module.scss 127:22  @import
+    packages/drawnix/src/styles/theme.scss 1:9                @import
+    packages/drawnix/src/styles/index.scss 5:9                root stylesheet
+
+WARNING: 11 repetitive deprecation warnings omitted.
+Run in verbose mode to see all warnings.
+
+Found 1 warning while optimizing generated CSS:
+
+│   }
+│ }
+│ :export {
+┆  ^-- 'export' is not recognized as a valid pseudo-class. Did you mean '::export' (pseudo-element) or is this a typo?
+┆
+│   themeFilter: invert(93%) hue-rotate(180deg);
+│   rightSidebarWidth: 302px;
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+1 │ @import '../../../styles/z-index.scss';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/toolbar/popup-toolbar/popup-toolbar.scss 1:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+2 │ @import './size-input.scss';
+  │         ^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/toolbar/popup-toolbar/popup-toolbar.scss 2:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+7 │ @import '../../styles/common-variables';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/chat-drawer/chat-drawer.scss 7:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+8 │ @import '../../styles/z-index';
+  │         ^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/chat-drawer/chat-drawer.scss 8:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+    ╷
+350 │ @import './canvas-audio-player-volume';
+    │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ╵
+    packages/drawnix/src/components/audio-node-element/canvas-audio-player.scss 350:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+    ╷
+460 │ @import './canvas-audio-player-playlist';
+    │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ╵
+    packages/drawnix/src/components/audio-node-element/canvas-audio-player.scss 460:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+    ╷
+462 │ @import './canvas-audio-player-mobile';
+    │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ╵
+    packages/drawnix/src/components/audio-node-element/canvas-audio-player.scss 462:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+1 │ @import '../../styles/z-index';
+  │         ^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/auto-complete-shape-picker/auto-complete-shape-picker.scss 1:9  root stylesheet
+
+DEPRECATION WARNING [slash-div]: Using / for division outside of calc() is deprecated and will be removed in Dart Sass 2.0.0.
+
+Recommendation: math.div($ucp-slider-height, 2) or calc($ucp-slider-height / 2)
+
+More info and automated migrator: https://sass-lang.com/d/slash-div
+
+   ╷
+77 │   border-radius: $ucp-slider-height / 2;
+   │                  ^^^^^^^^^^^^^^^^^^^^^^
+   ╵
+    packages/drawnix/src/components/unified-color-picker/unified-color-picker.scss 77:18  root stylesheet
+
+DEPRECATION WARNING [slash-div]: Using / for division outside of calc() is deprecated and will be removed in Dart Sass 2.0.0.
+
+Recommendation: math.div($ucp-slider-height, 2) or calc($ucp-slider-height / 2)
+
+More info and automated migrator: https://sass-lang.com/d/slash-div
+
+    ╷
+116 │   border-radius: $ucp-slider-height / 2;
+    │                  ^^^^^^^^^^^^^^^^^^^^^^
+    ╵
+    packages/drawnix/src/components/unified-color-picker/unified-color-picker.scss 116:18  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+1 │ @import "../styles/variables.module.scss";
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/tool-icon.scss 1:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+7 │ @import '../../styles/z-index';
+  │         ^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/view-navigation/view-navigation.scss 7:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+1 │ @import "./open-color";
+  │         ^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/styles/variables.module.scss 1:9  @import
+    packages/drawnix/src/components/tool-icon.scss 1:9     root stylesheet
+
+DEPRECATION WARNING [global-builtin]: Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+Use string.unquote instead.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+    ╷
+126 │   themeFilter: unquote($theme-filter);
+    │                ^^^^^^^^^^^^^^^^^^^^^^
+    ╵
+    packages/drawnix/src/styles/variables.module.scss 126:16  @import
+    packages/drawnix/src/components/tool-icon.scss 1:9        root stylesheet
+
+DEPRECATION WARNING [global-builtin]: Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+Use string.unquote instead.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+    ╷
+127 │   rightSidebarWidth: unquote($right-sidebar-width);
+    │                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ╵
+    packages/drawnix/src/styles/variables.module.scss 127:22  @import
+    packages/drawnix/src/components/tool-icon.scss 1:9        root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+1 │ @import "../../styles/variables.module.scss";
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/ttd-dialog/ttd-dialog.scss 1:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+1 │ @import "./open-color";
+  │         ^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/styles/variables.module.scss 1:9           @import
+    packages/drawnix/src/components/ttd-dialog/ttd-dialog.scss 1:9  root stylesheet
+
+DEPRECATION WARNING [global-builtin]: Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+Use string.unquote instead.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+    ╷
+126 │   themeFilter: unquote($theme-filter);
+    │                ^^^^^^^^^^^^^^^^^^^^^^
+    ╵
+    packages/drawnix/src/styles/variables.module.scss 126:16        @import
+    packages/drawnix/src/components/ttd-dialog/ttd-dialog.scss 1:9  root stylesheet
+
+DEPRECATION WARNING [global-builtin]: Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+Use string.unquote instead.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+    ╷
+127 │   rightSidebarWidth: unquote($right-sidebar-width);
+    │                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ╵
+    packages/drawnix/src/styles/variables.module.scss 127:22        @import
+    packages/drawnix/src/components/ttd-dialog/ttd-dialog.scss 1:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+1 │ @import '../../styles/z-index.scss';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/ttd-dialog/ai-image-generation.scss 1:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+6 │ @import '../../../styles/z-index';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/toolbar/popup-toolbar/text-property-panel.scss 6:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+1 │ @import '../../styles/z-index.scss';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/dialog/dialog.scss 1:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+8 │ @import '../../styles/_common-variables.scss';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/toolbox-drawer/toolbox-drawer.scss 8:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+7 │ @import '../../styles/common-variables';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/performance-panel/performance-panel.scss 7:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+8 │ @import '../../styles/_common-variables.scss';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/project-drawer/project-drawer.scss 8:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+9 │ @import '../../styles/z-index';
+  │         ^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/project-drawer/project-drawer.scss 9:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+1 │ @import '../../styles/z-index.scss';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/canvas-search/canvas-search.scss 1:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+1 │ @import '../../styles/z-index.scss';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/command-palette/command-palette.scss 1:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+9 │ @import '../../styles/z-index.scss';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/task-queue/task-queue.scss 9:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+   ╷
+10 │ @import '../../styles/_common-variables.scss';
+   │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ╵
+    packages/drawnix/src/components/task-queue/task-queue.scss 10:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+8 │ @import '../../styles/z-index.scss';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/ai-input-bar/ai-input-bar.scss 8:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+6 │ @import '../../styles/z-index.scss';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/media-library/MediaLibraryModal.scss 6:9  root stylesheet
+
+DEPRECATION WARNING [global-builtin]: Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+Use color.adjust instead.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+   ╷
+96 │         background: lighten($brand-orange, 5%);
+   │                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ╵
+    packages/drawnix/src/components/shared/media-preview/ViewerToolbar.scss 96:21  root stylesheet
+
+DEPRECATION WARNING [color-functions]: lighten() is deprecated. Suggestions:
+
+color.scale($color, $lightness: 10.2409638554%)
+color.adjust($color, $lightness: 5%)
+
+More info: https://sass-lang.com/d/color-functions
+
+   ╷
+96 │         background: lighten($brand-orange, 5%);
+   │                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ╵
+    packages/drawnix/src/components/shared/media-preview/ViewerToolbar.scss 96:21  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+6 │ @import '../../styles/common-variables';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/ai-input-bar/parameters-dropdown.scss 6:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+1 │ @import "../../styles/variables.module.scss";
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/menu/menu.scss 1:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+1 │ @import "./open-color";
+  │         ^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/styles/variables.module.scss 1:9  @import
+    packages/drawnix/src/components/menu/menu.scss 1:9     root stylesheet
+
+DEPRECATION WARNING [global-builtin]: Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+Use string.unquote instead.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+    ╷
+126 │   themeFilter: unquote($theme-filter);
+    │                ^^^^^^^^^^^^^^^^^^^^^^
+    ╵
+    packages/drawnix/src/styles/variables.module.scss 126:16  @import
+    packages/drawnix/src/components/menu/menu.scss 1:9        root stylesheet
+
+DEPRECATION WARNING [global-builtin]: Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+Use string.unquote instead.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+    ╷
+127 │   rightSidebarWidth: unquote($right-sidebar-width);
+    │                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ╵
+    packages/drawnix/src/styles/variables.module.scss 127:22  @import
+    packages/drawnix/src/components/menu/menu.scss 1:9        root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+1 │ @import '../../styles/common-variables';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/version-update/version-update-prompt.scss 1:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+5 │ @import '../../styles/z-index.scss';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/ai-input-bar/prompt-history-popover.scss 5:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+4 │ @import '../../styles/z-index.scss';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/winbox/winbox-custom.scss 4:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+6 │ @import '../../styles/z-index.scss';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/shared/prompt-list-panel.scss 6:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+1 │ @import '../../styles/common-variables';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/chat-drawer/user-message-bubble.scss 1:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+1 │ @import '../../styles/common-variables';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/chat-drawer/workflow-message-bubble.scss 1:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+7 │ @import '../../styles/_common-variables.scss';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/side-drawer/side-drawer.scss 7:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+8 │ @import '../../styles/z-index.scss';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/side-drawer/side-drawer.scss 8:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+7 │ @import '../../styles/common-variables';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/inspiration-board/inspiration-board.scss 7:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+1 │ @import '../../styles/common-variables';
+  │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    packages/drawnix/src/components/knowledge-base/knowledge-base-extraction.scss 1:9  root stylesheet
+
+✓ 8210 modules transformed.
+rendering chunks...
+[plugin vite:reporter]
+(!) /Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102/packages/drawnix/src/services/tool-window-service.ts is dynamically imported by /Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102/packages/drawnix/src/components/ai-input-bar/AIInputBar.tsx, /Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102/packages/drawnix/src/components/ai-input-bar/AIInputBar.tsx, /Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102/packages/drawnix/src/components/ai-input-bar/PromptHistoryPopover.tsx, /Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102/packages/drawnix/src/drawnix.tsx, /Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102/packages/drawnix/src/drawnix.tsx, /Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102/packages/drawnix/src/services/tool-launch-service.ts but also statically imported by /Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102/packages/drawnix/src/components/audio-node-element/CanvasAudioPlayer.tsx, /Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102/packages/drawnix/src/components/mv-creator/pages/AnalyzePage.tsx, /Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102/packages/drawnix/src/components/tool-element/tool.generator.ts, /Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102/packages/drawnix/src/components/toolbar/minimized-tools-bar/MinimizedToolsBar.tsx, /Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102/packages/drawnix/src/components/toolbox-drawer/ToolWinBoxManager.tsx, /Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102/packages/drawnix/src/components/toolbox-drawer/ToolboxDrawer.tsx, /Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102/packages/drawnix/src/services/model-benchmark-launcher.ts, /Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102/packages/drawnix/src/tools/tools/music-player/MusicPlayerTool.tsx, dynamic import will not move module into another chunk.
+
+computing gzip size...
+../../dist/apps/web/assets/KaTeX_Size3-Regular-CTq5MqoE.woff                  4.42 kB
+../../dist/apps/web/assets/KaTeX_Size4-Regular-Dl5lxZxV.woff2                 4.93 kB
+../../dist/apps/web/assets/KaTeX_Size2-Regular-Dy4dx90m.woff2                 5.21 kB
+../../dist/apps/web/assets/KaTeX_Size1-Regular-mCD8mA8B.woff2                 5.47 kB
+../../dist/apps/web/assets/KaTeX_Size4-Regular-BF-4gkZK.woff                  5.98 kB
+../../dist/apps/web/sw-debug/shared/backup-part-manager-core.js               6.19 kB
+../../dist/apps/web/assets/KaTeX_Size2-Regular-oD1tc_U0.woff                  6.19 kB
+../../dist/apps/web/assets/KaTeX_Size1-Regular-C195tn64.woff                  6.50 kB
+../../dist/apps/web/assets/KaTeX_Caligraphic-Regular-Di6jR-x-.woff2           6.91 kB
+../../dist/apps/web/assets/KaTeX_Caligraphic-Bold-Dq_IR9rO.woff2              6.91 kB
+../../dist/apps/web/assets/KaTeX_Size3-Regular-DgpXs0kz.ttf                   7.59 kB
+../../dist/apps/web/assets/KaTeX_Caligraphic-Regular-CTRA-rTL.woff            7.66 kB
+../../dist/apps/web/assets/KaTeX_Caligraphic-Bold-BEiXGLvX.woff               7.72 kB
+../../dist/apps/web/assets/KaTeX_Script-Regular-D3wIWfF6.woff2                9.64 kB
+../../dist/apps/web/assets/KaTeX_SansSerif-Regular-DDBCnlJ7.woff2            10.34 kB
+../../dist/apps/web/assets/KaTeX_Size4-Regular-DWFBv043.ttf                  10.36 kB
+../../dist/apps/web/assets/KaTeX_Script-Regular-D5yQViql.woff                10.59 kB
+../../dist/apps/web/assets/KaTeX_Fraktur-Regular-CTYiF6lA.woff2              11.32 kB
+../../dist/apps/web/assets/KaTeX_Fraktur-Bold-CL6g_b3V.woff2                 11.35 kB
+../../dist/apps/web/assets/KaTeX_Size2-Regular-B7gKUWhC.ttf                  11.51 kB
+../../dist/apps/web/assets/KaTeX_SansSerif-Italic-C3H0VqGB.woff2             12.03 kB
+../../dist/apps/web/assets/KaTeX_SansSerif-Bold-D1sUS0GD.woff2               12.22 kB
+../../dist/apps/web/assets/KaTeX_Size1-Regular-Dbsnue_I.ttf                  12.23 kB
+../../dist/apps/web/assets/KaTeX_SansSerif-Regular-CS6fqUqJ.woff             12.32 kB
+../../dist/apps/web/assets/KaTeX_Caligraphic-Regular-wX97UBjC.ttf            12.34 kB
+../../dist/apps/web/assets/KaTeX_Caligraphic-Bold-ATXxdsX0.ttf               12.37 kB
+../../dist/apps/web/assets/KaTeX_Fraktur-Regular-Dxdc4cR9.woff               13.21 kB
+../../dist/apps/web/assets/KaTeX_Fraktur-Bold-BsDP51OF.woff                  13.30 kB
+../../dist/apps/web/assets/KaTeX_Typewriter-Regular-CO6r4hn1.woff2           13.57 kB
+../../dist/apps/web/sw-debug/shared/backup-core.js                           13.68 kB
+../../dist/apps/web/assets/KaTeX_SansSerif-Italic-DN2j7dab.woff              14.11 kB
+../../dist/apps/web/assets/KaTeX_SansSerif-Bold-DbIhKOiC.woff                14.41 kB
+../../dist/apps/web/assets/KaTeX_Typewriter-Regular-C0xS9mPB.woff            16.03 kB
+../../dist/apps/web/assets/KaTeX_Math-BoldItalic-CZnvNsCZ.woff2              16.40 kB
+../../dist/apps/web/assets/KaTeX_Math-Italic-t53AETM-.woff2                  16.44 kB
+../../dist/apps/web/assets/KaTeX_Script-Regular-C5JkGWo-.ttf                 16.65 kB
+../../dist/apps/web/assets/KaTeX_Main-BoldItalic-DxDJ3AOS.woff2              16.78 kB
+../../dist/apps/web/assets/KaTeX_Main-Italic-NWA7e6Wa.woff2                  16.99 kB
+../../dist/apps/web/assets/KaTeX_Math-BoldItalic-iY-2wyZ7.woff               18.67 kB
+../../dist/apps/web/assets/KaTeX_Math-Italic-DA0__PXp.woff                   18.75 kB
+../../dist/apps/web/assets/KaTeX_Main-BoldItalic-SpSLRI95.woff               19.41 kB
+../../dist/apps/web/assets/KaTeX_SansSerif-Regular-BNo7hRIc.ttf              19.44 kB
+../../dist/apps/web/assets/KaTeX_Fraktur-Regular-CB_wures.ttf                19.57 kB
+../../dist/apps/web/assets/KaTeX_Fraktur-Bold-BdnERNNW.ttf                   19.58 kB
+../../dist/apps/web/assets/KaTeX_Main-Italic-BMLOBm91.woff                   19.68 kB
+../../dist/apps/web/assets/KaTeX_SansSerif-Italic-YYjJ1zSn.ttf               22.36 kB
+../../dist/apps/web/assets/KaTeX_SansSerif-Bold-CFMepnvq.ttf                 24.50 kB
+../../dist/apps/web/assets/KaTeX_Main-Bold-Cx986IdX.woff2                    25.32 kB
+../../dist/apps/web/assets/KaTeX_Main-Regular-B22Nviop.woff2                 26.27 kB
+../../dist/apps/web/assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf             27.56 kB
+../../dist/apps/web/assets/KaTeX_AMS-Regular-BQhdFMY1.woff2                  28.08 kB
+../../dist/apps/web/assets/KaTeX_Main-Bold-Jm3AIy58.woff                     29.91 kB
+../../dist/apps/web/assets/KaTeX_Main-Regular-Dr94JaBh.woff                  30.77 kB
+../../dist/apps/web/assets/KaTeX_Math-BoldItalic-B3XSjfu4.ttf                31.20 kB
+../../dist/apps/web/assets/KaTeX_Math-Italic-flOr_0UB.ttf                    31.31 kB
+../../dist/apps/web/assets/KaTeX_Main-BoldItalic-DzxPMmG6.ttf                32.97 kB
+../../dist/apps/web/assets/KaTeX_AMS-Regular-DMm9YOAa.woff                   33.52 kB
+../../dist/apps/web/assets/KaTeX_Main-Italic-3WenGoN9.ttf                    33.58 kB
+../../dist/apps/web/index.html                                               37.67 kB │ gzip:   9.82 kB
+../../dist/apps/web/assets/KaTeX_Main-Bold-waoOVXN0.ttf                      51.34 kB
+../../dist/apps/web/assets/KaTeX_Main-Regular-ypZvNtVU.ttf                   53.58 kB
+../../dist/apps/web/assets/KaTeX_AMS-Regular-DRggAlZN.ttf                    63.63 kB
+../../dist/apps/web/assets/opentype.module-wYltHyMR.js                      173.62 kB
+../../dist/apps/web/assets/pptx-import.worker-C4Zi1Z6K.js                   178.02 kB
+../../dist/apps/web/assets/browser-B9Hw_bm1.js                              457.51 kB
+../../dist/apps/web/.vite/manifest.json                                     467.66 kB │ gzip:  38.96 kB
+../../dist/apps/web/assets/ttd-dialog-submit-shortcut-DyioEoKX.css            0.11 kB │ gzip:   0.11 kB
+../../dist/apps/web/assets/quick-creation-toolbar-bpZffpTF.css                0.26 kB │ gzip:   0.18 kB
+../../dist/apps/web/assets/link-popup-By5ld_Sx.css                            0.32 kB │ gzip:   0.20 kB
+../../dist/apps/web/assets/index-m_1IYBnE.css                                 0.33 kB │ gzip:   0.21 kB
+../../dist/apps/web/assets/AudioPlaylistTabs-CEH6gv9v.css                     0.87 kB │ gzip:   0.40 kB
+../../dist/apps/web/assets/TaskQueuePanel-Drk8fBf-.css                        0.88 kB │ gzip:   0.41 kB
+../../dist/apps/web/assets/BananaMediaInput-TCib40De.css                      0.97 kB │ gzip:   0.47 kB
+../../dist/apps/web/assets/context-menu-Cl6tN13U.css                          0.98 kB │ gzip:   0.48 kB
+../../dist/apps/web/assets/index-C1Jbll2D.css                                 1.03 kB │ gzip:   0.52 kB
+../../dist/apps/web/assets/index-Bp_wRQO_.css                                 1.17 kB │ gzip:   0.42 kB
+../../dist/apps/web/assets/LocalDataClearDialog-DDWAo7z-.css                  1.35 kB │ gzip:   0.51 kB
+../../dist/apps/web/assets/canvas-search-PM8lOnca.css                         1.49 kB │ gzip:   0.62 kB
+../../dist/apps/web/assets/version-update-prompt-DrT2wnH6.css                 1.64 kB │ gzip:   0.52 kB
+../../dist/apps/web/assets/index-Ct14Uqhh.css                                 1.78 kB │ gzip:   0.68 kB
+../../dist/apps/web/assets/index-Bi9FGlEn.css                                 1.81 kB │ gzip:   0.64 kB
+../../dist/apps/web/assets/bootstrap-Da_CCXZb.css                             1.87 kB │ gzip:   0.59 kB
+../../dist/apps/web/assets/AudioTrackList-bk_3gzJY.css                        2.32 kB │ gzip:   0.70 kB
+../../dist/apps/web/assets/PerformancePanel-CMSJoJ2l.css                      2.99 kB │ gzip:   0.91 kB
+../../dist/apps/web/assets/command-palette-DQP9t98t.css                       3.08 kB │ gzip:   0.99 kB
+../../dist/apps/web/assets/task-queue-service-De31eipm.css                    3.12 kB │ gzip:   1.04 kB
+../../dist/apps/web/assets/Seedream55LayerDialog-D4q8bTIs.css                 3.23 kB │ gzip:   0.82 kB
+../../dist/apps/web/assets/ProductAnnouncementModal-CsOrXqHe.css              3.95 kB │ gzip:   1.36 kB
+../../dist/apps/web/assets/MVCreator-CDzLxh5R.css                             4.81 kB │ gzip:   1.35 kB
+../../dist/apps/web/assets/index-CbV4a3yv.css                                 4.90 kB │ gzip:   1.26 kB
+../../dist/apps/web/assets/index-BHqSRum7.css                                 5.04 kB │ gzip:   1.41 kB
+../../dist/apps/web/assets/index-BUD4zoiJ.css                                 5.08 kB │ gzip:   0.92 kB
+../../dist/apps/web/assets/BaseDrawer-C7fTIDem.css                            5.64 kB │ gzip:   1.56 kB
+../../dist/apps/web/assets/index-BfD65u6r.css                                 6.02 kB │ gzip:   1.29 kB
+../../dist/apps/web/assets/MediaLibrarySidebar-CcSibzET.css                   6.13 kB │ gzip:   1.41 kB
+../../dist/apps/web/assets/backup-restore-dialog-JVwdL4uW.css                 6.88 kB │ gzip:   1.49 kB
+../../dist/apps/web/assets/viewer-DoEpBmJL.css                                7.39 kB │ gzip:   2.41 kB
+../../dist/apps/web/assets/character-Bo9jcTNu.css                             7.43 kB │ gzip:   1.53 kB
+../../dist/apps/web/assets/ToolboxDrawer-DsOGBOGG.css                         7.54 kB │ gzip:   1.60 kB
+../../dist/apps/web/assets/index-DWIHW2I-.css                                 7.61 kB │ gzip:   1.36 kB
+../../dist/apps/web/assets/ParametersDropdown-mOf-tKql.css                    7.90 kB │ gzip:   1.71 kB
+../../dist/apps/web/assets/MusicAnalyzer-PYey75n-.css                        11.76 kB │ gzip:   2.43 kB
+../../dist/apps/web/assets/PromptHistoryTool-BH7hq916.css                    12.63 kB │ gzip:   2.36 kB
+../../dist/apps/web/assets/ImageEditorCore-xY7Zs3kH.css                      13.39 kB │ gzip:   2.51 kB
+../../dist/apps/web/assets/ChatMessagesArea-eDpoOjce.css                     15.07 kB │ gzip:   2.94 kB
+../../dist/apps/web/assets/DeferredSyncSettings-Bze2TCWt.css                 15.55 kB │ gzip:   2.53 kB
+../../dist/apps/web/assets/DeferredAIInputBar-DloE2euY.css                   16.03 kB │ gzip:   3.36 kB
+../../dist/apps/web/assets/CanvasAudioPlayer-QLXKZ5KP.css                    16.18 kB │ gzip:   3.14 kB
+../../dist/apps/web/assets/winbox-manager-service-DPJPXPQ_.css               16.31 kB │ gzip:   4.33 kB
+../../dist/apps/web/assets/UnifiedMediaViewer-Cj_s471g.css                   16.66 kB │ gzip:   3.35 kB
+../../dist/apps/web/assets/ComicCreator-DjAR34b-.css                         17.92 kB │ gzip:   3.36 kB
+../../dist/apps/web/assets/index-CloB8yVl.css                                18.90 kB │ gzip:   4.54 kB
+../../dist/apps/web/assets/ResizableDivider-ClzYJk-6.css                     21.91 kB │ gzip:   3.90 kB
+../../dist/apps/web/assets/VideoAnalyzer-DvF56ngj.css                        27.47 kB │ gzip:   4.92 kB
+../../dist/apps/web/assets/ModelBenchmarkWorkbench-CC2lNbTT.css              27.61 kB │ gzip:   4.74 kB
+../../dist/apps/web/assets/useCharacters-DGAoQsUR.css                        29.25 kB │ gzip:   5.78 kB
+../../dist/apps/web/assets/batch-image-generation-CFYDCP9K.css               30.03 kB │ gzip:   5.31 kB
+../../dist/apps/web/assets/project-drawer-CTEj_JJA.css                       39.42 kB │ gzip:   6.31 kB
+../../dist/apps/web/assets/audio-playlist-chip-DKpSkmiN.css                  40.58 kB │ gzip:   6.68 kB
+../../dist/apps/web/assets/ChatDrawer-BlsOJ21x.css                           42.53 kB │ gzip:   7.80 kB
+../../dist/apps/web/assets/ttd-dialog-Bv2Vfi0b.css                           52.14 kB │ gzip:   7.55 kB
+../../dist/apps/web/assets/MediaLibraryModal-C3I3-WIM.css                    53.45 kB │ gzip:   7.54 kB
+../../dist/apps/web/assets/ai-input-bar-DHpQ-CDb.css                         65.73 kB │ gzip:   9.21 kB
+../../dist/apps/web/assets/popup-toolbar-BDxYzCxp.css                        80.74 kB │ gzip:  11.88 kB
+../../dist/apps/web/assets/settings-dialog-DlbPcrXZ.css                      85.31 kB │ gzip:  12.41 kB
+../../dist/apps/web/assets/KnowledgeBaseContent-KNJjCGog.css                120.71 kB │ gzip:  20.50 kB
+../../dist/apps/web/assets/canvas-DgoGJzN-.css                              139.19 kB │ gzip:  24.20 kB
+../../dist/apps/web/assets/canvas-board-ref-BvNnvaD4.css                    192.78 kB │ gzip:  22.02 kB
+../../dist/apps/web/assets/__vite-browser-external-BIHI7g3E.js                0.03 kB │ gzip:   0.05 kB
+../../dist/apps/web/assets/isUndefined-DCTLXrZ8.js                            0.05 kB │ gzip:   0.07 kB
+../../dist/apps/web/assets/last-DXTTfs9a.js                                   0.07 kB │ gzip:   0.09 kB
+../../dist/apps/web/assets/array-BKyUJesY.js                                  0.09 kB │ gzip:   0.10 kB
+../../dist/apps/web/assets/clone-DOVzdCrb.js                                  0.10 kB │ gzip:   0.11 kB
+../../dist/apps/web/assets/cloneDeep-C71QEjgf.js                              0.10 kB │ gzip:   0.12 kB
+../../dist/apps/web/assets/mergeWith-BPC_t1Bu.js                              0.11 kB │ gzip:   0.11 kB
+../../dist/apps/web/assets/channel-DSmAgRnL.js                                0.11 kB │ gzip:   0.13 kB
+../../dist/apps/web/assets/_arrayReduce-CrxnWFSq.js                           0.12 kB │ gzip:   0.13 kB
+../../dist/apps/web/assets/dep-8ab9b93a-EWGjC86v.js                           0.14 kB │ gzip:   0.14 kB
+../../dist/apps/web/assets/init-Gi6I4Gst.js                                   0.15 kB │ gzip:   0.13 kB
+../../dist/apps/web/assets/has-hSRB5tye.js                                    0.18 kB │ gzip:   0.16 kB
+../../dist/apps/web/assets/index.dom-C3-224fz.js                              0.18 kB │ gzip:   0.17 kB
+../../dist/apps/web/assets/Tableau10-B-NsZVaP.js                              0.19 kB │ gzip:   0.18 kB
+../../dist/apps/web/assets/board-utils-CpAtoKn2.js                            0.20 kB │ gzip:   0.17 kB
+../../dist/apps/web/assets/throttle-Br8Y4Emg.js                               0.21 kB │ gzip:   0.15 kB
+../../dist/apps/web/assets/_flatRest-dyFiUMTD.js                              0.22 kB │ gzip:   0.19 kB
+../../dist/apps/web/assets/use-provider-profiles-BWfhRyiV.js                  0.26 kB │ gzip:   0.21 kB
+../../dist/apps/web/assets/text-binding-capabilities-DP72yIpF.js              0.27 kB │ gzip:   0.17 kB
+../../dist/apps/web/assets/useGlobalIcon-CNfP807J.js                          0.27 kB │ gzip:   0.24 kB
+../../dist/apps/web/assets/index-Di_0zTv3.js                                  0.28 kB │ gzip:   0.16 kB
+../../dist/apps/web/assets/index-V5AvOoVV.js                                  0.30 kB │ gzip:   0.24 kB
+../../dist/apps/web/assets/diff-DbItnlRl.js                                   0.31 kB │ gzip:   0.24 kB
+../../dist/apps/web/assets/chevron-right-DlOvqdjz.js                          0.31 kB │ gzip:   0.25 kB
+../../dist/apps/web/assets/chevron-left-BNICmNpJ.js                           0.31 kB │ gzip:   0.26 kB
+../../dist/apps/web/assets/loader-circle-D1uc_Koa.js                          0.32 kB │ gzip:   0.26 kB
+../../dist/apps/web/assets/square-BNs96-Ma.js                                 0.33 kB │ gzip:   0.26 kB
+../../dist/apps/web/assets/plus-D-kRLtwE.js                                   0.34 kB │ gzip:   0.26 kB
+../../dist/apps/web/assets/x-Bv4dQ64C.js                                      0.34 kB │ gzip:   0.26 kB
+../../dist/apps/web/assets/search-VsHR8TFx.js                                 0.35 kB │ gzip:   0.28 kB
+../../dist/apps/web/assets/memoize-D2AmRwWZ.js                                0.38 kB │ gzip:   0.27 kB
+../../dist/apps/web/assets/code-xml-uGaz7bIy.js                               0.39 kB │ gzip:   0.29 kB
+../../dist/apps/web/assets/index-tMw-QpWa.js                                  0.40 kB │ gzip:   0.30 kB
+../../dist/apps/web/assets/dep-46bcb4bf-n6CAFNaf.js                           0.40 kB │ gzip:   0.27 kB
+../../dist/apps/web/assets/ellipsis-DICto9WM.js                               0.41 kB │ gzip:   0.27 kB
+../../dist/apps/web/assets/paperclip-D-_SeL0Z.js                              0.41 kB │ gzip:   0.31 kB
+../../dist/apps/web/assets/presentation-D8eJ1BR8.js                           0.42 kB │ gzip:   0.30 kB
+../../dist/apps/web/assets/globe-p0wEzXPA.js                                  0.42 kB │ gzip:   0.30 kB
+../../dist/apps/web/assets/minimize-2-BLxNpq7P.js                             0.42 kB │ gzip:   0.30 kB
+../../dist/apps/web/assets/settings-2-BsEjUJ0J.js                             0.43 kB │ gzip:   0.30 kB
+../../dist/apps/web/assets/isEmpty-CefvriLY.js                                0.44 kB │ gzip:   0.30 kB
+../../dist/apps/web/assets/index-DXouiRFN.js                                  0.45 kB │ gzip:   0.28 kB
+../../dist/apps/web/assets/zap-B4NJvDUG.js                                    0.45 kB │ gzip:   0.32 kB
+../../dist/apps/web/assets/lightbulb-BiGSWLsv.js                              0.47 kB │ gzip:   0.33 kB
+../../dist/apps/web/assets/list-Bnl5yjwP.js                                   0.49 kB │ gzip:   0.30 kB
+../../dist/apps/web/assets/hasIn-ByW9Rj37.js                                  0.50 kB │ gzip:   0.33 kB
+../../dist/apps/web/assets/refresh-cw-DYvDu1yg.js                             0.51 kB │ gzip:   0.34 kB
+../../dist/apps/web/assets/omit-BlJFESvk.js                                   0.51 kB │ gzip:   0.34 kB
+../../dist/apps/web/assets/model-selection-storage-B7QCxPxk.js                0.52 kB │ gzip:   0.30 kB
+../../dist/apps/web/assets/ppt-ui-events-BSvT4ROn.js                          0.54 kB │ gzip:   0.30 kB
+../../dist/apps/web/assets/gpt-image-26-result-layout-N0W3v1zg.js             0.56 kB │ gzip:   0.36 kB
+../../dist/apps/web/assets/file-text-BsbyDxSM.js                              0.57 kB │ gzip:   0.36 kB
+../../dist/apps/web/assets/volume-x-wFbREP_o.js                               0.57 kB │ gzip:   0.39 kB
+../../dist/apps/web/assets/volume-2-BnKtE6QD.js                               0.57 kB │ gzip:   0.39 kB
+../../dist/apps/web/assets/client-vpkX60du.js                                 0.60 kB │ gzip:   0.34 kB
+../../dist/apps/web/assets/brainfuck-C4LP7Hcl.js                              0.61 kB │ gzip:   0.33 kB
+../../dist/apps/web/assets/use-model-pricing-DX2F_lvh.js                      0.62 kB │ gzip:   0.34 kB
+../../dist/apps/web/assets/_baseUnset-tMzFJzfw.js                             0.63 kB │ gzip:   0.40 kB
+../../dist/apps/web/assets/useEventCallback-DL8ALWWT.js                       0.63 kB │ gzip:   0.44 kB
+../../dist/apps/web/assets/crypto-utils-BO5mMWP2.js                           0.63 kB │ gzip:   0.39 kB
+../../dist/apps/web/assets/arrow-up-UKIIyzYa.js                               0.64 kB │ gzip:   0.32 kB
+../../dist/apps/web/assets/properties-C78fOPTZ.js                             0.67 kB │ gzip:   0.35 kB
+../../dist/apps/web/assets/sparkles-CAidPjwh.js                               0.68 kB │ gzip:   0.40 kB
+../../dist/apps/web/assets/pick-D1beJ32L.js                                   0.72 kB │ gzip:   0.45 kB
+../../dist/apps/web/assets/MediaViewer-C7UwiPEJ.js                            0.73 kB │ gzip:   0.44 kB
+../../dist/apps/web/assets/frame-size-matcher-moEWC_cX.js                     0.75 kB │ gzip:   0.43 kB
+../../dist/apps/web/assets/index-BOkUukOv.js                                  0.76 kB │ gzip:   0.44 kB
+../../dist/apps/web/assets/cmake-BQqOBYOt.js                                  0.78 kB │ gzip:   0.46 kB
+../../dist/apps/web/assets/asciiarmor-Df11BRmG.js                             0.79 kB │ gzip:   0.41 kB
+../../dist/apps/web/assets/index-DBWYYqad.js                                  0.83 kB │ gzip:   0.42 kB
+../../dist/apps/web/assets/SunoFileInput-DkOVyVYz.js                          0.84 kB │ gzip:   0.59 kB
+../../dist/apps/web/assets/useMediaViewer-SirDqhHl.js                         0.85 kB │ gzip:   0.51 kB
+../../dist/apps/web/assets/http-DBlCnlav.js                                   0.85 kB │ gzip:   0.41 kB
+../../dist/apps/web/assets/PromptOptimizeButton-PpcVKR_l.js                   0.86 kB │ gzip:   0.54 kB
+../../dist/apps/web/assets/protobuf-ChK-085T.js                               0.86 kB │ gzip:   0.52 kB
+../../dist/apps/web/assets/solr-DehyRSwq.js                                   0.87 kB │ gzip:   0.46 kB
+../../dist/apps/web/assets/model-benchmark-launcher-DL8FkD29.js               0.88 kB │ gzip:   0.62 kB
+../../dist/apps/web/assets/helper-BO6UW6VS.js                                 0.89 kB │ gzip:   0.46 kB
+../../dist/apps/web/assets/task-polling-7XZyJVdd.js                           0.95 kB │ gzip:   0.47 kB
+../../dist/apps/web/assets/line-C6mpufnc.js                                   0.95 kB │ gzip:   0.47 kB
+../../dist/apps/web/assets/troff-wAsdV37c.js                                  0.96 kB │ gzip:   0.44 kB
+../../dist/apps/web/assets/pin-SYPHE7N_.js                                    0.99 kB │ gzip:   0.42 kB
+../../dist/apps/web/assets/useCommonClassName-D-iv_xB2.js                     1.06 kB │ gzip:   0.48 kB
+../../dist/apps/web/assets/view-list-8ayy2i79.js                              1.09 kB │ gzip:   0.58 kB
+../../dist/apps/web/assets/chevron-left-B-06e6iP.js                           1.10 kB │ gzip:   0.59 kB
+../../dist/apps/web/assets/check-v4BOFJ11.js                                  1.10 kB │ gzip:   0.60 kB
+../../dist/apps/web/assets/index-84rYKjBt.js                                  1.13 kB │ gzip:   0.59 kB
+../../dist/apps/web/assets/spreadsheet-BCZA_wO0.js                            1.14 kB │ gzip:   0.54 kB
+../../dist/apps/web/assets/toml-Bm5Em-hy.js                                   1.14 kB │ gzip:   0.54 kB
+../../dist/apps/web/assets/error-circle-filled-DtRwktSU.js                    1.16 kB │ gzip:   0.64 kB
+../../dist/apps/web/assets/close-Dm737Dza.js                                  1.16 kB │ gzip:   0.61 kB
+../../dist/apps/web/assets/video-recovery-service-DY8HlaD8.js                 1.17 kB │ gzip:   0.68 kB
+../../dist/apps/web/assets/info-circle-filled-CfLX7Vzf.js                     1.18 kB │ gzip:   0.65 kB
+../../dist/apps/web/assets/ordinal-Cboi1Yqb.js                                1.19 kB │ gzip:   0.57 kB
+../../dist/apps/web/assets/check-circle-filled-DVtXmS89.js                    1.19 kB │ gzip:   0.66 kB
+../../dist/apps/web/assets/_baseFlatten-C8e3oBku.js                           1.20 kB │ gzip:   0.73 kB
+../../dist/apps/web/assets/upload-wAeaviL2.js                                 1.23 kB │ gzip:   0.61 kB
+../../dist/apps/web/assets/download-CuvW-Mvr.js                               1.24 kB │ gzip:   0.62 kB
+../../dist/apps/web/assets/sync-password-service-DqyjKcmy.js                  1.26 kB │ gzip:   0.54 kB
+../../dist/apps/web/assets/winbox-manager-service-Bkfth0wF.js                 1.27 kB │ gzip:   0.57 kB
+../../dist/apps/web/assets/refresh-Cct0976m.js                                1.28 kB │ gzip:   0.72 kB
+../../dist/apps/web/assets/delete-CXHnrFvm.js                                 1.32 kB │ gzip:   0.64 kB
+../../dist/apps/web/assets/image-aspect-ratios-qNT34Nrm.js                    1.33 kB │ gzip:   0.54 kB
+../../dist/apps/web/assets/svgDrawCommon-08f97a94-V_1_qo16.js                 1.35 kB │ gzip:   0.58 kB
+../../dist/apps/web/assets/layers-DfHoS3pG.js                                 1.35 kB │ gzip:   0.64 kB
+../../dist/apps/web/assets/image-DC7qSfPB.js                                  1.35 kB │ gzip:   0.65 kB
+../../dist/apps/web/assets/video-D5JZFcPB.js                                  1.38 kB │ gzip:   0.63 kB
+../../dist/apps/web/assets/mbox-CNhZ1qSd.js                                   1.40 kB │ gzip:   0.66 kB
+../../dist/apps/web/assets/context-D_e8fv8k.js                                1.42 kB │ gzip:   0.68 kB
+../../dist/apps/web/assets/index-PH8qGB6_.js                                  1.44 kB │ gzip:   0.65 kB
+../../dist/apps/web/assets/history-DKZP3Lu8.js                                1.54 kB │ gzip:   0.89 kB
+../../dist/apps/web/assets/clean-confirm-DwO_7fQi.js                          1.56 kB │ gzip:   0.81 kB
+../../dist/apps/web/assets/edit-CWPLGSqv.js                                   1.57 kB │ gzip:   0.73 kB
+../../dist/apps/web/assets/ASSET_CONSTANTS-BawdrgDj.js                        1.61 kB │ gzip:   0.82 kB
+../../dist/apps/web/assets/sieve-C3Gn_uJK.js                                  1.62 kB │ gzip:   0.77 kB
+../../dist/apps/web/assets/rpm-CTu-6PCP.js                                    1.62 kB │ gzip:   0.83 kB
+../../dist/apps/web/assets/version-model-refresh-CdyQeca4.js                  1.65 kB │ gzip:   0.99 kB
+../../dist/apps/web/assets/factor-kuTfRLto.js                                 1.67 kB │ gzip:   0.61 kB
+../../dist/apps/web/assets/search-NynsejBi.js                                 1.68 kB │ gzip:   0.68 kB
+../../dist/apps/web/assets/z80-Hz9HOZM7.js                                    1.75 kB │ gzip:   0.81 kB
+../../dist/apps/web/assets/media-model-routing-BDD5M8WC.js                    1.77 kB │ gzip:   0.66 kB
+../../dist/apps/web/assets/eiffel-CnydiIhH.js                                 1.81 kB │ gzip:   0.92 kB
+../../dist/apps/web/assets/flowDiagram-v2-96b9c2cf-BrGpauyx.js                1.83 kB │ gzip:   0.92 kB
+../../dist/apps/web/assets/inspiration-board-COQeVrNZ.js                      1.83 kB │ gzip:   1.08 kB
+../../dist/apps/web/assets/reading-playback-source-CcfU-zg3.js                1.85 kB │ gzip:   1.02 kB
+../../dist/apps/web/assets/createLucideIcon-DXmUBRco.js                       1.86 kB │ gzip:   0.80 kB
+../../dist/apps/web/assets/LocalReceiver-8nZncouT.js                          1.88 kB │ gzip:   0.94 kB
+../../dist/apps/web/assets/elm-vLlmbW-K.js                                    1.89 kB │ gzip:   0.82 kB
+../../dist/apps/web/assets/grid-image-BycHDSI6.js                             1.90 kB │ gzip:   1.11 kB
+../../dist/apps/web/assets/mathematica-DTrFuWx2.js                            1.92 kB │ gzip:   0.82 kB
+../../dist/apps/web/assets/dockerfile-BKs6k2Af.js                             1.95 kB │ gzip:   0.67 kB
+../../dist/apps/web/assets/turtle-B1tBg_DP.js                                 1.98 kB │ gzip:   0.90 kB
+../../dist/apps/web/assets/useResizeObserver-Bk9_JPQH.js                      1.98 kB │ gzip:   1.01 kB
+../../dist/apps/web/assets/useMouseEvent-ChqAoVP9.js                          1.99 kB │ gzip:   0.75 kB
+../../dist/apps/web/assets/ebnf-CDyGwa7X.js                                   1.99 kB │ gzip:   0.81 kB
+../../dist/apps/web/assets/smalltalk-CnHTOXQT.js                              2.01 kB │ gzip:   0.85 kB
+../../dist/apps/web/assets/dtd-DF_7sFjM.js                                    2.06 kB │ gzip:   0.87 kB
+../../dist/apps/web/assets/mumps-BT43cFF4.js                                  2.07 kB │ gzip:   0.98 kB
+../../dist/apps/web/assets/fcl-Kvtd6kyn.js                                    2.08 kB │ gzip:   0.95 kB
+../../dist/apps/web/assets/ntriples-BfvgReVJ.js                               2.10 kB │ gzip:   0.75 kB
+../../dist/apps/web/assets/move-7XgpXUy4.js                                   2.12 kB │ gzip:   0.69 kB
+../../dist/apps/web/assets/queue-utils-CYQ7faws.js                            2.12 kB │ gzip:   1.09 kB
+../../dist/apps/web/assets/yacas-BJ4BC0dw.js                                  2.15 kB │ gzip:   1.09 kB
+../../dist/apps/web/assets/crypto-service-BwvSkjD4.js                         2.21 kB │ gzip:   1.12 kB
+../../dist/apps/web/assets/workflow-storage-reader-BdF4h3Pm.js                2.21 kB │ gzip:   1.00 kB
+../../dist/apps/web/assets/canvas-image-tools-CD1NdDzD.js                     2.21 kB │ gzip:   1.43 kB
+../../dist/apps/web/assets/api-auth-error-event-D-KuDiwz.js                   2.22 kB │ gzip:   0.82 kB
+../../dist/apps/web/assets/index-BQTvq7wi.js                                  2.26 kB │ gzip:   1.15 kB
+../../dist/apps/web/assets/simple-mode-GW_nhZxv.js                            2.28 kB │ gzip:   1.09 kB
+../../dist/apps/web/assets/path-CbwjOpE9.js                                   2.28 kB │ gzip:   0.99 kB
+../../dist/apps/web/assets/index-BQuKLpva.js                                  2.29 kB │ gzip:   1.16 kB
+../../dist/apps/web/assets/apl-B4CMkyY2.js                                    2.30 kB │ gzip:   1.23 kB
+../../dist/apps/web/assets/pascal--L3eBynH.js                                 2.30 kB │ gzip:   1.19 kB
+../../dist/apps/web/assets/octave-Ck1zUtKM.js                                 2.31 kB │ gzip:   1.09 kB
+../../dist/apps/web/assets/video-analyze-B12sMtqm.js                          2.31 kB │ gzip:   1.15 kB
+../../dist/apps/web/assets/commonlisp-DBKNyK5s.js                             2.32 kB │ gzip:   1.10 kB
+../../dist/apps/web/assets/size-picker-B7CUFi_2.js                            2.34 kB │ gzip:   1.14 kB
+../../dist/apps/web/assets/tcl-DVfN8rqt.js                                    2.36 kB │ gzip:   1.23 kB
+../../dist/apps/web/assets/aes-gcm-BstW13yE.js                                2.38 kB │ gzip:   1.03 kB
+../../dist/apps/web/assets/index-DlcNNelW.js                                  2.45 kB │ gzip:   1.22 kB
+../../dist/apps/web/assets/pin-Ca7hOWas.js                                    2.49 kB │ gzip:   0.94 kB
+../../dist/apps/web/assets/Check-DiAuE1Ov.js                                  2.51 kB │ gzip:   1.24 kB
+../../dist/apps/web/assets/webidl-ZXfAyPTL.js                                 2.52 kB │ gzip:   1.26 kB
+../../dist/apps/web/assets/pig-CevX1Tat.js                                    2.53 kB │ gzip:   1.38 kB
+../../dist/apps/web/assets/puppet-DMA9R1ak.js                                 2.54 kB │ gzip:   1.20 kB
+../../dist/apps/web/assets/forth-Ffai-XNe.js                                  2.54 kB │ gzip:   1.33 kB
+../../dist/apps/web/assets/shell-CjFT_Tl9.js                                  2.57 kB │ gzip:   1.21 kB
+../../dist/apps/web/assets/index-BQYsduY_.js                                  2.62 kB │ gzip:   1.30 kB
+../../dist/apps/web/assets/ttd-dialog-submit-shortcut-Brdfyf-M.js             2.63 kB │ gzip:   1.18 kB
+../../dist/apps/web/assets/registry-BiLlC9zS.js                               2.63 kB │ gzip:   1.38 kB
+../../dist/apps/web/assets/velocity-D8B20fx6.js                               2.67 kB │ gzip:   1.11 kB
+../../dist/apps/web/assets/ppt-transitions-0jIqKfQJ.js                        2.75 kB │ gzip:   1.36 kB
+../../dist/apps/web/assets/tiddlywiki-DO-Gjzrf.js                             2.78 kB │ gzip:   1.07 kB
+../../dist/apps/web/assets/modelica-Dc1JOy9r.js                               2.79 kB │ gzip:   1.29 kB
+../../dist/apps/web/assets/video-DUTGTxQ7.js                                  2.82 kB │ gzip:   1.18 kB
+../../dist/apps/web/assets/video-generation-service-BT8f8QEU.js               2.85 kB │ gzip:   1.29 kB
+../../dist/apps/web/assets/lock-on-hwgX66XW.js                                2.85 kB │ gzip:   0.83 kB
+../../dist/apps/web/assets/DeferredMediaLibraryModal-nc9WbPPv.js              2.86 kB │ gzip:   1.30 kB
+../../dist/apps/web/assets/ai-analyze-BqnmPtnm.js                             2.88 kB │ gzip:   1.38 kB
+../../dist/apps/web/assets/oz-BzwKVEFT.js                                     2.90 kB │ gzip:   1.28 kB
+../../dist/apps/web/assets/r-B6wPVr8A.js                                      2.94 kB │ gzip:   1.36 kB
+../../dist/apps/web/assets/canvas-insertion-fDCPcRYK.js                       2.96 kB │ gzip:   1.69 kB
+../../dist/apps/web/assets/model-selection-CEC69gvT.js                        3.09 kB │ gzip:   1.07 kB
+../../dist/apps/web/assets/history-task-utils-DxcK77O1.js                     3.11 kB │ gzip:   1.44 kB
+../../dist/apps/web/assets/index-BHDOjOVy.js                                  3.11 kB │ gzip:   1.72 kB
+../../dist/apps/web/assets/token-service-WNUFw6Nk.js                          3.12 kB │ gzip:   1.22 kB
+../../dist/apps/web/assets/image-generation-service-CfKnEW6y.js               3.12 kB │ gzip:   1.40 kB
+../../dist/apps/web/assets/stex-C3f8Ysf7.js                                   3.12 kB │ gzip:   1.20 kB
+../../dist/apps/web/assets/tiki-DGYXhP31.js                                   3.25 kB │ gzip:   1.26 kB
+../../dist/apps/web/assets/BananaMediaInput-CGHVEE6s.js                       3.26 kB │ gzip:   1.77 kB
+../../dist/apps/web/assets/version-update-prompt-CDvHgBmA.js                  3.26 kB │ gzip:   1.65 kB
+../../dist/apps/web/assets/tool-parser-BpSPzEOV.js                            3.27 kB │ gzip:   1.34 kB
+../../dist/apps/web/assets/index-C06cnBEa.js                                  3.30 kB │ gzip:   1.57 kB
+../../dist/apps/web/assets/character-avatar-cache-service-C5b8izy7.js         3.30 kB │ gzip:   1.21 kB
+../../dist/apps/web/assets/vhdl-lSbBsy5d.js                                   3.35 kB │ gzip:   1.51 kB
+../../dist/apps/web/assets/lua-BgMRiT3U.js                                    3.40 kB │ gzip:   1.44 kB
+../../dist/apps/web/assets/_baseClone-nZumXXfN.js                             3.43 kB │ gzip:   1.45 kB
+../../dist/apps/web/assets/active-tasks-Cd4FbsqK.js                           3.46 kB │ gzip:   1.72 kB
+../../dist/apps/web/assets/arc-BOxbhhNY.js                                    3.46 kB │ gzip:   1.48 kB
+../../dist/apps/web/assets/chat-storage-service-DLZvDfoT.js                   3.46 kB │ gzip:   1.52 kB
+../../dist/apps/web/assets/asset-cleanup-DyQIHEtF.js                          3.47 kB │ gzip:   1.47 kB
+../../dist/apps/web/assets/tool-launch-service-DL8W_e-a.js                    3.50 kB │ gzip:   1.51 kB
+../../dist/apps/web/assets/mscgen-BA5vi2Kp.js                                 3.51 kB │ gzip:   0.98 kB
+../../dist/apps/web/assets/sparql-DkYu6x3z.js                                 3.55 kB │ gzip:   1.63 kB
+../../dist/apps/web/assets/cypher-C_CwsFkJ.js                                 3.56 kB │ gzip:   1.52 kB
+../../dist/apps/web/assets/d-pRatUO7H.js                                      3.72 kB │ gzip:   1.68 kB
+../../dist/apps/web/assets/index-_-odU-Fe.js                                  3.77 kB │ gzip:   2.10 kB
+../../dist/apps/web/assets/main-D_y_aKnp.js                                   3.79 kB │ gzip:   1.92 kB
+../../dist/apps/web/assets/photo-wall.types-CQ7VkAVG.js                       3.81 kB │ gzip:   1.78 kB
+../../dist/apps/web/assets/coffeescript-S37ZYGWr.js                           3.87 kB │ gzip:   1.69 kB
+../../dist/apps/web/assets/character-storage-service-6m6lZVWk.js              3.87 kB │ gzip:   1.47 kB
+../../dist/apps/web/assets/text-conversion-BW-3OIMu.js                        3.88 kB │ gzip:   2.16 kB
+../../dist/apps/web/assets/character-api-service-VZ-nMMlN.js                  3.89 kB │ gzip:   1.61 kB
+../../dist/apps/web/assets/vb-CmGdzxic.js                                     3.90 kB │ gzip:   1.79 kB
+../../dist/apps/web/assets/ContextMenu-Ig1rN5nQ.js                            3.91 kB │ gzip:   1.48 kB
+../../dist/apps/web/assets/suno-model-aliases-BVKiKnEu.js                     3.95 kB │ gzip:   1.22 kB
+../../dist/apps/web/assets/toolbox-service-BE5s81wf.js                        3.95 kB │ gzip:   1.57 kB
+../../dist/apps/web/assets/swift-BzpIVaGY.js                                  3.96 kB │ gzip:   1.79 kB
+../../dist/apps/web/assets/asn1-EdZsLKOL.js                                   3.98 kB │ gzip:   1.96 kB
+../../dist/apps/web/assets/index-C-hSmJyt.js                                  4.01 kB │ gzip:   1.98 kB
+../../dist/apps/web/assets/q-pXgVlZs6.js                                      4.03 kB │ gzip:   1.67 kB
+../../dist/apps/web/assets/link-popup-BM0e6uwR.js                             4.04 kB │ gzip:   1.74 kB
+../../dist/apps/web/assets/ttcn-cfg-B9xdYoR4.js                               4.05 kB │ gzip:   1.71 kB
+../../dist/apps/web/assets/dylan-DwRh75JA.js                                  4.05 kB │ gzip:   1.65 kB
+../../dist/apps/web/assets/livescript-BwQOo05w.js                             4.09 kB │ gzip:   1.64 kB
+../../dist/apps/web/assets/groovy-D9Dt4D0W.js                                 4.14 kB │ gzip:   1.77 kB
+../../dist/apps/web/assets/haskell-Cw1EW3IL.js                                4.17 kB │ gzip:   1.89 kB
+../../dist/apps/web/assets/AudioPlaylistTabs-CUswaDLd.js                      4.36 kB │ gzip:   1.57 kB
+../../dist/apps/web/assets/index-SJDklEZe.js                                  4.37 kB │ gzip:   2.38 kB
+../../dist/apps/web/assets/BaseDrawer-DYTMv3W0.js                             4.40 kB │ gzip:   1.85 kB
+../../dist/apps/web/assets/frame-duplicate-CTjgxt7h.js                        4.40 kB │ gzip:   2.01 kB
+../../dist/apps/web/assets/index-BSRbFmTG.js                                  4.41 kB │ gzip:   2.12 kB
+../../dist/apps/web/assets/canvas-search-BCxXDMC0.js                          4.43 kB │ gzip:   2.12 kB
+../../dist/apps/web/assets/VideoAnalyzer-BG9N_Bkd.js                          4.44 kB │ gzip:   1.95 kB
+../../dist/apps/web/assets/asterisk-B-8jnY81.js                               4.48 kB │ gzip:   1.78 kB
+../../dist/apps/web/assets/ProductAnnouncementModal-FfSNClt8.js               4.55 kB │ gzip:   2.04 kB
+../../dist/apps/web/assets/gas-Bneqetm1.js                                    4.57 kB │ gzip:   1.28 kB
+../../dist/apps/web/assets/fortran-DYz_wnZ1.js                                4.65 kB │ gzip:   2.01 kB
+../../dist/apps/web/assets/index-BreUp8cB.js                                  4.66 kB │ gzip:   2.06 kB
+../../dist/apps/web/assets/mllike-CXdrOF99.js                                 4.79 kB │ gzip:   1.53 kB
+../../dist/apps/web/assets/ttcn-CfJYG6tj.js                                   4.80 kB │ gzip:   2.13 kB
+../../dist/apps/web/assets/index-DbBwe5Bp.js                                  4.84 kB │ gzip:   1.89 kB
+../../dist/apps/web/assets/index-MMTFdbLc.js                                  4.89 kB │ gzip:   1.94 kB
+../../dist/apps/web/assets/forwardRefWithStatics-BkIR1RGD.js                  4.90 kB │ gzip:   1.99 kB
+../../dist/apps/web/assets/index-DCCWXwL7.js                                  4.90 kB │ gzip:   2.29 kB
+../../dist/apps/web/assets/image-task-prefill-BuOjRK_x.js                     5.00 kB │ gzip:   2.33 kB
+../../dist/apps/web/assets/use-runtime-models-zMFoDAeH.js                     5.05 kB │ gzip:   1.98 kB
+../../dist/apps/web/assets/ecl-Cabwm37j.js                                    5.13 kB │ gzip:   2.31 kB
+../../dist/apps/web/assets/video-merge-webcodecs-DKQ_3NpL.js                  5.13 kB │ gzip:   2.52 kB
+../../dist/apps/web/assets/crystal-SjHAIU92.js                                5.13 kB │ gzip:   2.07 kB
+../../dist/apps/web/assets/ruby-B2Rjki9n.js                                   5.16 kB │ gzip:   2.15 kB
+../../dist/apps/web/assets/SunoV2ResultDetails-B46NZZ_9.js                    5.17 kB │ gzip:   1.71 kB
+../../dist/apps/web/assets/index-CQPXyn-D.js                                  5.34 kB │ gzip:   2.85 kB
+../../dist/apps/web/assets/julia-DuME0IfC.js                                  5.39 kB │ gzip:   2.14 kB
+../../dist/apps/web/assets/image-size-quality-resolver-De_iWBzZ.js            5.45 kB │ gzip:   2.16 kB
+../../dist/apps/web/assets/xlsx-image-export-qHAE5iRr.js                      5.65 kB │ gzip:   2.54 kB
+../../dist/apps/web/assets/index-BccdDodQ.js                                  5.74 kB │ gzip:   3.03 kB
+../../dist/apps/web/assets/index-BPYf7l8j.js                                  5.77 kB │ gzip:   3.05 kB
+../../dist/apps/web/assets/Seedream55LayerDialog-B6U5hsgA.js                  5.77 kB │ gzip:   3.03 kB
+../../dist/apps/web/assets/index-CO7XDGFM.js                                  5.79 kB │ gzip:   3.07 kB
+../../dist/apps/web/assets/vbscript-BuJXcnF6.js                               5.82 kB │ gzip:   2.57 kB
+../../dist/apps/web/assets/cross-tab-coordinator-D9zEnghO.js                  5.85 kB │ gzip:   2.05 kB
+../../dist/apps/web/assets/long-video-2Z5RiLno.js                             5.88 kB │ gzip:   3.03 kB
+../../dist/apps/web/assets/index-Bl9OxFA2.js                                  5.88 kB │ gzip:   2.51 kB
+../../dist/apps/web/assets/mirc-CjQqDB4T.js                                   5.92 kB │ gzip:   2.68 kB
+../../dist/apps/web/assets/stateDiagram-v2-d93cdb3a-BN0F1Hd7.js               5.95 kB │ gzip:   2.85 kB
+../../dist/apps/web/assets/ppt-explainer-video-ByzlLj5_.js                    5.96 kB │ gzip:   2.95 kB
+../../dist/apps/web/assets/index-DcRyueLw.js                                  6.02 kB │ gzip:   3.25 kB
+../../dist/apps/web/assets/MermaidRenderer-DYcSlBQw.js                        6.02 kB │ gzip:   2.83 kB
+../../dist/apps/web/assets/ToolWinBoxManager-ecQWc6IO.js                      6.07 kB │ gzip:   2.80 kB
+../../dist/apps/web/assets/classDiagram-v2-f2320105-D8S-YnWj.js               6.10 kB │ gzip:   2.74 kB
+../../dist/apps/web/assets/cobol-CWcv1MsR.js                                  6.20 kB │ gzip:   2.96 kB
+../../dist/apps/web/assets/web-vitals-DcvjKPr-.js                             6.29 kB │ gzip:   2.55 kB
+../../dist/apps/web/assets/scheme-C41bIUwD.js                                 6.37 kB │ gzip:   2.39 kB
+../../dist/apps/web/assets/skills-B88akzI-.js                                 6.40 kB │ gzip:   3.21 kB
+../../dist/apps/web/assets/index-Cpy0XhS0.js                                  6.43 kB │ gzip:   3.29 kB
+../../dist/apps/web/assets/local-image-drag-drop-DrXUXvem.js                  6.44 kB │ gzip:   2.43 kB
+../../dist/apps/web/assets/python-BuPzkPfP.js                                 6.48 kB │ gzip:   2.73 kB
+../../dist/apps/web/assets/xquery-DzFWVndE.js                                 6.62 kB │ gzip:   2.56 kB
+../../dist/apps/web/assets/index-DHX0Qb4F.js                                  6.64 kB │ gzip:   3.28 kB
+../../dist/apps/web/assets/pug-DeIclll2.js                                    6.67 kB │ gzip:   1.94 kB
+../../dist/apps/web/assets/task-sync-CNp3fl4o.js                              6.68 kB │ gzip:   2.62 kB
+../../dist/apps/web/assets/textile-CnDTJFAw.js                                6.80 kB │ gzip:   2.44 kB
+../../dist/apps/web/assets/nsis-LdVXkNf5.js                                   6.81 kB │ gzip:   2.99 kB
+../../dist/apps/web/assets/index-DevWylXX.js                                  7.12 kB │ gzip:   2.35 kB
+../../dist/apps/web/assets/ModelSelector-D6su4sSs.js                          7.16 kB │ gzip:   3.04 kB
+../../dist/apps/web/assets/index-CMUAbZz1.js                                  7.17 kB │ gzip:   3.24 kB
+../../dist/apps/web/assets/PerformancePanel-Pgrc3N9e.js                       7.31 kB │ gzip:   3.14 kB
+../../dist/apps/web/assets/nginx-DdIZxoE0.js                                  7.34 kB │ gzip:   2.72 kB
+../../dist/apps/web/assets/index-DtyLp18u.js                                  7.41 kB │ gzip:   3.50 kB
+../../dist/apps/web/assets/powershell-CFHJl5sT.js                             7.77 kB │ gzip:   3.33 kB
+../../dist/apps/web/assets/haxe-H-WmDvRZ.js                                   7.89 kB │ gzip:   2.95 kB
+../../dist/apps/web/assets/prompt-history-service-BPjpkcte.js                 7.95 kB │ gzip:   3.05 kB
+../../dist/apps/web/assets/AudioTrackList-BE-Kw2g4.js                         7.96 kB │ gzip:   3.06 kB
+../../dist/apps/web/assets/erlang-BNw1qcRV.js                                 8.10 kB │ gzip:   2.89 kB
+../../dist/apps/web/assets/KnowledgeNoteContextSelector-CeWSP_lm.js           8.16 kB │ gzip:   3.06 kB
+../../dist/apps/web/assets/verilog-C6RDOZhf.js                                8.24 kB │ gzip:   3.52 kB
+../../dist/apps/web/assets/photo-wall-splitter-bzWkRb55.js                    8.38 kB │ gzip:   3.56 kB
+../../dist/apps/web/assets/font-manager-service-B4wcc7Ou.js                   8.50 kB │ gzip:   2.71 kB
+../../dist/apps/web/assets/graph-ZZNnVAJr.js                                  8.52 kB │ gzip:   3.01 kB
+../../dist/apps/web/assets/creation-service-DCeY625k.js                       8.53 kB │ gzip:   3.66 kB
+../../dist/apps/web/assets/mermaid-to-drawnix-C_ZdZRlB.js                     8.63 kB │ gzip:   3.63 kB
+../../dist/apps/web/assets/canvas-image-tools-dialog-CHiakNBG.js              8.73 kB │ gzip:   4.00 kB
+../../dist/apps/web/assets/infoDiagram-f8f76790-HIS9HVyE.js                   8.78 kB │ gzip:   3.34 kB
+../../dist/apps/web/assets/index-CYaKTSqq.js                                  9.07 kB │ gzip:   4.21 kB
+../../dist/apps/web/assets/GitHubSyncContext-CSipFIXP.js                      9.12 kB │ gzip:   3.10 kB
+../../dist/apps/web/assets/download-utils-uLnnb_6b.js                         9.17 kB │ gzip:   3.77 kB
+../../dist/apps/web/assets/sas-B4kiWyti.js                                    9.33 kB │ gzip:   4.11 kB
+../../dist/apps/web/assets/image-generation-BAZsp4fZ.js                       9.38 kB │ gzip:   4.44 kB
+../../dist/apps/web/assets/ai-generation-preferences-service-BzvfD_PP.js      9.51 kB │ gzip:   3.27 kB
+../../dist/apps/web/assets/usePromptHistory-2aJvzXkY.js                       9.66 kB │ gzip:   5.39 kB
+../../dist/apps/web/assets/perl-CdXCOZ3F.js                                   9.75 kB │ gzip:   3.46 kB
+../../dist/apps/web/assets/kb-search-engine-BN2dpaqC.js                       9.78 kB │ gzip:   3.96 kB
+../../dist/apps/web/assets/sharded-media-sync-adapter-z3l3Y0Di.js             9.82 kB │ gzip:   3.41 kB
+../../dist/apps/web/assets/prompt-optimization-service-D42FQ_vG.js            9.88 kB │ gzip:   4.68 kB
+../../dist/apps/web/assets/quick-creation-toolbar-C3cpGgug.js                 9.95 kB │ gzip:   4.31 kB
+../../dist/apps/web/assets/kb-import-export-service-CxzaIG-x.js              10.10 kB │ gzip:   3.96 kB
+../../dist/apps/web/assets/image-C6qJGUGl.js                                 10.11 kB │ gzip:   3.93 kB
+../../dist/apps/web/assets/styles-c10674c1-Bx27QKpX.js                       10.11 kB │ gzip:   3.72 kB
+../../dist/apps/web/assets/gherkin-heZmZLOM.js                               10.16 kB │ gzip:   5.09 kB
+../../dist/apps/web/assets/markdown-to-drawnix-BAjJxUQp.js                   10.17 kB │ gzip:   4.99 kB
+../../dist/apps/web/assets/classDiagram-70f12bd4-BlwcTJIc.js                 10.30 kB │ gzip:   3.40 kB
+../../dist/apps/web/assets/linear-BPjSr4oE.js                                10.35 kB │ gzip:   4.31 kB
+../../dist/apps/web/assets/index-B-7dmm9U.js                                 10.36 kB │ gzip:   3.54 kB
+../../dist/apps/web/assets/clojure-BMjYHr_A.js                               10.82 kB │ gzip:   3.99 kB
+../../dist/apps/web/assets/index-DNTiohmM.js                                 10.90 kB │ gzip:   3.25 kB
+../../dist/apps/web/assets/stateDiagram-587899a1-_J1IA_kN.js                 11.18 kB │ gzip:   4.04 kB
+../../dist/apps/web/assets/ppt-generation-55nBHf11.js                        11.21 kB │ gzip:   5.27 kB
+../../dist/apps/web/assets/asset-storage-service-DgRRFx6v.js                 11.27 kB │ gzip:   4.37 kB
+../../dist/apps/web/assets/UnifiedColorPicker-BthXFJWO.js                    11.50 kB │ gzip:   4.14 kB
+../../dist/apps/web/assets/idl-BEugSyMb.js                                   11.63 kB │ gzip:   4.52 kB
+../../dist/apps/web/assets/target-bound-taskbar-state-B1_LexQm.js            11.77 kB │ gzip:   4.94 kB
+../../dist/apps/web/assets/ResizableDivider-B5N0jMVf.js                      11.93 kB │ gzip:   4.48 kB
+../../dist/apps/web/assets/index-3862675e-BuVmx-ib.js                        12.03 kB │ gzip:   4.15 kB
+../../dist/apps/web/assets/command-palette-DCVa0RB2.js                       12.38 kB │ gzip:   4.59 kB
+../../dist/apps/web/assets/WinBoxWindow-DuVBivDX.js                          12.61 kB │ gzip:   4.67 kB
+../../dist/apps/web/assets/FrameSlideshow-CP6ERXqb.js                        12.64 kB │ gzip:   4.45 kB
+../../dist/apps/web/assets/ParametersDropdown-CuQwmwgh.js                    12.94 kB │ gzip:   5.06 kB
+../../dist/apps/web/assets/index-Dlcmmreg.js                                 13.00 kB │ gzip:   4.40 kB
+../../dist/apps/web/assets/DrawnixDeferredFeatures-CfEwc_a6.js               13.07 kB │ gzip:   4.74 kB
+../../dist/apps/web/assets/index-B7vVbxuk.js                                 13.61 kB │ gzip:   4.95 kB
+../../dist/apps/web/assets/index-D9-pXN55.js                                 13.64 kB │ gzip:   4.58 kB
+../../dist/apps/web/assets/model-pricing-service-D83wt0ji.js                 13.87 kB │ gzip:   4.95 kB
+../../dist/apps/web/assets/LocalDataClearDialog-DWfnrpki.js                  14.40 kB │ gzip:   6.00 kB
+../../dist/apps/web/assets/video-generation-CHvYTghh.js                      14.49 kB │ gzip:   6.13 kB
+../../dist/apps/web/assets/image-generation-recipe-B3YD_Iwr.js               14.70 kB │ gzip:   5.93 kB
+../../dist/apps/web/assets/index-CkiHar8X.js                                 15.11 kB │ gzip:   4.90 kB
+../../dist/apps/web/assets/pieDiagram-8a3498a8-h_jjkzy5.js                   15.20 kB │ gzip:   5.73 kB
+../../dist/apps/web/assets/winbox.bundle.min-CoRPjCs5.js                     15.53 kB │ gzip:   5.91 kB
+../../dist/apps/web/assets/canvas-insertion-CxJLvwCt.js                      15.83 kB │ gzip:   5.74 kB
+../../dist/apps/web/assets/index-lQUU0kJk.js                                 16.71 kB │ gzip:   7.44 kB
+../../dist/apps/web/assets/shard-sync-service-CmUgVhew.js                    16.72 kB │ gzip:   5.12 kB
+../../dist/apps/web/assets/javascript-iXu5QeM3.js                            17.08 kB │ gzip:   5.75 kB
+../../dist/apps/web/assets/image-splitter-DU81-C6S.js                        17.31 kB │ gzip:   6.44 kB
+../../dist/apps/web/assets/legacy-canvas-recovery-Ck0O6GQk.js                17.36 kB │ gzip:   7.47 kB
+../../dist/apps/web/assets/agent-executor-B9AsaNnT.js                        17.46 kB │ gzip:   7.28 kB
+../../dist/apps/web/assets/index-DqKYb6zA.js                                 17.69 kB │ gzip:   6.42 kB
+../../dist/apps/web/assets/index-ITDU8HFK.js                                 17.76 kB │ gzip:   6.30 kB
+../../dist/apps/web/assets/index-Q8l__lBp.js                                 18.80 kB │ gzip:   7.80 kB
+../../dist/apps/web/assets/PromptHistoryTool-B_XvJ3ym.js                     19.09 kB │ gzip:   6.33 kB
+../../dist/apps/web/assets/index-MAcd8v4J.js                                 20.09 kB │ gzip:   7.64 kB
+../../dist/apps/web/assets/index-BWmGHl-y.js                                 20.32 kB │ gzip:   9.29 kB
+../../dist/apps/web/assets/PromptOptimizeDialog-DOq5ryiX.js                  20.91 kB │ gzip:   6.78 kB
+../../dist/apps/web/assets/sankeyDiagram-04a897e0-BozpeIlh.js                21.41 kB │ gzip:   7.81 kB
+../../dist/apps/web/assets/tuzi-session-provider-sync-DFhw6ovr.js            21.74 kB │ gzip:   8.22 kB
+../../dist/apps/web/assets/UnifiedMediaViewer-BU5eDlhn.js                    21.77 kB │ gzip:   7.22 kB
+../../dist/apps/web/assets/journeyDiagram-49397b02-BWnlmGiF.js               21.85 kB │ gzip:   7.72 kB
+../../dist/apps/web/assets/media-sync-service-DZrRChRv.js                    22.16 kB │ gzip:   8.10 kB
+../../dist/apps/web/assets/clike-B9uivgTg.js                                 22.30 kB │ gzip:   7.86 kB
+../../dist/apps/web/assets/CanvasAudioPlayer-CZCz4wTN.js                     22.47 kB │ gzip:   7.48 kB
+../../dist/apps/web/assets/purify.es-B9ZVCkUG.js                             22.64 kB │ gzip:   8.75 kB
+../../dist/apps/web/assets/flowDiagram-66a62f08-B4hsnWFu.js                  22.74 kB │ gzip:   7.66 kB
+../../dist/apps/web/assets/index-CaP-TTSc.js                                 22.79 kB │ gzip:   7.55 kB
+../../dist/apps/web/assets/timeline-definition-85554ec2-DTVOWC3E.js          22.81 kB │ gzip:   8.00 kB
+../../dist/apps/web/assets/index-DBCiuao9.js                                 23.02 kB │ gzip:   8.24 kB
+../../dist/apps/web/assets/index-cj0bosSH.js                                 23.69 kB │ gzip:  11.17 kB
+../../dist/apps/web/assets/ModelDropdown-DoDaz89R.js                         23.70 kB │ gzip:   9.03 kB
+../../dist/apps/web/assets/index-BXo4A_Uu.js                                 23.83 kB │ gzip:   8.57 kB
+../../dist/apps/web/assets/index-Dd_IVh-s.js                                 24.93 kB │ gzip:  11.20 kB
+../../dist/apps/web/assets/requirementDiagram-deff3bca-BpEVVUBB.js           25.69 kB │ gzip:   9.01 kB
+../../dist/apps/web/assets/stylus-B533Al4x.js                                25.80 kB │ gzip:   8.60 kB
+../../dist/apps/web/assets/index-CEK1kjBx.js                                 26.39 kB │ gzip:   8.82 kB
+../../dist/apps/web/assets/styles-6aaf32cf-C6Dvq3Ee.js                       26.44 kB │ gzip:   8.46 kB
+../../dist/apps/web/assets/workflow-generation-utils-CChE-Fsi.js             26.89 kB │ gzip:  11.25 kB
+../../dist/apps/web/assets/index-qZLwDstb.js                                 27.07 kB │ gzip:  12.23 kB
+../../dist/apps/web/assets/css-BnMrqG3P.js                                   27.13 kB │ gzip:   8.47 kB
+../../dist/apps/web/assets/seedream-flash-adapter-QidOKpcx.js                27.43 kB │ gzip:  10.50 kB
+../../dist/apps/web/assets/layout-bxsov4FO.js                                27.90 kB │ gzip:  10.14 kB
+../../dist/apps/web/assets/index-CBqZhFZk.js                                 28.49 kB │ gzip:  10.00 kB
+../../dist/apps/web/assets/quadrantDiagram-120e2f19--YyIRcH3.js              29.61 kB │ gzip:   8.43 kB
+../../dist/apps/web/assets/ChatMessagesArea-8SSCEuxm.js                      29.67 kB │ gzip:   9.69 kB
+../../dist/apps/web/assets/index-DT46jsvp.js                                 29.84 kB │ gzip:  13.40 kB
+../../dist/apps/web/assets/UnifiedMediaViewer-Cmx6HHI4.js                    31.03 kB │ gzip:  10.12 kB
+../../dist/apps/web/assets/erDiagram-9861fffd-Czuy4QC2.js                    31.87 kB │ gzip:  10.54 kB
+../../dist/apps/web/assets/ModelBenchmarkWorkbench-QlskSRj0.js               32.48 kB │ gzip:  10.94 kB
+../../dist/apps/web/assets/index-DULuXC-8.js                                 32.70 kB │ gzip:  13.48 kB
+../../dist/apps/web/assets/workflow-submission-service-BPJLzV3j.js           32.95 kB │ gzip:   9.55 kB
+../../dist/apps/web/assets/edges-e0da2a9e-BcB2Oer7.js                        34.38 kB │ gzip:   8.91 kB
+../../dist/apps/web/assets/index-DN4JnE0_.js                                 34.79 kB │ gzip:  14.51 kB
+../../dist/apps/web/assets/index-B6LnBAj8.js                                 36.33 kB │ gzip:  14.90 kB
+../../dist/apps/web/assets/sql-D0XecflT.js                                   37.05 kB │ gzip:  10.94 kB
+../../dist/apps/web/assets/dep-fb848d5e-DOrDyuvG.js                          37.47 kB │ gzip:  14.94 kB
+../../dist/apps/web/assets/xychartDiagram-e933f94c-Dk7eaX0W.js               37.49 kB │ gzip:  10.52 kB
+../../dist/apps/web/assets/styles-9a916d00-CPyutv-W.js                       37.87 kB │ gzip:  12.59 kB
+../../dist/apps/web/assets/blockDiagram-38ab4fdb-DO3NCaD3.js                 38.69 kB │ gzip:  12.46 kB
+../../dist/apps/web/assets/viewer.esm-doIb6mef.js                            38.70 kB │ gzip:  12.17 kB
+../../dist/apps/web/assets/gitGraphDiagram-72cf32ee-C-AzNiyF.js              38.93 kB │ gzip:  11.67 kB
+../../dist/apps/web/assets/ImageEditorCore-MfaUomqA.js                       40.24 kB │ gzip:  12.01 kB
+../../dist/apps/web/assets/fallback-utils-oUYIkz2E.js                        41.11 kB │ gzip:  14.89 kB
+../../dist/apps/web/assets/useWorkflowSubmission-DhihPuVq.js                 41.24 kB │ gzip:  13.58 kB
+../../dist/apps/web/assets/runtime-model-discovery-kCQHlG-2.js               42.76 kB │ gzip:  13.71 kB
+../../dist/apps/web/assets/automatic-BJBUtJbW.js                             43.64 kB │ gzip:  15.84 kB
+../../dist/apps/web/assets/factory-CQHjzTbt.js                               44.30 kB │ gzip:  14.56 kB
+../../dist/apps/web/assets/index-twAal41y.js                                 44.74 kB │ gzip:  18.60 kB
+../../dist/apps/web/assets/useCharacters-CE1dvXrJ.js                         44.99 kB │ gzip:  13.96 kB
+../../dist/apps/web/assets/audio-playlist-chip-Bb5WhE-M.js                   45.13 kB │ gzip:  18.07 kB
+../../dist/apps/web/assets/index-C65i-NMe.js                                 46.51 kB │ gzip:  14.74 kB
+../../dist/apps/web/assets/flowDb-956e92f1-CJJlEAjO.js                       46.78 kB │ gzip:  15.29 kB
+../../dist/apps/web/assets/DeferredSyncSettings-Ba2zbNvB.js                  47.23 kB │ gzip:  13.70 kB
+../../dist/apps/web/assets/index-BdFTGUq-.js                                 48.16 kB │ gzip:  17.22 kB
+../../dist/apps/web/assets/index-805EPDem.js                                 49.11 kB │ gzip:  21.00 kB
+../../dist/apps/web/assets/backup-restore-dialog-BuFbmERm.js                 53.91 kB │ gzip:  16.92 kB
+../../dist/apps/web/assets/MusicAnalyzer--q5yCgsK.js                         59.35 kB │ gzip:  18.46 kB
+../../dist/apps/web/assets/createText-2e5e7dd3-D_g1NAvy.js                   60.08 kB │ gzip:  17.82 kB
+../../dist/apps/web/assets/ganttDiagram-c361ad54-B52nF13c.js                 60.52 kB │ gzip:  20.60 kB
+../../dist/apps/web/assets/TaskQueuePanel-DwyE6WLJ.js                        61.43 kB │ gzip:  20.06 kB
+../../dist/apps/web/assets/registry-DVoPK219.js                              64.57 kB │ gzip:  14.85 kB
+../../dist/apps/web/assets/ai-input-bar-DqD7yDfs.js                          65.14 kB │ gzip:  23.59 kB
+../../dist/apps/web/assets/xlsx-embedded-images-BPENEeMU.js                  66.78 kB │ gzip:  23.04 kB
+../../dist/apps/web/assets/c4Diagram-3d4e48cf-z7jihwdm.js                    68.61 kB │ gzip:  19.27 kB
+../../dist/apps/web/assets/index-CS90yTjZ.js                                 70.06 kB │ gzip:  20.66 kB
+../../dist/apps/web/assets/batch-image-generation-B9AW20fM.js                70.69 kB │ gzip:  23.78 kB
+../../dist/apps/web/assets/MediaLibraryModal-DaiLNEhc.js                     73.56 kB │ gzip:  23.07 kB
+../../dist/apps/web/assets/ToolboxDrawer-JzEB5BsB.js                         74.28 kB │ gzip:  24.23 kB
+../../dist/apps/web/assets/index-pBoZmUWy.js                                 74.82 kB │ gzip:  27.66 kB
+../../dist/apps/web/assets/VideoAnalyzer-DElNIXr-.js                         80.79 kB │ gzip:  25.74 kB
+../../dist/apps/web/assets/sync-engine-D_cafykm.js                           82.26 kB │ gzip:  20.35 kB
+../../dist/apps/web/assets/sequenceDiagram-704730f1-DiVxK8dJ.js              84.30 kB │ gzip:  24.31 kB
+../../dist/apps/web/assets/MVCreator-CiTLbm3F.js                             84.89 kB │ gzip:  28.50 kB
+../../dist/apps/web/assets/ttd-dialog-Di9rPcTM.js                            85.96 kB │ gzip:  28.24 kB
+../../dist/apps/web/assets/ComicCreator-DqMOycEs.js                          86.21 kB │ gzip:  30.64 kB
+../../dist/apps/web/assets/index-6qnotZAo.js                                 90.98 kB │ gzip:  36.40 kB
+../../dist/apps/web/assets/orchestrator-D9wOZczd.js                          95.13 kB │ gzip:  31.63 kB
+../../dist/apps/web/assets/jszip.min-BzwVogOE.js                             97.33 kB │ gzip:  30.20 kB
+../../dist/apps/web/assets/DrawnixDeferredRuntime-CO7Qgaih.js                99.75 kB │ gzip:  31.56 kB
+../../dist/apps/web/assets/clipper-CF2E0UUH.js                               99.82 kB │ gzip:  26.03 kB
+../../dist/apps/web/assets/index-iti8k-gC.js                                101.87 kB │ gzip:  30.26 kB
+../../dist/apps/web/assets/plait-core-BpRKaSjd.js                           102.40 kB │ gzip:  35.02 kB
+../../dist/apps/web/assets/index-ByGjk4W6.js                                104.56 kB │ gzip:  35.57 kB
+../../dist/apps/web/assets/ChatDrawer-DRCxymtJ.js                           121.71 kB │ gzip:  44.05 kB
+../../dist/apps/web/assets/ProjectDrawer-Cl9_2GXI.js                        135.11 kB │ gzip:  41.60 kB
+../../dist/apps/web/assets/settings-dialog-ufR437NQ.js                      140.41 kB │ gzip:  41.18 kB
+../../dist/apps/web/assets/canvas-board-ref-BpmW05pn.js                     150.85 kB │ gzip:  54.85 kB
+../../dist/apps/web/assets/index-fPqYvWDM.js                                151.14 kB │ gzip:  46.80 kB
+../../dist/apps/web/assets/index.es-_OKMPggy.js                             160.82 kB │ gzip:  54.19 kB
+../../dist/apps/web/assets/popup-toolbar-KVE0pKiY.js                        187.42 kB │ gzip:  58.89 kB
+../../dist/apps/web/assets/DeferredAIInputBar-zkWONnoS.js                   196.51 kB │ gzip:  68.51 kB
+../../dist/apps/web/assets/html2canvas.esm-QH1iLAAe.js                      202.38 kB │ gzip:  48.04 kB
+../../dist/apps/web/assets/size-ratio-C2Y7K-rh.js                           204.54 kB │ gzip:  69.86 kB
+../../dist/apps/web/assets/mermaid.core-BNJDyM0E.js                         246.93 kB │ gzip:  68.22 kB
+../../dist/apps/web/assets/sha256-DKFKQbVz.js                               264.32 kB │ gzip:  64.29 kB
+../../dist/apps/web/assets/katex-Cu_Erd72.js                                265.43 kB │ gzip:  77.51 kB
+../../dist/apps/web/assets/pptxgen.es-B8qWfS-V.js                           275.46 kB │ gzip:  96.46 kB
+../../dist/apps/web/assets/asset.types-BYZYfPGU.js                          289.76 kB │ gzip:  80.03 kB
+../../dist/apps/web/assets/task-queue-service-D3ovMX8X.js                   360.60 kB │ gzip: 114.44 kB
+../../dist/apps/web/assets/bootstrap-gOV5X_sq.js                            375.95 kB │ gzip: 113.93 kB
+../../dist/apps/web/assets/jspdf.es.min-BviwEYNB.js                         393.42 kB │ gzip: 130.38 kB
+../../dist/apps/web/assets/xlsx-CkFp8p6R.js                                 429.53 kB │ gzip: 143.08 kB
+../../dist/apps/web/assets/mindmap-definition-fc14e90a-C3GqY3X0.js          542.83 kB │ gzip: 169.99 kB
+../../dist/apps/web/assets/external-skills-bundle-BcV6ATYi.js               583.88 kB │ gzip: 170.52 kB
+../../dist/apps/web/assets/canvas-7nKBKN6-.js                               645.39 kB │ gzip: 201.32 kB
+../../dist/apps/web/assets/KnowledgeBaseContent-QHcLib-8.js               1,118.47 kB │ gzip: 352.27 kB
+../../dist/apps/web/assets/flowchart-elk-definition-4a651766-DCP6OnyE.js  1,451.93 kB │ gzip: 444.25 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 39.79s
+[EntryAssets] Deferred 2 entry asset tag(s) to body end
+[Precache] Generated manifest with 9 files
+[IdlePrefetch] Generated idle-prefetch-manifest.json

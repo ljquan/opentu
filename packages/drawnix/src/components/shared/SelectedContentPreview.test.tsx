@@ -59,6 +59,9 @@ describe('selected content previews', () => {
   });
 
   it('两图独立加载，失败后重试只恢复对应图片且不提交表单', async () => {
+    readCache.mockImplementation(async (url) =>
+      url === items[1].url ? new Blob(['second image']) : null
+    );
     const submit = vi.fn((event: React.FormEvent) => event.preventDefault());
     render(
       <form onSubmit={submit}>
@@ -71,6 +74,7 @@ describe('selected content previews', () => {
     ).toBeTruthy();
     expect(screen.getByAltText('图片一').style.visibility).toBe('hidden');
     const second = screen.getByAltText('图片二');
+    expect(second.getAttribute('src')).toBe('blob:preview');
     fireEvent.load(second);
     expect(second.style.visibility).toBe('visible');
     await act(() => vi.advanceTimersByTimeAsync(20_000));
@@ -103,9 +107,9 @@ describe('selected content previews', () => {
     await act(async () => {
       resolveOld(new Blob(['old']));
     });
-    expect(screen.getByAltText('图片二').getAttribute('src')).toBe(
-      items[1].url
-    );
+    // No controller can serve this virtual path while its Blob is missing.
+    expect(screen.getByAltText('图片二').getAttribute('src')).toBeNull();
+    expect(readCache).toHaveBeenCalledWith(items[1].url);
     expect(screen.queryByAltText('图片一')).toBeNull();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:preview');
     await act(() => vi.advanceTimersByTimeAsync(20_000));
@@ -120,6 +124,7 @@ describe('selected content previews', () => {
   });
 
   it('蒙版与原图独立加载，悬停预览不新增无法点击的重试按钮', async () => {
+    readCache.mockResolvedValue(new Blob(['original image']));
     render(
       <SelectedContentPreview
         items={[{ ...items[0], maskImage: 'data:image/png;base64,bad' }]}
@@ -127,6 +132,7 @@ describe('selected content previews', () => {
       />
     );
     await act(async () => undefined);
+    expect(screen.getByAltText('图片一').getAttribute('src')).toBe('blob:preview');
     fireEvent.load(screen.getByAltText('图片一'));
     fireEvent.error(screen.getByAltText('图片一 mask'));
     expect(
@@ -139,7 +145,7 @@ describe('selected content previews', () => {
       .getByAltText('图片一')
       .closest('.selected-content-preview__item');
     if (!item) throw new Error('Missing preview item');
-    fireEvent.mouseEnter(item);
+    await act(async () => { fireEvent.mouseEnter(item); });
     fireEvent.error(screen.getByAltText('Preview mask'));
     expect(
       screen.queryByRole('button', { name: /Retry: Preview mask/ })

@@ -2,6 +2,7 @@ import { NANO_BANANA_3_MODEL_ID } from '../../constants/nano-banana';
 import { getBananaProvider } from './nano-banana-provider';
 import { isWanImageModel, WAN_IMAGE_REQUEST_SCHEMA } from '../../constants/wan-image';
 import { isTuziCompatibleBaseUrl } from './tuzi-api-endpoints';
+import { resolveDomesticTuziBaseUrl } from './domestic-model-routing';
 import {
   SEEDREAM_FLASH_MODEL_ID,
   SEEDREAM_FLASH_PATH,
@@ -95,13 +96,14 @@ function normalizeRequiredProtocols(
 }
 
 function buildProviderContext(
-  profile: ProviderProfileSnapshot
+  profile: ProviderProfileSnapshot,
+  modelId: string
 ): ResolvedProviderContext {
   return {
     profileId: profile.id,
     profileName: profile.name,
     providerType: profile.providerType,
-    baseUrl: profile.baseUrl,
+    baseUrl: resolveDomesticTuziBaseUrl(profile.baseUrl, modelId),
     apiKey: profile.apiKey,
     authType: profile.authType,
     extraHeaders: profile.extraHeaders,
@@ -246,7 +248,7 @@ export class InvocationPlanner {
     }
 
     return {
-      provider: buildProviderContext(profile),
+      provider: buildProviderContext(profile, targetModelRef.modelId),
       modelRef: targetModelRef,
       binding,
     };

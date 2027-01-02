@@ -1,0 +1,41 @@
+{
+  "checked_at": "2027-01-02T06:57:54.928950+00:00",
+  "prs": [
+    {
+      "headRefName": "fix/tuzi-gallery-session-refresh",
+      "headRefOid": "c2b0b8d171aa1e598b2fb4fa5a143c97b46b2327",
+      "mergedAt": null,
+      "number": 368,
+      "state": "OPEN",
+      "title": "fix(gallery): 修复嵌入画布案例会话刷新",
+      "url": "https://github.com/ljquan/opentu/pull/368"
+    },
+    {
+      "headRefName": "codex/develop-latest-20261230",
+      "headRefOid": "2173e83529025096253974ff1d6a1a6ba2ffe0fb",
+      "mergedAt": null,
+      "number": 369,
+      "state": "OPEN",
+      "title": "feat(canvas): 接入网关报价并展示图片视频预估费用",
+      "url": "https://github.com/ljquan/opentu/pull/369"
+    },
+    {
+      "headRefName": "codex/refine-canvas-chat-experience",
+      "headRefOid": "a987752f84e764924da0f309346482635f73d3af",
+      "mergedAt": null,
+      "number": 370,
+      "state": "OPEN",
+      "title": "feat: refine canvas creation chat experience",
+      "url": "https://github.com/ljquan/opentu/pull/370"
+    },
+    {
+      "headRefName": "codex/develop-worktree-latest",
+      "headRefOid": "5c2512fc78786b37e181148e57cdf4c39d3e434b",
+      "mergedAt": null,
+      "number": 371,
+      "state": "OPEN",
+      "title": "feat: route domestic models through Tuzi acceleration",
+      "url": "https://github.com/ljquan/opentu/pull/371"
+    }
+  ]
+}

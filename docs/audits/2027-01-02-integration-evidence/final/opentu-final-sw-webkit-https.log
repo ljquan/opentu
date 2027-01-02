@@ -1,0 +1,48 @@
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+[2m[WebServer] [22m(node:79684) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:79685) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79685) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 apps/web-e2e/src/smoke/release-assets.spec.ts:33:5 › @production 调试页只读检查不创建空数据库且保留已有配置 (1.2s)
+  ✓  2 apps/web-e2e/src/smoke/release-assets.spec.ts:89:11 › 正式构建的缓存与画板 › @production 首次安装后接管页面且刷新保留草稿 (1.5s)
+  ✘  3 apps/web-e2e/src/smoke/release-assets.spec.ts:89:11 › 正式构建的缓存与画板 › @production 等待中的缓存服务经确认后接管并保留原草稿 (45.2s)
+
+
+  1) apps/web-e2e/src/smoke/release-assets.spec.ts:89:11 › 正式构建的缓存与画板 › @production 等待中的缓存服务经确认后接管并保留原草稿 
+
+    [31mTest timeout of 45000ms exceeded.[39m
+
+    Error: page.waitForFunction: Test timeout of 45000ms exceeded.
+
+      124 |         }
+      125 |         await page.goto('/?sw=1');
+    > 126 |         await page.waitForFunction(
+          |                    ^
+      127 |           () => navigator.serviceWorker.controller?.state === 'activated'
+      128 |         );
+      129 |         const canvas = page.locator('.board-host-svg').first();
+        at /Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/apps/web-e2e/src/smoke/release-assets.spec.ts:126:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../../tmp/opentu-final-sw-results-webkit-1/release-assets-正式构建的缓存与画板-production-等待中的缓存服务经确认后接管并保留原草稿/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../../tmp/opentu-final-sw-results-webkit-1/release-assets-正式构建的缓存与画板-production-等待中的缓存服务经确认后接管并保留原草稿/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../tmp/opentu-final-sw-results-webkit-1/release-assets-正式构建的缓存与画板-production-等待中的缓存服务经确认后接管并保留原草稿/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace ../../../../../tmp/opentu-final-sw-results-webkit-1/release-assets-正式构建的缓存与画板-production-等待中的缓存服务经确认后接管并保留原草稿/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    apps/web-e2e/src/smoke/release-assets.spec.ts:89:11 › 正式构建的缓存与画板 › @production 等待中的缓存服务经确认后接管并保留原草稿 
+  2 passed (48.5s)

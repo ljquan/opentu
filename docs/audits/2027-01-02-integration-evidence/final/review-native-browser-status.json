@@ -1,0 +1,26 @@
+{
+  "native_safari": {
+    "version": "27.2 (21625.2.8.18.4)",
+    "webdriver_status_ready": true,
+    "session_created": false,
+    "reason": "Allow remote automation is disabled; no preferences changed"
+  },
+  "tested_engines": {
+    "webkit": "26.0",
+    "chrome": "159.0.8154.113",
+    "firefox": "144.0.2"
+  },
+  "devices": {
+    "apple_usb_count": 0,
+    "apple_network_count": 0,
+    "recognized_mobile_usb_count": 0,
+    "adb_available": false,
+    "devicectl_available": false,
+    "android_wireless_status": "not verified; adb unavailable"
+  },
+  "safety": {
+    "system_trust_changed": false,
+    "browser_preferences_changed": false,
+    "repository_changed": false
+  }
+}

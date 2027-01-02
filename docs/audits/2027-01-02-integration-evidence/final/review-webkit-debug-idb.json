@@ -1,0 +1,1506 @@
+{
+  "origin": "https://127.0.0.1:7318",
+  "scenarios": [
+    {
+      "browserName": "webkit",
+      "version": "26.0",
+      "scenario": "blank-helper",
+      "results": {
+        "config": null,
+        "boards": [],
+        "open": false,
+        "diagnosis": {
+          "name": "aitu-storage",
+          "version": 0,
+          "stores": {}
+        }
+      },
+      "snapshots": [
+        {
+          "label": "before",
+          "databases": []
+        },
+        {
+          "label": "after-config",
+          "databases": [
+            {
+              "name": "aitu-storage",
+              "version": 0
+            }
+          ]
+        },
+        {
+          "label": "after-boards",
+          "databases": [
+            {
+              "name": "aitu-workspace",
+              "version": 0
+            },
+            {
+              "name": "aitu-storage",
+              "version": 0
+            }
+          ]
+        },
+        {
+          "label": "immediate",
+          "databases": [
+            {
+              "name": "aitu-workspace",
+              "version": 0
+            },
+            {
+              "name": "aitu-storage",
+              "version": 0
+            }
+          ]
+        },
+        {
+          "label": "after-50ms",
+          "databases": [
+            {
+              "name": "aitu-workspace",
+              "version": 0
+            },
+            {
+              "name": "aitu-storage",
+              "version": 0
+            }
+          ]
+        },
+        {
+          "label": "after-500ms",
+          "databases": [
+            {
+              "name": "aitu-workspace",
+              "version": 0
+            },
+            {
+              "name": "aitu-storage",
+              "version": 0
+            }
+          ]
+        },
+        {
+          "label": "after-1500ms",
+          "databases": [
+            {
+              "name": "aitu-workspace",
+              "version": 0
+            },
+            {
+              "name": "aitu-storage",
+              "version": 0
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "type": "upgrade",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 24,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-storage",
+          "time": 24
+        },
+        {
+          "type": "error",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 24,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 25,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-workspace",
+          "time": 25
+        },
+        {
+          "type": "error",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 25,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 25,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-workspace",
+          "time": 25
+        },
+        {
+          "type": "error",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 25,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 25,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-storage",
+          "time": 25
+        },
+        {
+          "type": "error",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 25,
+          "error": "AbortError"
+        }
+      ],
+      "afterNavigation": [
+        {
+          "name": "aitu-workspace",
+          "version": 0
+        },
+        {
+          "name": "aitu-storage",
+          "version": 0
+        }
+      ],
+      "probe": {
+        "probes": [
+          {
+            "name": "aitu-storage",
+            "oldVersion": 0,
+            "version": 1,
+            "stores": [
+              "data"
+            ],
+            "writeSucceeded": true
+          },
+          {
+            "name": "aitu-workspace",
+            "oldVersion": 0,
+            "version": 1,
+            "stores": [
+              "boards"
+            ],
+            "writeSucceeded": true
+          }
+        ],
+        "config": {
+          "testMarker": "independent-review"
+        },
+        "databases": [
+          {
+            "name": "aitu-workspace",
+            "version": 1
+          },
+          {
+            "name": "aitu-storage",
+            "version": 1
+          }
+        ]
+      },
+      "errors": []
+    },
+    {
+      "browserName": "webkit",
+      "version": "26.0",
+      "scenario": "full-debug",
+      "results": {
+        "config": null,
+        "boards": [],
+        "open": false,
+        "diagnosis": {
+          "name": "aitu-storage",
+          "version": 0,
+          "stores": {}
+        }
+      },
+      "snapshots": [
+        {
+          "label": "before",
+          "databases": [
+            {
+              "name": "aitu-storage",
+              "version": 0
+            }
+          ]
+        },
+        {
+          "label": "after-config",
+          "databases": [
+            {
+              "name": "aitu-storage",
+              "version": 0
+            }
+          ]
+        },
+        {
+          "label": "after-boards",
+          "databases": [
+            {
+              "name": "aitu-workspace",
+              "version": 0
+            },
+            {
+              "name": "aitu-storage",
+              "version": 0
+            }
+          ]
+        },
+        {
+          "label": "immediate",
+          "databases": [
+            {
+              "name": "aitu-workspace",
+              "version": 0
+            },
+            {
+              "name": "aitu-storage",
+              "version": 0
+            }
+          ]
+        },
+        {
+          "label": "after-50ms",
+          "databases": [
+            {
+              "name": "aitu-workspace",
+              "version": 0
+            },
+            {
+              "name": "aitu-storage",
+              "version": 0
+            }
+          ]
+        },
+        {
+          "label": "after-500ms",
+          "databases": [
+            {
+              "name": "aitu-unified-logs",
+              "version": 1
+            },
+            {
+              "name": "aitu-workspace",
+              "version": 0
+            },
+            {
+              "name": "aitu-storage",
+              "version": 0
+            }
+          ]
+        },
+        {
+          "label": "after-1500ms",
+          "databases": [
+            {
+              "name": "aitu-unified-logs",
+              "version": 1
+            },
+            {
+              "name": "aitu-workspace",
+              "version": 0
+            },
+            {
+              "name": "sw-task-queue",
+              "version": 0
+            },
+            {
+              "name": "aitu-storage",
+              "version": 0
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "type": "upgrade",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 88,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-storage",
+          "time": 88
+        },
+        {
+          "type": "error",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 88,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 88,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-storage",
+          "time": 88
+        },
+        {
+          "type": "error",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 88,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 88,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-storage",
+          "time": 88
+        },
+        {
+          "type": "error",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 88,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 88,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-storage",
+          "time": 88
+        },
+        {
+          "type": "error",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 88,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 89,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-storage",
+          "time": 89
+        },
+        {
+          "type": "error",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 89,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 90,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-workspace",
+          "time": 90
+        },
+        {
+          "type": "error",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 90,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 90,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-workspace",
+          "time": 90
+        },
+        {
+          "type": "error",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 90,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 90,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-storage",
+          "time": 90
+        },
+        {
+          "type": "error",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 90,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-unified-logs",
+          "requestedVersion": 1,
+          "time": 589,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "success",
+          "db": "aitu-unified-logs",
+          "requestedVersion": 1,
+          "time": 590,
+          "version": 1,
+          "stores": [
+            "logs"
+          ]
+        },
+        {
+          "type": "success",
+          "db": "aitu-unified-logs",
+          "requestedVersion": 1,
+          "time": 591,
+          "version": 1,
+          "stores": [
+            "logs"
+          ]
+        },
+        {
+          "type": "success",
+          "db": "aitu-unified-logs",
+          "requestedVersion": 1,
+          "time": 591,
+          "version": 1,
+          "stores": [
+            "logs"
+          ]
+        },
+        {
+          "type": "success",
+          "db": "aitu-unified-logs",
+          "requestedVersion": 1,
+          "time": 593,
+          "version": 1,
+          "stores": [
+            "logs"
+          ]
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 690.0000000000001,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-workspace",
+          "time": 690.0000000000001
+        },
+        {
+          "type": "error",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 690.0000000000001,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "sw-task-queue",
+          "requestedVersion": null,
+          "time": 690.0000000000001,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "sw-task-queue",
+          "time": 691.0000000000001
+        },
+        {
+          "type": "error",
+          "db": "sw-task-queue",
+          "requestedVersion": null,
+          "time": 691.0000000000001,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "sw-task-queue",
+          "requestedVersion": null,
+          "time": 691.0000000000001,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "sw-task-queue",
+          "time": 691.0000000000001
+        },
+        {
+          "type": "error",
+          "db": "sw-task-queue",
+          "requestedVersion": null,
+          "time": 691.0000000000001,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 691.0000000000001,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-workspace",
+          "time": 691.0000000000001
+        },
+        {
+          "type": "error",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 691.0000000000001,
+          "error": "AbortError"
+        }
+      ],
+      "afterNavigation": [
+        {
+          "name": "aitu-unified-logs",
+          "version": 1
+        },
+        {
+          "name": "aitu-workspace",
+          "version": 0
+        },
+        {
+          "name": "sw-task-queue",
+          "version": 0
+        },
+        {
+          "name": "aitu-storage",
+          "version": 0
+        }
+      ],
+      "probe": {
+        "probes": [
+          {
+            "name": "aitu-storage",
+            "oldVersion": 0,
+            "version": 1,
+            "stores": [
+              "data"
+            ],
+            "writeSucceeded": true
+          },
+          {
+            "name": "aitu-workspace",
+            "oldVersion": 0,
+            "version": 1,
+            "stores": [
+              "boards"
+            ],
+            "writeSucceeded": true
+          }
+        ],
+        "config": {
+          "testMarker": "independent-review"
+        },
+        "databases": [
+          {
+            "name": "aitu-unified-logs",
+            "version": 1
+          },
+          {
+            "name": "aitu-workspace",
+            "version": 1
+          },
+          {
+            "name": "sw-task-queue",
+            "version": 0
+          },
+          {
+            "name": "aitu-storage",
+            "version": 1
+          }
+        ]
+      },
+      "errors": []
+    },
+    {
+      "browserName": "webkit",
+      "version": "26.0",
+      "scenario": "native-abort",
+      "results": {
+        "error": "AbortError"
+      },
+      "snapshots": [
+        {
+          "label": "before",
+          "databases": []
+        },
+        {
+          "label": "immediate",
+          "databases": [
+            {
+              "name": "review-aborted-db",
+              "version": 0
+            }
+          ]
+        },
+        {
+          "label": "after-50ms",
+          "databases": [
+            {
+              "name": "review-aborted-db",
+              "version": 0
+            }
+          ]
+        },
+        {
+          "label": "after-500ms",
+          "databases": [
+            {
+              "name": "review-aborted-db",
+              "version": 0
+            }
+          ]
+        },
+        {
+          "label": "after-1500ms",
+          "databases": [
+            {
+              "name": "review-aborted-db",
+              "version": 0
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "type": "upgrade",
+          "db": "review-aborted-db",
+          "requestedVersion": null,
+          "time": 7,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "review-aborted-db",
+          "time": 7
+        },
+        {
+          "type": "error",
+          "db": "review-aborted-db",
+          "requestedVersion": null,
+          "time": 7,
+          "error": "AbortError"
+        }
+      ],
+      "afterNavigation": [
+        {
+          "name": "review-aborted-db",
+          "version": 0
+        }
+      ],
+      "probe": {
+        "probes": [
+          {
+            "name": "review-aborted-db",
+            "oldVersion": 0,
+            "version": 1,
+            "stores": [
+              "boards"
+            ],
+            "writeSucceeded": true
+          }
+        ],
+        "databases": [
+          {
+            "name": "review-aborted-db",
+            "version": 1
+          }
+        ]
+      },
+      "errors": []
+    },
+    {
+      "browserName": "chrome",
+      "version": "159.0.8154.113",
+      "scenario": "blank-helper",
+      "results": {
+        "config": null,
+        "boards": [],
+        "open": false,
+        "diagnosis": {
+          "name": "aitu-storage",
+          "version": 0,
+          "stores": {}
+        }
+      },
+      "snapshots": [
+        {
+          "label": "before",
+          "databases": []
+        },
+        {
+          "label": "after-config",
+          "databases": []
+        },
+        {
+          "label": "after-boards",
+          "databases": []
+        },
+        {
+          "label": "immediate",
+          "databases": []
+        },
+        {
+          "label": "after-50ms",
+          "databases": []
+        },
+        {
+          "label": "after-500ms",
+          "databases": []
+        },
+        {
+          "label": "after-1500ms",
+          "databases": []
+        }
+      ],
+      "events": [
+        {
+          "type": "upgrade",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 24.69999998807907,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-storage",
+          "time": 24.80000001192093
+        },
+        {
+          "type": "error",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 24.900000005960464,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 25.5,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-workspace",
+          "time": 25.5
+        },
+        {
+          "type": "error",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 25.599999994039536,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 25.69999998807907,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-workspace",
+          "time": 25.69999998807907
+        },
+        {
+          "type": "error",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 25.80000001192093,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 25.900000005960464,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-storage",
+          "time": 25.900000005960464
+        },
+        {
+          "type": "error",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 25.900000005960464,
+          "error": "AbortError"
+        }
+      ],
+      "afterNavigation": [],
+      "probe": {
+        "probes": [
+          {
+            "name": "aitu-storage",
+            "oldVersion": 0,
+            "version": 1,
+            "stores": [
+              "data"
+            ],
+            "writeSucceeded": true
+          },
+          {
+            "name": "aitu-workspace",
+            "oldVersion": 0,
+            "version": 1,
+            "stores": [
+              "boards"
+            ],
+            "writeSucceeded": true
+          }
+        ],
+        "config": {
+          "testMarker": "independent-review"
+        },
+        "databases": [
+          {
+            "name": "aitu-storage",
+            "version": 1
+          },
+          {
+            "name": "aitu-workspace",
+            "version": 1
+          }
+        ]
+      },
+      "errors": []
+    },
+    {
+      "browserName": "chrome",
+      "version": "159.0.8154.113",
+      "scenario": "full-debug",
+      "results": {
+        "config": null,
+        "boards": [],
+        "open": false,
+        "diagnosis": {
+          "name": "aitu-storage",
+          "version": 0,
+          "stores": {}
+        }
+      },
+      "snapshots": [
+        {
+          "label": "before",
+          "databases": []
+        },
+        {
+          "label": "after-config",
+          "databases": []
+        },
+        {
+          "label": "after-boards",
+          "databases": []
+        },
+        {
+          "label": "immediate",
+          "databases": []
+        },
+        {
+          "label": "after-50ms",
+          "databases": []
+        },
+        {
+          "label": "after-500ms",
+          "databases": [
+            {
+              "name": "aitu-unified-logs",
+              "version": 1
+            }
+          ]
+        },
+        {
+          "label": "after-1500ms",
+          "databases": [
+            {
+              "name": "aitu-unified-logs",
+              "version": 1
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "type": "upgrade",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 62.900000005960464,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-storage",
+          "time": 63
+        },
+        {
+          "type": "error",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 63.099999994039536,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 63.19999998807907,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-storage",
+          "time": 63.19999998807907
+        },
+        {
+          "type": "error",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 63.19999998807907,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 63.29999998211861,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-storage",
+          "time": 63.29999998211861
+        },
+        {
+          "type": "error",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 63.400000005960464,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 63.400000005960464,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 64.2999999821186,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-storage",
+          "time": 64.2999999821186
+        },
+        {
+          "type": "error",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 64.2999999821186,
+          "error": "AbortError"
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-workspace",
+          "time": 64.2999999821186
+        },
+        {
+          "type": "error",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 64.40000000596046,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 64.5,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 64.59999999403954,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-storage",
+          "time": 64.59999999403954
+        },
+        {
+          "type": "error",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 64.59999999403954,
+          "error": "AbortError"
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-workspace",
+          "time": 64.59999999403954
+        },
+        {
+          "type": "error",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 64.59999999403954,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 64.7999999821186,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-storage",
+          "time": 64.7999999821186
+        },
+        {
+          "type": "error",
+          "db": "aitu-storage",
+          "requestedVersion": null,
+          "time": 64.7999999821186,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-unified-logs",
+          "requestedVersion": 1,
+          "time": 559.5999999940395,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "success",
+          "db": "aitu-unified-logs",
+          "requestedVersion": 1,
+          "time": 561,
+          "version": 1,
+          "stores": [
+            "logs"
+          ]
+        },
+        {
+          "type": "success",
+          "db": "aitu-unified-logs",
+          "requestedVersion": 1,
+          "time": 561.4000000059605,
+          "version": 1,
+          "stores": [
+            "logs"
+          ]
+        },
+        {
+          "type": "success",
+          "db": "aitu-unified-logs",
+          "requestedVersion": 1,
+          "time": 562,
+          "version": 1,
+          "stores": [
+            "logs"
+          ]
+        },
+        {
+          "type": "success",
+          "db": "aitu-unified-logs",
+          "requestedVersion": 1,
+          "time": 564.9000000059605,
+          "version": 1,
+          "stores": [
+            "logs"
+          ]
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 658.6999999880791,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-workspace",
+          "time": 659
+        },
+        {
+          "type": "error",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 659,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "sw-task-queue",
+          "requestedVersion": null,
+          "time": 661.1999999880791,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "sw-task-queue",
+          "time": 661.5
+        },
+        {
+          "type": "error",
+          "db": "sw-task-queue",
+          "requestedVersion": null,
+          "time": 661.5,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "sw-task-queue",
+          "requestedVersion": null,
+          "time": 661.5999999940395,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "sw-task-queue",
+          "time": 661.6999999880791
+        },
+        {
+          "type": "error",
+          "db": "sw-task-queue",
+          "requestedVersion": null,
+          "time": 661.7999999821186,
+          "error": "AbortError"
+        },
+        {
+          "type": "upgrade",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 661.9000000059605,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "aitu-workspace",
+          "time": 663.7999999821186
+        },
+        {
+          "type": "error",
+          "db": "aitu-workspace",
+          "requestedVersion": null,
+          "time": 663.9000000059605,
+          "error": "AbortError"
+        }
+      ],
+      "afterNavigation": [
+        {
+          "name": "aitu-unified-logs",
+          "version": 1
+        }
+      ],
+      "probe": {
+        "probes": [
+          {
+            "name": "aitu-storage",
+            "oldVersion": 0,
+            "version": 1,
+            "stores": [
+              "data"
+            ],
+            "writeSucceeded": true
+          },
+          {
+            "name": "aitu-workspace",
+            "oldVersion": 0,
+            "version": 1,
+            "stores": [
+              "boards"
+            ],
+            "writeSucceeded": true
+          }
+        ],
+        "config": {
+          "testMarker": "independent-review"
+        },
+        "databases": [
+          {
+            "name": "aitu-storage",
+            "version": 1
+          },
+          {
+            "name": "aitu-unified-logs",
+            "version": 1
+          },
+          {
+            "name": "aitu-workspace",
+            "version": 1
+          }
+        ]
+      },
+      "errors": []
+    },
+    {
+      "browserName": "chrome",
+      "version": "159.0.8154.113",
+      "scenario": "native-abort",
+      "results": {
+        "error": "AbortError"
+      },
+      "snapshots": [
+        {
+          "label": "before",
+          "databases": []
+        },
+        {
+          "label": "immediate",
+          "databases": []
+        },
+        {
+          "label": "after-50ms",
+          "databases": []
+        },
+        {
+          "label": "after-500ms",
+          "databases": []
+        },
+        {
+          "label": "after-1500ms",
+          "databases": []
+        }
+      ],
+      "events": [
+        {
+          "type": "upgrade",
+          "db": "review-aborted-db",
+          "requestedVersion": null,
+          "time": 22.30000001192093,
+          "oldVersion": 0,
+          "newVersion": 1
+        },
+        {
+          "type": "tx-abort",
+          "db": "review-aborted-db",
+          "time": 22.400000005960464
+        },
+        {
+          "type": "error",
+          "db": "review-aborted-db",
+          "requestedVersion": null,
+          "time": 22.400000005960464,
+          "error": "AbortError"
+        }
+      ],
+      "afterNavigation": [],
+      "probe": {
+        "probes": [
+          {
+            "name": "review-aborted-db",
+            "oldVersion": 0,
+            "version": 1,
+            "stores": [
+              "boards"
+            ],
+            "writeSucceeded": true
+          }
+        ],
+        "databases": [
+          {
+            "name": "review-aborted-db",
+            "version": 1
+          }
+        ]
+      },
+      "errors": []
+    }
+  ],
+  "servedRequests": [
+    "/__review_blank.html",
+    "/sw-debug/crypto-helper.js",
+    "/sw-debug/indexeddb.js",
+    "/__review_blank.html",
+    "/sw-debug/crypto-helper.js",
+    "/sw-debug.html",
+    "/sw-debug/styles.css",
+    "/sw-debug/jszip.min.js",
+    "/sw-debug/app.js",
+    "/sw-debug/state.js",
+    "/sw-debug/utils.js",
+    "/sw-debug/common.js",
+    "/sw-debug/status-panel.js",
+    "/sw-debug/log-panel.js",
+    "/sw-debug/sw-communication.js",
+    "/sw-debug/log-entry.js",
+    "/sw-debug/backup.js",
+    "/sw-debug/backup-restore.js",
+    "/sw-debug/analysis-mode.js",
+    "/sw-debug/theme-settings.js",
+    "/sw-debug/gist-management.js",
+    "/sw-debug/llmapi-logs.js",
+    "/sw-debug/memory-logs.js",
+    "/sw-debug/export-modal.js",
+    "/sw-debug/postmessage-entry.js",
+    "/sw-debug/console-entry.js",
+    "/sw-debug/fetch-logs.js",
+    "/sw-debug/toast.js",
+    "/sw-debug/duplex-client.js",
+    "/sw-debug/debug-storage-reader.js",
+    "/sw-debug/indexeddb.js",
+    "/sw-debug/backup-part-manager.js",
+    "/sw-debug/shared/backup-core.js",
+    "/sw-debug/crypto-helper.js",
+    "/sw-debug/postmessage-duplex.js",
+    "/sw-debug/shared/backup-part-manager-core.js",
+    "/__review_blank.html",
+    "/sw-debug/crypto-helper.js",
+    "/__review_blank.html",
+    "/__review_blank.html",
+    "/__review_blank.html",
+    "/favicon.ico",
+    "/sw-debug/crypto-helper.js",
+    "/sw-debug/indexeddb.js",
+    "/__review_blank.html",
+    "/favicon.ico",
+    "/sw-debug/crypto-helper.js",
+    "/sw-debug.html",
+    "/sw-debug/styles.css",
+    "/sw-debug/jszip.min.js",
+    "/sw-debug/app.js",
+    "/sw-debug/state.js",
+    "/sw-debug/utils.js",
+    "/sw-debug/log-entry.js",
+    "/sw-debug/postmessage-entry.js",
+    "/sw-debug/log-panel.js",
+    "/sw-debug/backup.js",
+    "/sw-debug/analysis-mode.js",
+    "/sw-debug/llmapi-logs.js",
+    "/sw-debug/memory-logs.js",
+    "/sw-debug/fetch-logs.js",
+    "/sw-debug/common.js",
+    "/sw-debug/status-panel.js",
+    "/sw-debug/backup-restore.js",
+    "/sw-debug/gist-management.js",
+    "/sw-debug/toast.js",
+    "/sw-debug/console-entry.js",
+    "/sw-debug/sw-communication.js",
+    "/sw-debug/theme-settings.js",
+    "/sw-debug/export-modal.js",
+    "/sw-debug/indexeddb.js",
+    "/sw-debug/backup-part-manager.js",
+    "/sw-debug/shared/backup-core.js",
+    "/sw-debug/crypto-helper.js",
+    "/sw-debug/duplex-client.js",
+    "/sw-debug/debug-storage-reader.js",
+    "/sw-debug/shared/backup-part-manager-core.js",
+    "/sw-debug/postmessage-duplex.js",
+    "/favicon.ico",
+    "/__review_blank.html",
+    "/favicon.ico",
+    "/sw-debug/crypto-helper.js",
+    "/__review_blank.html",
+    "/favicon.ico",
+    "/__review_blank.html",
+    "/favicon.ico"
+  ]
+}

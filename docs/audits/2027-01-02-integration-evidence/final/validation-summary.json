@@ -1,0 +1,44 @@
+{
+  "checked_at": "2027-01-02T07:09:28.920964+00:00",
+  "product_commit": "c86e537095efbfacda1578b9a963bc17a1711238",
+  "test_commit": "8b125e1a038dff23d096539aa4d63d832e4e0741",
+  "release_approved": false,
+  "unit": {
+    "drawnix_passed": 5988,
+    "drawnix_skipped": 12,
+    "web_passed": 68,
+    "react_text_passed": 2
+  },
+  "storage": {
+    "chrome": "8/8",
+    "firefox": "8/8",
+    "webkit": "8/8"
+  },
+  "dependency_ui": {
+    "chrome": "4/4",
+    "firefox": "4/4",
+    "webkit": "4/4"
+  },
+  "final_ui_coverage": {
+    "counting": "Original full run plus targeted reruns after test fixture corrections; not one all-green full run",
+    "chrome": "31/31 covered",
+    "firefox": "31/31 covered",
+    "webkit": "30/31; HTTPS local assistant fails"
+  },
+  "live_pricing_ui": {
+    "chrome": true,
+    "firefox": true,
+    "webkit": true
+  },
+  "ledger_unchanged": true,
+  "build_file_count": 682,
+  "no_paid_generation": true,
+  "remaining": [
+    "WebKit HTTPS local assistant mixed-content failure",
+    "Native Safari automation declined by user",
+    "No mobile hardware available",
+    "Current release paid-generation/accounting not exercised",
+    "Production trusted TLS/CSP/deployment not exercised"
+  ],
+  "original_workspace_dirty_entries": 174
+}

@@ -1,0 +1,17 @@
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+ DEPRECATED  "cache.dir" is deprecated, use Vite's "cacheDir" instead if you want to change the cache director. Note caches will be written to "cacheDir/vitest"
+
+ RUN  v3.2.4 /Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/packages/drawnix
+
+ ✓ src/plugins/components/image.loading.test.tsx (14 tests) 118ms
+Browserslist: browsers data (caniuse-lite) is 13 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ src/components/shared/SelectedContentPreview.test.tsx (4 tests) 45ms
+ ✓ src/components/task-queue/TaskImagePreview.test.tsx (6 tests) 50ms
+
+ Test Files  3 passed (3)
+      Tests  24 passed (24)
+   Start at  13:02:59
+   Duration  3.28s (transform 1.06s, setup 0ms, collect 2.46s, tests 214ms, environment 319ms, prepare 67ms)

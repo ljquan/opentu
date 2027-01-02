@@ -15,6 +15,7 @@ export interface AIInputComposerShellProps {
   leftTools?: React.ReactNode;
   controls?: React.ReactNode;
   sendButton: React.ReactNode;
+  costEstimate?: React.ReactNode;
   onDragEnter?: React.DragEventHandler<HTMLDivElement>;
   onDragOver?: React.DragEventHandler<HTMLDivElement>;
   onDragLeave?: React.DragEventHandler<HTMLDivElement>;
@@ -33,6 +34,7 @@ export const AIInputComposerShell: React.FC<AIInputComposerShellProps> = ({
   leftTools,
   controls,
   sendButton,
+  costEstimate,
   onDragEnter,
   onDragOver,
   onDragLeave,
@@ -71,7 +73,12 @@ export const AIInputComposerShell: React.FC<AIInputComposerShellProps> = ({
           </div>
         ) : null}
 
-        {sendButton}
+        {costEstimate ? (
+          <div className="ai-input-composer-shell__submit-actions">
+            {costEstimate}
+            {sendButton}
+          </div>
+        ) : sendButton}
       </div>
 
       <div

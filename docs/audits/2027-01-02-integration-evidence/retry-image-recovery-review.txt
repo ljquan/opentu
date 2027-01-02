@@ -1,0 +1,9 @@
+
+ RUN  v3.2.4 /private/tmp/review-retry-image
+
+ ✓ fallback.test.tsx (1 test) 12ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  12:54:25
+   Duration  393ms (transform 81ms, setup 0ms, collect 136ms, tests 12ms, environment 105ms, prepare 33ms)

@@ -1,0 +1,643 @@
+{
+  "product_commit": "c86e537095efbfacda1578b9a963bc17a1711238",
+  "test_commit": "8b125e1a038dff23d096539aa4d63d832e4e0741",
+  "credential_scan": "No active QA key found",
+  "files": [
+    {
+      "file": "editor-review-asset-ui-chrome.log",
+      "source": "/tmp/editor-review-asset-ui-chrome.log",
+      "bytes": 1046,
+      "sha256": "0d0c2dcbc644f2203260254ab9d09a51e0ddf98e9798e06beb5813f278535bc8"
+    },
+    {
+      "file": "editor-review-asset-ui-firefox.log",
+      "source": "/tmp/editor-review-asset-ui-firefox.log",
+      "bytes": 1046,
+      "sha256": "0dec5390207c7f4906ce2b6ecf50aa96a0ebf877709c38b92ccbc9f7eebd1a8a"
+    },
+    {
+      "file": "editor-review-asset-ui-report.md",
+      "source": "/tmp/editor-review-asset-ui-report.md",
+      "bytes": 3782,
+      "sha256": "58023c57c6c322826ad3c8bdf22457665eaeefa26b17999565564baf3f92dbe0"
+    },
+    {
+      "file": "editor-review-asset-ui-types.log",
+      "source": "/tmp/editor-review-asset-ui-types.log",
+      "bytes": 294,
+      "sha256": "69b69aeab7fc0d0eb7e14738cbfef737433ce726f37995bf3ede446839dd5b4d"
+    },
+    {
+      "file": "editor-review-asset-ui-validation.json",
+      "source": "/tmp/editor-review-asset-ui-validation.json",
+      "bytes": 1723,
+      "sha256": "a573494b15adf95849726f6d6d6db07c0ff3ed81f235b577b925091fb2a18689"
+    },
+    {
+      "file": "editor-review-asset-ui-webkit.log",
+      "source": "/tmp/editor-review-asset-ui-webkit.log",
+      "bytes": 1046,
+      "sha256": "752ed0c5a71d8e10130b64c7dd6ba77c4672c60ffa9dd6d124d15cce90c69317"
+    },
+    {
+      "file": "editor-review-milkdown-patch.md",
+      "source": "/tmp/editor-review-milkdown-patch.md",
+      "bytes": 3579,
+      "sha256": "719a6bc26645112f9a2b2b2fd0bd612d1c2cfec0d6916c4f5c37d5910a169b0b"
+    },
+    {
+      "file": "editor-review-patched-chrome-repeat.log",
+      "source": "/tmp/editor-review-patched-chrome-repeat.log",
+      "bytes": 1980,
+      "sha256": "4fef57b231f004a8924dbd8009902d770c5f6fb5e2f19cbcefae03f697153678"
+    },
+    {
+      "file": "editor-review-patched-chrome.log",
+      "source": "/tmp/editor-review-patched-chrome.log",
+      "bytes": 1481,
+      "sha256": "b74a8bb9d5952c4f5fbaecbeaa5b07c7921eb168e773e7d4d4efcce71c98e880"
+    },
+    {
+      "file": "editor-review-patched-firefox-repeat.log",
+      "source": "/tmp/editor-review-patched-firefox-repeat.log",
+      "bytes": 1980,
+      "sha256": "e31c7794716d31e35f198872c0a4ee80abbdc7d5f8773671cae5f196805b4593"
+    },
+    {
+      "file": "editor-review-patched-firefox.log",
+      "source": "/tmp/editor-review-patched-firefox.log",
+      "bytes": 1480,
+      "sha256": "e23b2bdfcd163d6eab728890fef2862d74bbdc4c7020a4c018a4db045e33c5ee"
+    },
+    {
+      "file": "editor-review-patched-validation.json",
+      "source": "/tmp/editor-review-patched-validation.json",
+      "bytes": 2244,
+      "sha256": "949fd4167a118f7616e269e8123a36e879193405705d0cd7fc1013c15de517be"
+    },
+    {
+      "file": "editor-review-patched-webkit-repeat.log",
+      "source": "/tmp/editor-review-patched-webkit-repeat.log",
+      "bytes": 1980,
+      "sha256": "0c571c28245d6eff60a69c0b7dde7e7971ffb85a6a60d7f2f39e8b9e1c346822"
+    },
+    {
+      "file": "editor-review-patched-webkit.log",
+      "source": "/tmp/editor-review-patched-webkit.log",
+      "bytes": 1480,
+      "sha256": "3c4c5af43c15ec4a1e6c015dbd7a7b3938f2328ffc2e8a2d84fb53ab4486bab9"
+    },
+    {
+      "file": "opentu-dependency-bundle-versions.json",
+      "source": "/tmp/opentu-dependency-bundle-versions.json",
+      "bytes": 391,
+      "sha256": "7400a6323e1d4d51f15b176211bca56c77ddb13dcffc6a6590fc81cdc9cf7150"
+    },
+    {
+      "file": "opentu-dependency-release-review.md",
+      "source": "/tmp/opentu-dependency-release-review.md",
+      "bytes": 10070,
+      "sha256": "637955d273626f3d3a09c73f8be8a90f05c017d67568a25de7cdb9f0bacdbdb0"
+    },
+    {
+      "file": "opentu-dependency-upgrade-validation.md",
+      "source": "/tmp/opentu-dependency-upgrade-validation.md",
+      "bytes": 6698,
+      "sha256": "87f31a31832cea84d6a4cdcbbb9e7ebbde139069d1a0af0c99c9f8a41f5c2ea2"
+    },
+    {
+      "file": "opentu-final-build-manifest.json",
+      "source": "/tmp/opentu-final-build-manifest.json",
+      "bytes": 113470,
+      "sha256": "d9c68043691254ac1e80865b539078e58d91a419e3695ae8dff757ce4e53b93b"
+    },
+    {
+      "file": "opentu-final-bundle-modules.json",
+      "source": "/tmp/opentu-final-bundle-modules.json",
+      "bytes": 60334,
+      "sha256": "08ddbc5be3d0a9b6e82ca04a4e15e2c4aa2dc06905afeb462d72c7cabaab4d99"
+    },
+    {
+      "file": "opentu-final-candidate-http.json",
+      "source": "/tmp/opentu-final-candidate-http.json",
+      "bytes": 2596,
+      "sha256": "56487575a3c2f8c0ed0b983355ef946698d3e250e62ddca916f08d7adda9f436"
+    },
+    {
+      "file": "opentu-final-candidate-state.json",
+      "source": "/tmp/opentu-final-candidate-state.json",
+      "bytes": 519,
+      "sha256": "fe6d4c6362f6bb98ccd0189e3bafbc2f0568a933db07c5b1a5b86d2b6fb5bc5b"
+    },
+    {
+      "file": "opentu-final-dependency-ui-chrome.log",
+      "source": "/tmp/opentu-final-dependency-ui-chrome.log",
+      "bytes": 1467,
+      "sha256": "90b111f3edb5caa64f349bfa979e0081194fa60f373ac9205327fe74bc065ee1"
+    },
+    {
+      "file": "opentu-final-dependency-ui-firefox.log",
+      "source": "/tmp/opentu-final-dependency-ui-firefox.log",
+      "bytes": 1466,
+      "sha256": "c696389b4c2104566877e110b9a26c7aae394311a85c1575151ecb510499538b"
+    },
+    {
+      "file": "opentu-final-dependency-ui-results.json",
+      "source": "/tmp/opentu-final-dependency-ui-results.json",
+      "bytes": 400,
+      "sha256": "e2b592936b4ff4e95d9123999c5ca08f91ecfdd768c67970a7efcd569369dac2"
+    },
+    {
+      "file": "opentu-final-dependency-ui-webkit.log",
+      "source": "/tmp/opentu-final-dependency-ui-webkit.log",
+      "bytes": 1466,
+      "sha256": "122523522f9ac40dd9b1dd52695aaae2e14b283018fc48fb0dba3f7930b281ea"
+    },
+    {
+      "file": "opentu-final-drawnix-unit.log",
+      "source": "/tmp/opentu-final-drawnix-unit.log",
+      "bytes": 776736,
+      "sha256": "b9912972fe89408b114da197b0e1369f4fb9f87f263fe8c1556dfdcdf6ddddec"
+    },
+    {
+      "file": "opentu-final-e2e-types.log",
+      "source": "/tmp/opentu-final-e2e-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "opentu-final-lint.log",
+      "source": "/tmp/opentu-final-lint.log",
+      "bytes": 12605,
+      "sha256": "eaf738017aa2dcdaaf567f7b5cfef5320b22dbc9a54cda942420ece3a16aabbf"
+    },
+    {
+      "file": "opentu-final-pr-status.json",
+      "source": "/tmp/opentu-final-pr-status.json",
+      "bytes": 1390,
+      "sha256": "e93ac4edf28fb28d5a9d746cf987e1a9a8eec34d5de4eda31087cc8758977a10"
+    },
+    {
+      "file": "opentu-final-prod-audit.json",
+      "source": "/tmp/opentu-final-prod-audit.json",
+      "bytes": 24466,
+      "sha256": "16c0a01dfd4e80f18cfd93f6c777e2e8dd5d4e5d1254ff151737cbd67c3bc0d7"
+    },
+    {
+      "file": "opentu-final-size.log",
+      "source": "/tmp/opentu-final-size.log",
+      "bytes": 1155,
+      "sha256": "900dca627479dbfb8ccc76bdfff4a6d6b932f165a81682143a219629960d9879"
+    },
+    {
+      "file": "opentu-final-startup.log",
+      "source": "/tmp/opentu-final-startup.log",
+      "bytes": 5811,
+      "sha256": "ba7983a415f3cedaf028b3c29da20e825079a8f80e1f5c0d512cf0cd1ee4576f"
+    },
+    {
+      "file": "opentu-final-storage-build-current.log",
+      "source": "/tmp/opentu-final-storage-build-current.log",
+      "bytes": 319,
+      "sha256": "f2d5a69f6fde6adf18b0ae53073071e5cd4b5f343d3e552df40f139bc6646637"
+    },
+    {
+      "file": "opentu-final-storage-build-previous.log",
+      "source": "/tmp/opentu-final-storage-build-previous.log",
+      "bytes": 251,
+      "sha256": "caa87423b168635885ce9018d29607604f192476d9c42b438eeda4a9036a2ae3"
+    },
+    {
+      "file": "opentu-final-storage-chrome.json",
+      "source": "/tmp/opentu-final-storage-chrome.json",
+      "bytes": 1546,
+      "sha256": "ce55c5a4d242f35051f35faf6ee263894395ff7f140a55a867aaa4a7c10f1272"
+    },
+    {
+      "file": "opentu-final-storage-chrome.log",
+      "source": "/tmp/opentu-final-storage-chrome.log",
+      "bytes": 925,
+      "sha256": "dad635e21e0d1faf67674d88e011b61cc08b0c9c5976a78f3e8384ba708b5fc0"
+    },
+    {
+      "file": "opentu-final-storage-firefox.json",
+      "source": "/tmp/opentu-final-storage-firefox.json",
+      "bytes": 1547,
+      "sha256": "5965b207932fcf4dec11b0ada7c93a42829384c82c297a02b1008c6288625c9d"
+    },
+    {
+      "file": "opentu-final-storage-firefox.log",
+      "source": "/tmp/opentu-final-storage-firefox.log",
+      "bytes": 925,
+      "sha256": "dad635e21e0d1faf67674d88e011b61cc08b0c9c5976a78f3e8384ba708b5fc0"
+    },
+    {
+      "file": "opentu-final-storage-results.json",
+      "source": "/tmp/opentu-final-storage-results.json",
+      "bytes": 380,
+      "sha256": "937989bb4416cebf515f00a12a47b09990b7d96be083b50fb6947c9c2250d494"
+    },
+    {
+      "file": "opentu-final-storage-webkit.json",
+      "source": "/tmp/opentu-final-storage-webkit.json",
+      "bytes": 1546,
+      "sha256": "fc1e2cd46edc6f6d4c63207f56f9b46b270dfd7ef93f90f4416ec370abd8c485"
+    },
+    {
+      "file": "opentu-final-storage-webkit.log",
+      "source": "/tmp/opentu-final-storage-webkit.log",
+      "bytes": 925,
+      "sha256": "dad635e21e0d1faf67674d88e011b61cc08b0c9c5976a78f3e8384ba708b5fc0"
+    },
+    {
+      "file": "opentu-final-sw-chrome.log",
+      "source": "/tmp/opentu-final-sw-chrome.log",
+      "bytes": 1376,
+      "sha256": "34e956f5a65948be5ae9df56a9987db9e646f106682acba5abe22605a5dd380b"
+    },
+    {
+      "file": "opentu-final-sw-confirmed-chrome.log",
+      "source": "/tmp/opentu-final-sw-confirmed-chrome.log",
+      "bytes": 1082,
+      "sha256": "433d9404a4f5b36f79ecbb962c88012a78a7a1a36c561f74b0d8bd1c423358be"
+    },
+    {
+      "file": "opentu-final-sw-confirmed-firefox.log",
+      "source": "/tmp/opentu-final-sw-confirmed-firefox.log",
+      "bytes": 1081,
+      "sha256": "ac8aed80f405cd6d6e0ae330b64e20ecc3d6553c69ac11713bb17b7f1f185410"
+    },
+    {
+      "file": "opentu-final-sw-confirmed-results.json",
+      "source": "/tmp/opentu-final-sw-confirmed-results.json",
+      "bytes": 454,
+      "sha256": "5247a4a4b74ef4818be5dc0dbab11c61a9692c4f56b8d76e9fad76a9a2bdf994"
+    },
+    {
+      "file": "opentu-final-sw-confirmed-webkit.log",
+      "source": "/tmp/opentu-final-sw-confirmed-webkit.log",
+      "bytes": 1081,
+      "sha256": "84fa55a1e9a2611706be402b3f005869a53f74fe37f40a5224f7159a95d70ac7"
+    },
+    {
+      "file": "opentu-final-sw-firefox.log",
+      "source": "/tmp/opentu-final-sw-firefox.log",
+      "bytes": 1375,
+      "sha256": "74aab71876fc519c17cf36def6515993549de9aaffb6099bb7da66d8ef14722a"
+    },
+    {
+      "file": "opentu-final-sw-results.json",
+      "source": "/tmp/opentu-final-sw-results.json",
+      "bytes": 365,
+      "sha256": "0885ed793862afe5b8aac1acc1ca3e932d4c79d296ca04181a77b14285a174af"
+    },
+    {
+      "file": "opentu-final-sw-webkit-diagnostic.log",
+      "source": "/tmp/opentu-final-sw-webkit-diagnostic.log",
+      "bytes": 4128,
+      "sha256": "7c1606d530ca026b0642f7a0aa48a23acecf1e75d030e4db8f4faa4a7c0d7b09"
+    },
+    {
+      "file": "opentu-final-sw-webkit-https.log",
+      "source": "/tmp/opentu-final-sw-webkit-https.log",
+      "bytes": 4142,
+      "sha256": "c4040588d01e13fc88f19e1ddf4298d6f89fef3a91c2124170c5c1b942241cfd"
+    },
+    {
+      "file": "opentu-final-sw-webkit.log",
+      "source": "/tmp/opentu-final-sw-webkit.log",
+      "bytes": 4134,
+      "sha256": "39dfe7270d6547146f798ffb909128613c0b1f9cce2cd5610fe96e2f763f6d8d"
+    },
+    {
+      "file": "opentu-final-ui-chrome.log",
+      "source": "/tmp/opentu-final-ui-chrome.log",
+      "bytes": 13463,
+      "sha256": "9dfbe20dd20a9d903175f99e72910d4e638576a54db77a16f644cc72f052a8d9"
+    },
+    {
+      "file": "opentu-final-ui-firefox.log",
+      "source": "/tmp/opentu-final-ui-firefox.log",
+      "bytes": 5490,
+      "sha256": "a37942f8729483f3453526afa3736bcbff4aa75a16aea6e80bf42d405cabfc49"
+    },
+    {
+      "file": "opentu-final-ui-results.json",
+      "source": "/tmp/opentu-final-ui-results.json",
+      "bytes": 367,
+      "sha256": "90061c880b0e6ea578f2c4669eb17c92d7724886ca97c1f394f620ab0d72d92d"
+    },
+    {
+      "file": "opentu-final-ui-webkit.log",
+      "source": "/tmp/opentu-final-ui-webkit.log",
+      "bytes": 22073,
+      "sha256": "a9683d1c2bbe8b21bf071860c99fa684c95189cdcd14933bb75c8f389ecfce91"
+    },
+    {
+      "file": "release-group-quotes-20270102.json",
+      "source": "/tmp/opentu-release-evidence-20270102/release-group-quotes-20270102.json",
+      "bytes": 6165,
+      "sha256": "839ca897632310016d6230c609ab1a2af32b9de23922816857d56134207739e3"
+    },
+    {
+      "file": "release-readonly-quotes-20270102.json",
+      "source": "/tmp/opentu-release-evidence-20270102/release-readonly-quotes-20270102.json",
+      "bytes": 3763,
+      "sha256": "3baf60a050ad3df140f23568d8245b66fd10d59b2f5d8432cb57f5a0340b9107"
+    },
+    {
+      "file": "release-ui-ledger-comparison-20270102.json",
+      "source": "/tmp/opentu-release-evidence-20270102/release-ui-ledger-comparison-20270102.json",
+      "bytes": 632,
+      "sha256": "c51c96d8ed08a65ad8199c6e3e28ff0927c55513b7e94124403d72db71730b1c"
+    },
+    {
+      "file": "opentu-release6-drawnix-types.log",
+      "source": "/tmp/opentu-release6-drawnix-types.log",
+      "bytes": 294,
+      "sha256": "69b69aeab7fc0d0eb7e14738cbfef737433ce726f37995bf3ede446839dd5b4d"
+    },
+    {
+      "file": "opentu-release6-e2e-types.log",
+      "source": "/tmp/opentu-release6-e2e-types.log",
+      "bytes": 294,
+      "sha256": "69b69aeab7fc0d0eb7e14738cbfef737433ce726f37995bf3ede446839dd5b4d"
+    },
+    {
+      "file": "opentu-release6-other-unit.log",
+      "source": "/tmp/opentu-release6-other-unit.log",
+      "bytes": 7552,
+      "sha256": "5c849b158f57a707484edf6c314a04fef2a516cd9ef2c5f19c72dff3c491c354"
+    },
+    {
+      "file": "opentu-release6-sw-build.log",
+      "source": "/tmp/opentu-release6-sw-build.log",
+      "bytes": 252,
+      "sha256": "b9193b7788114d42eb0a10650345e02ab9a9a67cdb693017bf429dc2eb5ec799"
+    },
+    {
+      "file": "opentu-release6-web-build.log",
+      "source": "/tmp/opentu-release6-web-build.log",
+      "bytes": 88232,
+      "sha256": "f0b3a14bb791437d3d44a0549ea938d02d36be9d920f026041ccada39b5553c2"
+    },
+    {
+      "file": "opentu-release6-web-types.log",
+      "source": "/tmp/opentu-release6-web-types.log",
+      "bytes": 294,
+      "sha256": "69b69aeab7fc0d0eb7e14738cbfef737433ce726f37995bf3ede446839dd5b4d"
+    },
+    {
+      "file": "opentu-site-pricing-final-chrome.json",
+      "source": "/tmp/opentu-site-pricing-final-chrome.json",
+      "bytes": 27775,
+      "sha256": "57d951271d5c73a1680e4c27110ac56fc0232e4f42f0be0c02adeed81c6e1b81"
+    },
+    {
+      "file": "opentu-site-pricing-final-chrome.log",
+      "source": "/tmp/opentu-site-pricing-final-chrome.log",
+      "bytes": 234,
+      "sha256": "e0ccf31c2400f15327303fc6afc8e263a25bbcdde4b9dc07af1ceaa5cd5e2de9"
+    },
+    {
+      "file": "opentu-site-pricing-final-chrome.png",
+      "source": "/tmp/opentu-site-pricing-final-chrome.png",
+      "bytes": 60546,
+      "sha256": "718499da8b9afff839e5939a367c1c67349b9eb5628e3cd804d322b2bea8b04a"
+    },
+    {
+      "file": "opentu-site-pricing-final-firefox.json",
+      "source": "/tmp/opentu-site-pricing-final-firefox.json",
+      "bytes": 27827,
+      "sha256": "5f67439077c9af1cbf942235cde5cf72ea7ccad92c1b05e521547ebc969acd53"
+    },
+    {
+      "file": "opentu-site-pricing-final-firefox.log",
+      "source": "/tmp/opentu-site-pricing-final-firefox.log",
+      "bytes": 234,
+      "sha256": "e0ccf31c2400f15327303fc6afc8e263a25bbcdde4b9dc07af1ceaa5cd5e2de9"
+    },
+    {
+      "file": "opentu-site-pricing-final-firefox.png",
+      "source": "/tmp/opentu-site-pricing-final-firefox.png",
+      "bytes": 102500,
+      "sha256": "188ef24d72aedb3cacf9df11075dddac719e89c3b57fe55a9585d5058fd60448"
+    },
+    {
+      "file": "opentu-site-pricing-final-results.json",
+      "source": "/tmp/opentu-site-pricing-final-results.json",
+      "bytes": 394,
+      "sha256": "2554d8b23ba6e7821b9090e9261709c661b1669f3fa12c8ab364f9498cd1f60a"
+    },
+    {
+      "file": "opentu-site-pricing-final-webkit.json",
+      "source": "/tmp/opentu-site-pricing-final-webkit.json",
+      "bytes": 16172,
+      "sha256": "b7a06ba1d71c56b54981fa7e14389a19146eac2e078399ae3ff8c6e76e280945"
+    },
+    {
+      "file": "opentu-site-pricing-final-webkit.log",
+      "source": "/tmp/opentu-site-pricing-final-webkit.log",
+      "bytes": 234,
+      "sha256": "e0ccf31c2400f15327303fc6afc8e263a25bbcdde4b9dc07af1ceaa5cd5e2de9"
+    },
+    {
+      "file": "opentu-site-pricing-final-webkit.png",
+      "source": "/tmp/opentu-site-pricing-final-webkit.png",
+      "bytes": 94380,
+      "sha256": "d2b7411e4d3257aeb0da5d4118cad45287b48d19128fb379bcbd531517ce9879"
+    },
+    {
+      "file": "review-deps-priority-integrity.json",
+      "source": "/tmp/review-deps-priority-integrity.json",
+      "bytes": 687,
+      "sha256": "358c66f7700e3b8c0bbd78aa01b2755bca52c9bbd8bf6fa506a267cf1e615a1d"
+    },
+    {
+      "file": "review-deps-priority-registry.json",
+      "source": "/tmp/review-deps-priority-registry.json",
+      "bytes": 2188,
+      "sha256": "c44e31eb487e8b8d449dae1e8ac6e58cae9a063c909dd9ecadc31770e829b456"
+    },
+    {
+      "file": "review-deps-priority-review.md",
+      "source": "/tmp/review-deps-priority-review.md",
+      "bytes": 4005,
+      "sha256": "9be8c513a472adcee84797201d47a2fcb4ad51949e40d2e41538f7641a1ef16f"
+    },
+    {
+      "file": "review-localhost-matrix.log",
+      "source": "/tmp/review-localhost-matrix.log",
+      "bytes": 2920,
+      "sha256": "3399823f3a3e885df02a6fa48ea33fa5817f3b590c4bf38d229d3fe145571adb"
+    },
+    {
+      "file": "review-maintenance-independent-lock.json",
+      "source": "/tmp/review-maintenance-independent-lock.json",
+      "bytes": 4775,
+      "sha256": "c1ed6a9fcffa70d80b17c129f70016434c8f86aac12437b8aed0edb5fa33a824"
+    },
+    {
+      "file": "review-native-browser-status.json",
+      "source": "/tmp/review-native-browser-status.json",
+      "bytes": 684,
+      "sha256": "e93455edf67ad2e31976031937f9fdae14881ff02c6ee9386bb998b347f97c87"
+    },
+    {
+      "file": "review-release-final-independent.md",
+      "source": "/tmp/review-release-final-independent.md",
+      "bytes": 4595,
+      "sha256": "938079470738a6c38a55ca2ce0958c1b2025fd5973dde177d4284ed60c7551ed"
+    },
+    {
+      "file": "review-release-malformed-credential-fixed.json",
+      "source": "/tmp/review-release-malformed-credential-fixed.json",
+      "bytes": 150,
+      "sha256": "2121540ca0f85b2f5a96489423d2cfcf6682aef4e7d884159cbbb8472c6d82ab"
+    },
+    {
+      "file": "review-release-malformed-credential.json",
+      "source": "/tmp/review-release-malformed-credential.json",
+      "bytes": 123,
+      "sha256": "25e757051d005873bbe05e7b1c5014ced59e27321b73c1eda7d32b9d9943745a"
+    },
+    {
+      "file": "review-release-network-boundary.json",
+      "source": "/tmp/review-release-network-boundary.json",
+      "bytes": 1596,
+      "sha256": "f8331eb795944822bd56229d4adbeb10beec8a02e04ba3572584bf9db01a9801"
+    },
+    {
+      "file": "review-release-network-post-reset.json",
+      "source": "/tmp/review-release-network-post-reset.json",
+      "bytes": 1725,
+      "sha256": "285aec401db95ed7fd79533484129e0cc1677edae15a65aa826c15c4adb0ff9a"
+    },
+    {
+      "file": "review-release-network-reset.json",
+      "source": "/tmp/review-release-network-reset.json",
+      "bytes": 1886,
+      "sha256": "551a92e892040fac94bf1968a422a6d9684a3098b343af7b90156dbd63165ad4"
+    },
+    {
+      "file": "review-release-script-failure.json",
+      "source": "/tmp/review-release-script-failure.json",
+      "bytes": 968,
+      "sha256": "10ba086a4344cecffffac08a5e97b7d44878799fb816a5208a69a2542690dc57"
+    },
+    {
+      "file": "review-release-script-get-reset.json",
+      "source": "/tmp/review-release-script-get-reset.json",
+      "bytes": 640,
+      "sha256": "636d847a4d1126925696eaabc8a76347c459c53dcf33da17701ca43de850fd59"
+    },
+    {
+      "file": "review-release-script-post-reset.json",
+      "source": "/tmp/review-release-script-post-reset.json",
+      "bytes": 425,
+      "sha256": "497f0daa0f28784cc6916ccb5520d747381da1dfa09303d534348b51595a2826"
+    },
+    {
+      "file": "review-rollback-release6-migration.log",
+      "source": "/tmp/review-rollback-release6-migration.log",
+      "bytes": 351,
+      "sha256": "349dbbda4781d87c265d8743a8a7c206e9356223520de96bcc0f54173ca9a4fb"
+    },
+    {
+      "file": "review-rollback-release6-sw.log",
+      "source": "/tmp/review-rollback-release6-sw.log",
+      "bytes": 252,
+      "sha256": "2b367ccdae66e5421cb32e83450203084b007008eee7b491cc5ad4fb125e1001"
+    },
+    {
+      "file": "review-rollback-release6-typecheck.log",
+      "source": "/tmp/review-rollback-release6-typecheck.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "review-rollback-release6-validation.json",
+      "source": "/tmp/review-rollback-release6-validation.json",
+      "bytes": 1897,
+      "sha256": "4a6edd14eb6dba960e6b5648133b071faddacb1a1f65dab7203dc3e8296767ae"
+    },
+    {
+      "file": "review-rollback-release6-web.log",
+      "source": "/tmp/review-rollback-release6-web.log",
+      "bytes": 88514,
+      "sha256": "0b49b06f50d8f1ad3c52b56cca49498332b418816bf6869f8665719cd06670c0"
+    },
+    {
+      "file": "review-webkit-blob-fix-evidence.md",
+      "source": "/tmp/review-webkit-blob-fix-evidence.md",
+      "bytes": 5290,
+      "sha256": "636afc56f230d0ceb3dff3ab43972724bda251842309028127eb549319a9bcf0"
+    },
+    {
+      "file": "review-webkit-debug-idb-independent.md",
+      "source": "/tmp/review-webkit-debug-idb-independent.md",
+      "bytes": 4335,
+      "sha256": "7bf5d0e0b2b24ca055b907a488c62bc5a695f249af9a0394972f353f4deefdfd"
+    },
+    {
+      "file": "review-webkit-debug-idb.json",
+      "source": "/tmp/review-webkit-debug-idb.json",
+      "bytes": 35119,
+      "sha256": "332a3c8971d2aebe879ab7fb43a11b3a4172ff5fdd54b462f4648293f4487709"
+    },
+    {
+      "file": "review-webkit-official-before-1.json",
+      "source": "/tmp/review-webkit-official-before-1.json",
+      "bytes": 1069,
+      "sha256": "0bb9c95e9dc34781c112150f875fc37e370886da8475dd773e31f5617fbde65c"
+    },
+    {
+      "file": "review-webkit-official-fixed-full.json",
+      "source": "/tmp/review-webkit-official-fixed-full.json",
+      "bytes": 1546,
+      "sha256": "fc1e2cd46edc6f6d4c63207f56f9b46b270dfd7ef93f90f4416ec370abd8c485"
+    },
+    {
+      "file": "review-webkit-sw-activation-independent.md",
+      "source": "/tmp/review-webkit-sw-activation-independent.md",
+      "bytes": 3284,
+      "sha256": "10b630f035f55b5456679c785a70ed008883cd487cefd7c82464493ad9b9666c"
+    },
+    {
+      "file": "review-webkit-sw-causal-comparison.json",
+      "source": "/tmp/review-webkit-sw-causal-comparison.json",
+      "bytes": 1669,
+      "sha256": "c55c33813a427cf5e1cf75d9dbf43571461b4ae430a1ce5dc71c6fd0d36f0d15"
+    },
+    {
+      "file": "review-webkit-sw-no_seed.log",
+      "source": "/tmp/review-webkit-sw-no_seed.log",
+      "bytes": 4814,
+      "sha256": "d7b309579da04f56d9af4874d6cf76d019f5cf0f72fe192fa3baf33ddd788f03"
+    },
+    {
+      "file": "review-webkit-sw-wait_activated.log",
+      "source": "/tmp/review-webkit-sw-wait_activated.log",
+      "bytes": 1513,
+      "sha256": "c17ae90c2165529948daba5c53e28bc568d7d3667e6569c5a88e180c015e25c1"
+    },
+    {
+      "file": "validation-summary.json",
+      "source": "Final validation summary",
+      "bytes": 1265,
+      "sha256": "776b0a5f5e70f5682a25d8d21bc508d492b526db3ba7248ec9d7f5a70b9610d2"
+    },
+    {
+      "file": "opentu-final-cleanup.json",
+      "source": "/tmp/opentu-final-cleanup.json",
+      "bytes": 336,
+      "sha256": "5f43d3218549842063a56f21d3a8bde19f90f3673bf61af173f948f7f5de7c8a"
+    },
+    {
+      "file": "README.md",
+      "source": "Evidence index",
+      "bytes": 1251,
+      "sha256": "c4e56ed2194bfe2fd94f3373effdec456c7aff4ed982d7535e30d47cc225c116"
+    }
+  ]
+}

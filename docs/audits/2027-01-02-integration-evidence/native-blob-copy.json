@@ -1,0 +1,50 @@
+[
+  {
+    "detach": false,
+    "round": 0,
+    "passed": 20,
+    "errors": []
+  },
+  {
+    "detach": false,
+    "round": 1,
+    "passed": 20,
+    "errors": []
+  },
+  {
+    "detach": false,
+    "round": 2,
+    "passed": 20,
+    "errors": []
+  },
+  {
+    "detach": false,
+    "round": 3,
+    "passed": 20,
+    "errors": []
+  },
+  {
+    "detach": true,
+    "round": 0,
+    "passed": 20,
+    "errors": []
+  },
+  {
+    "detach": true,
+    "round": 1,
+    "passed": 20,
+    "errors": []
+  },
+  {
+    "detach": true,
+    "round": 2,
+    "passed": 20,
+    "errors": []
+  },
+  {
+    "detach": true,
+    "round": 3,
+    "passed": 20,
+    "errors": []
+  }
+]

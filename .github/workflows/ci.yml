@@ -69,6 +69,10 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=4096
         run: npx nx affected -t build --base=${{ steps.affected-base.outputs.base }} --parallel=1 --output-style=stream --verbose
       - run: npx nx affected -t lint --exclude=drawnix --base=${{ steps.affected-base.outputs.base }} --verbose
+      - name: Lint changed Drawnix files
+        env:
+          LINT_BASE: ${{ steps.affected-base.outputs.base }}
+        run: node scripts/lint-changed-drawnix.cjs "$LINT_BASE"
       - name: Verify startup bundle
         if: steps.affected-web.outputs.affected == 'true'
         run: |

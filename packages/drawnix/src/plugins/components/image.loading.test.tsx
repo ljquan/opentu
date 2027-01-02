@@ -26,6 +26,13 @@ describe('canvas image automatic loading', () => {
   const readCache = vi.mocked(unifiedCacheService.getCachedImageBlobWithThumbnailFallback);
   const observe = vi.fn();
   const revokeObjectURL = vi.fn();
+  const originalServiceWorker = Object.getOwnPropertyDescriptor(navigator, 'serviceWorker');
+  const controlPageWithServiceWorker = () => {
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: { controller: {} },
+    });
+  };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -45,6 +52,11 @@ describe('canvas image automatic loading', () => {
 
   afterEach(() => {
     cleanup();
+    if (originalServiceWorker) {
+      Object.defineProperty(navigator, 'serviceWorker', originalServiceWorker);
+    } else {
+      delete (navigator as unknown as { serviceWorker?: unknown }).serviceWorker;
+    }
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     vi.useRealTimers();
@@ -72,7 +84,8 @@ describe('canvas image automatic loading', () => {
     expect(image.style.opacity).toBe('1');
   });
 
-  it('keeps the original image available when cache reading fails', async () => {
+  it('keeps the SW-controlled original image available when cache reading fails', async () => {
+    controlPageWithServiceWorker();
     readCache.mockRejectedValue(new Error('cache unavailable'));
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     render(<CanvasImage {...props} />);
@@ -84,16 +97,19 @@ describe('canvas image automatic loading', () => {
   it('loads a changed source without requiring selection', async () => {
     const { rerender } = render(<CanvasImage {...props} />);
     const url = '/__aitu_cache__/image/b.png';
+    readCache.mockResolvedValue(new Blob(['replacement image']));
     rerender(<CanvasImage {...props} imageItem={{ ...props.imageItem, url }} />);
-    expect(document.querySelector('img')?.getAttribute('src')).toBe(url);
-    await waitFor(() => expect(readCache).toHaveBeenCalledWith(url));
+    expect(document.querySelector('img')?.getAttribute('src')).toBeNull();
+    await waitFor(() => expect(document.querySelector('img')?.getAttribute('src')).toBe('blob:cached-image'));
+    expect(readCache).toHaveBeenCalledWith(url);
     expect(observe).not.toHaveBeenCalled();
   });
 
   it('acknowledges the actual canvas load, invalidates changed sources and cleans up on unmount', async () => {
+    readCache.mockResolvedValue(new Blob(['canvas image']));
     const { rerender, unmount } = render(<CanvasImage {...props} />);
     const image = screen.getByRole('presentation');
-    await waitFor(() => expect(readCache).toHaveBeenCalled());
+    await waitFor(() => expect(image.getAttribute('src')).toBe('blob:cached-image'));
     expect(isCanvasImageReady(props.board, 'a', props.imageItem.url)).toBe(false);
     fireEvent.load(image);
     expect(isCanvasImageReady(props.board, 'a', props.imageItem.url)).toBe(true);
@@ -102,6 +118,7 @@ describe('canvas image automatic loading', () => {
     rerender(<CanvasImage {...props} imageItem={{ ...props.imageItem, url }} />);
     expect(isCanvasImageReady(props.board, 'a', props.imageItem.url)).toBe(false);
     expect(isCanvasImageReady(props.board, 'a', url)).toBe(false);
+    await waitFor(() => expect(image.getAttribute('src')).toBe('blob:cached-image'));
     fireEvent.load(image);
     expect(isCanvasImageReady(props.board, 'a', url)).toBe(true);
     unmount();
@@ -115,6 +132,7 @@ describe('canvas image automatic loading', () => {
   });
 
   it('ends a hung generated image load and reloads the same canvas result on retry', async () => {
+    controlPageWithServiceWorker();
     vi.useFakeTimers();
     const element = { ...props.element, generationTaskId: 'task-1' };
     const { unmount } = render(<CanvasImage {...props} element={element} />);
@@ -135,6 +153,7 @@ describe('canvas image automatic loading', () => {
   });
 
   it('recovers when the original generated image finishes after its loading deadline', async () => {
+    controlPageWithServiceWorker();
     vi.useFakeTimers();
     render(<CanvasImage {...props} element={{ ...props.element, generationTaskId: 'task-1' }} />);
     await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
@@ -152,6 +171,7 @@ describe('canvas image automatic loading', () => {
   });
 
   it('does not let the old source deadline fail a replacement image', async () => {
+    controlPageWithServiceWorker();
     vi.useFakeTimers();
     const element = { ...props.element, generationTaskId: 'task-1' };
     const { rerender } = render(<CanvasImage {...props} element={element} />);
@@ -166,11 +186,35 @@ describe('canvas image automatic loading', () => {
     expect(getCanvasImageError(props.board, 'a', url)).toBeUndefined();
   });
 
-  it('acknowledges an image already decoded by the browser without waiting for another load event', async () => {
+  it.each([false, true])('acknowledges an already decoded image without another load event (SW controller: %s)', async (controlled) => {
+    if (controlled) controlPageWithServiceWorker();
+    else readCache.mockResolvedValue(new Blob(['decoded image']));
     vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
     vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(1920);
     render(<CanvasImage {...props} />);
+    if (!controlled) {
+      expect(document.querySelector('img')?.getAttribute('src')).toBeNull();
+      expect(isCanvasImageReady(props.board, 'a', props.imageItem.url)).toBe(false);
+    }
     await waitFor(() => expect(isCanvasImageReady(props.board, 'a', props.imageItem.url)).toBe(true));
+  });
+
+  it('reports missing local media without a controller and reloads it from cache on manual retry', async () => {
+    vi.useFakeTimers();
+    render(<CanvasImage {...props} element={{ ...props.element, generationTaskId: 'task-1' }} />);
+    expect(document.querySelector('img')?.getAttribute('src')).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(16_000));
+    expect(getCanvasImageError(props.board, 'a', props.imageItem.url)).toContain('加载失败');
+    expect(isCanvasImageReady(props.board, 'a', props.imageItem.url)).toBe(false);
+    readCache.mockResolvedValue(new Blob(['media saved later']));
+    await act(async () => {
+      expect(retryCanvasImage(props.board, 'a', props.imageItem.url)).toBe(true);
+    });
+    const image = screen.getByRole('presentation');
+    expect(image.getAttribute('src')).toBe('blob:cached-image');
+    fireEvent.load(image);
+    expect(getCanvasImageError(props.board, 'a', props.imageItem.url)).toBeUndefined();
+    expect(isCanvasImageReady(props.board, 'a', props.imageItem.url)).toBe(true);
   });
 
   it('preserves an opaque video URL and the poster stored on its element', () => {

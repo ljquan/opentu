@@ -1,0 +1,260 @@
+{
+  "directAssets": [
+    {
+      "asset": "assets/index-DFbzRxJi.js",
+      "size": 2263
+    },
+    {
+      "asset": "assets/index-CloB8yVl.css",
+      "size": 18900
+    }
+  ],
+  "entryDependencyGraph": [
+    "assets/bootstrap-Bvj4lV5D.js",
+    "assets/bootstrap-Da_CCXZb.css",
+    "assets/index-CloB8yVl.css",
+    "assets/index-DFbzRxJi.js",
+    "assets/main-DnJRKAD9.js"
+  ],
+  "startupBudget": [
+    {
+      "asset": "assets/bootstrap-Bvj4lV5D.js",
+      "size": 375952,
+      "limit": 512000,
+      "ok": true
+    },
+    {
+      "asset": "assets/index-CloB8yVl.css",
+      "size": 18900,
+      "limit": 512000,
+      "ok": true
+    },
+    {
+      "asset": "assets/main-DnJRKAD9.js",
+      "size": 3785,
+      "limit": 512000,
+      "ok": true
+    },
+    {
+      "asset": "assets/index-DFbzRxJi.js",
+      "size": 2263,
+      "limit": 512000,
+      "ok": true
+    },
+    {
+      "asset": "assets/bootstrap-Da_CCXZb.css",
+      "size": 1873,
+      "limit": 512000,
+      "ok": true
+    }
+  ],
+  "canvasEntry": "_canvas-DVfMKU4H.js",
+  "canvasBudget": {
+    "assets": [
+      {
+        "asset": "assets/canvas-DVfMKU4H.js",
+        "size": 645387,
+        "gzipSize": 201327
+      },
+      {
+        "asset": "assets/bootstrap-Bvj4lV5D.js",
+        "size": 375952,
+        "gzipSize": 113929
+      },
+      {
+        "asset": "assets/task-queue-service-zgRGzoLV.js",
+        "size": 360455,
+        "gzipSize": 114388
+      },
+      {
+        "asset": "assets/asset.types-DmNoM3pP.js",
+        "size": 289762,
+        "gzipSize": 80024
+      },
+      {
+        "asset": "assets/sha256-CNf-2hWH.js",
+        "size": 264319,
+        "gzipSize": 64287
+      },
+      {
+        "asset": "assets/size-ratio-UrOuqwFt.js",
+        "size": 204542,
+        "gzipSize": 69859
+      },
+      {
+        "asset": "assets/canvas-board-ref-BvNnvaD4.css",
+        "size": 192777,
+        "gzipSize": 22017
+      },
+      {
+        "asset": "assets/canvas-board-ref-DRUUDFYj.js",
+        "size": 150358,
+        "gzipSize": 54697
+      },
+      {
+        "asset": "assets/canvas-DgoGJzN-.css",
+        "size": 139187,
+        "gzipSize": 24201
+      },
+      {
+        "asset": "assets/plait-core-D6fD3Bd8.js",
+        "size": 102402,
+        "gzipSize": 35019
+      },
+      {
+        "asset": "assets/registry-DUL87I66.js",
+        "size": 64570,
+        "gzipSize": 14846
+      },
+      {
+        "asset": "assets/runtime-model-discovery-CGs6aDZ6.js",
+        "size": 42763,
+        "gzipSize": 13709
+      },
+      {
+        "asset": "assets/fallback-utils-B9NSToD3.js",
+        "size": 41111,
+        "gzipSize": 14895
+      },
+      {
+        "asset": "assets/dep-fb848d5e-CetavMX8.js",
+        "size": 37472,
+        "gzipSize": 14942
+      },
+      {
+        "asset": "assets/tuzi-session-provider-sync-B9euec1t.js",
+        "size": 21739,
+        "gzipSize": 8223
+      },
+      {
+        "asset": "assets/index-CloB8yVl.css",
+        "size": 18900,
+        "gzipSize": 4544
+      },
+      {
+        "asset": "assets/model-pricing-service-C6FH7kDg.js",
+        "size": 13870,
+        "gzipSize": 4950
+      },
+      {
+        "asset": "assets/index-UMSYxCFK.js",
+        "size": 13607,
+        "gzipSize": 4952
+      },
+      {
+        "asset": "assets/asset-storage-service-CnE3Abmg.js",
+        "size": 11748,
+        "gzipSize": 4640
+      },
+      {
+        "asset": "assets/image-kWdBxLBL.js",
+        "size": 10106,
+        "gzipSize": 3925
+      },
+      {
+        "asset": "assets/index-EFFB6zUv.js",
+        "size": 7175,
+        "gzipSize": 3240
+      },
+      {
+        "asset": "assets/suno-model-aliases-Cj1TVcNR.js",
+        "size": 3950,
+        "gzipSize": 1217
+      },
+      {
+        "asset": "assets/main-DnJRKAD9.js",
+        "size": 3785,
+        "gzipSize": 1920
+      },
+      {
+        "asset": "assets/asset-cleanup-DDP-QVIt.js",
+        "size": 3469,
+        "gzipSize": 1475
+      },
+      {
+        "asset": "assets/active-tasks-CTxLi3cl.js",
+        "size": 3455,
+        "gzipSize": 1718
+      },
+      {
+        "asset": "assets/task-queue-service-De31eipm.css",
+        "size": 3122,
+        "gzipSize": 1042
+      },
+      {
+        "asset": "assets/aes-gcm-BstW13yE.js",
+        "size": 2383,
+        "gzipSize": 1027
+      },
+      {
+        "asset": "assets/index-DFbzRxJi.js",
+        "size": 2263,
+        "gzipSize": 1148
+      },
+      {
+        "asset": "assets/api-auth-error-event-D-KuDiwz.js",
+        "size": 2219,
+        "gzipSize": 815
+      },
+      {
+        "asset": "assets/bootstrap-Da_CCXZb.css",
+        "size": 1873,
+        "gzipSize": 588
+      },
+      {
+        "asset": "assets/createLucideIcon-NN4R4YOa.js",
+        "size": 1861,
+        "gzipSize": 801
+      },
+      {
+        "asset": "assets/index-Ct14Uqhh.css",
+        "size": 1784,
+        "gzipSize": 682
+      },
+      {
+        "asset": "assets/ASSET_CONSTANTS-BawdrgDj.js",
+        "size": 1612,
+        "gzipSize": 818
+      },
+      {
+        "asset": "assets/index-84rYKjBt.js",
+        "size": 1133,
+        "gzipSize": 590
+      },
+      {
+        "asset": "assets/crypto-utils-C6Bmwh7w.js",
+        "size": 632,
+        "gzipSize": 384
+      },
+      {
+        "asset": "assets/ppt-ui-events-BSvT4ROn.js",
+        "size": 538,
+        "gzipSize": 295
+      },
+      {
+        "asset": "assets/index-tMw-QpWa.js",
+        "size": 400,
+        "gzipSize": 304
+      }
+    ],
+    "totalBytes": 3042681,
+    "gzipBytes": 887438,
+    "limits": {
+      "assetBytes": 716800,
+      "totalBytes": 3145728,
+      "gzipBytes": 921600
+    }
+  },
+  "chunkCycles": [],
+  "idlePrefetchGroups": [
+    "ai-chat",
+    "tool-windows",
+    "diagram-engines",
+    "office-data",
+    "editor-engines",
+    "media-viewer",
+    "external-skills",
+    "runtime-static-assets",
+    "offline-static-assets"
+  ]
+}

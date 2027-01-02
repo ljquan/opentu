@@ -97,7 +97,7 @@
     "@plait/mind": "^0.84.0",
     "@plait/text-plugins": "^0.84.0",
     "@tanstack/react-virtual": "^3.13.13",
-    "axios": "^1.20.0",
+    "axios": "^1.22.0",
     "browser-fs-access": "^0.35.0",
     "classnames": "^2.5.1",
     "clipper-lib": "^6.4.2",
@@ -127,7 +127,7 @@
     "viewerjs": "^1.11.7",
     "web-vitals": "^5.1.0",
     "winbox": "^0.2.82",
-    "xlsx": "^0.18.5"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@babel/core": "^7.14.5",
@@ -175,7 +175,7 @@
     "js-yaml": "^4.1.1",
     "jsdom": "~22.1.0",
     "nx": "19.3.0",
-    "postcss": "^8.5.6",
+    "postcss": "^8.5.23",
     "prettier": "^2.6.2",
     "rollup-plugin-visualizer": "^6.0.5",
     "sass": "^1.55.0",

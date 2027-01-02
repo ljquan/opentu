@@ -1,0 +1,21 @@
+[2m[WebServer] [22m(node:80281) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:80282) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:80282) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+REVIEW_PHASE {"variant":"wait_activated","label":"start","elapsedMs":0}
+REVIEW_PHASE {"variant":"wait_activated","label":"fixture-ready","elapsedMs":172}
+REVIEW_PHASE {"variant":"wait_activated","label":"previous-ready","elapsedMs":208}
+REVIEW_PHASE {"variant":"wait_activated","label":"previous-activated","elapsedMs":220}
+REVIEW_PHASE {"variant":"wait_activated","label":"app-loaded","elapsedMs":257}
+REVIEW_PHASE {"variant":"wait_activated","label":"controller-activated","elapsedMs":294}
+REVIEW_PHASE {"variant":"wait_activated","label":"draft-created","elapsedMs":939}
+REVIEW_PHASE {"variant":"wait_activated","label":"update-ready","elapsedMs":957}
+REVIEW_PHASE {"variant":"wait_activated","label":"completed","elapsedMs":4025}
+  ✓  1 apps/web-e2e/src/smoke/review-webkit-wait_activated.spec.ts:89:11 › 正式构建的缓存与画板 › @production 等待中的缓存服务经确认后接管并保留原草稿 (4.4s)
+
+  1 passed (5.0s)

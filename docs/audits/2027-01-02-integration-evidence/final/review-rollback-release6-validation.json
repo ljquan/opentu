@@ -1,0 +1,55 @@
+{
+  "head": "0de93caa3e0f6949513c853b809bc8f0d430bebf",
+  "trackedWorktreeClean": true,
+  "version": "1.2.30",
+  "output": "/Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102/dist/apps/web",
+  "fileCount": 682,
+  "totalBytes": 38143656,
+  "checks": {
+    "migration": "11/11 passed",
+    "drawnixTypecheck": "passed (exit 0)",
+    "webBuild": "passed (exit 0)",
+    "serviceWorkerBuild": "passed (exit 0, after Web)"
+  },
+  "keyArtifacts": [
+    {
+      "file": "/Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102/dist/apps/web/index.html",
+      "bytes": 37669,
+      "sha256": "6869ef9e5f7ea66d6b5e9f40921c5418bc852844ca8ea52eeb32f8d9b8e569fe"
+    },
+    {
+      "file": "/Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102/dist/apps/web/sw.js",
+      "bytes": 157182,
+      "sha256": "7f78235a0fd95f64ce3db301812ae59c7fba97e32dc1e343632b0e7b448d9114"
+    },
+    {
+      "file": "/Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102/dist/apps/web/version.json",
+      "bytes": 190,
+      "sha256": "e64208899244ec078525ac90983ebd1983d54b0a68308604dc718357af737ae1"
+    }
+  ],
+  "logs": {
+    "migration": "/tmp/review-rollback-release6-migration.log",
+    "typecheck": "/tmp/review-rollback-release6-typecheck.log",
+    "web": "/tmp/review-rollback-release6-web.log",
+    "sw": "/tmp/review-rollback-release6-sw.log"
+  },
+  "commands": [
+    {
+      "cwd": "packages/drawnix",
+      "command": "../../node_modules/.bin/vitest run src/services/asset-storage-migration.test.ts --config vitest.config.ts"
+    },
+    {
+      "cwd": ".",
+      "command": "node_modules/.bin/tsc -p packages/drawnix/tsconfig.lib.json --noEmit"
+    },
+    {
+      "cwd": "apps/web",
+      "command": "../../node_modules/.bin/vite build"
+    },
+    {
+      "cwd": "apps/web",
+      "command": "../../node_modules/.bin/vite build -c vite.sw.config.ts"
+    }
+  ]
+}

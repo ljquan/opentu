@@ -1,3 +1,4 @@
+import { GenerationCostEstimate } from './GenerationCostEstimate';
 import { assertConfirmedCanvasDraft, type ConfirmedCanvasDraft } from '../../services/canvas-director/draft-submission';
 import { useTuziGalleryImport } from '../../hooks/useTuziGalleryImport';
 import { isMuseVideoModel, getMuseFileMime, MUSE_MEDIA_MIMES } from '../../constants/muse-video';
@@ -9118,7 +9119,6 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
             ATTACHED_ELEMENT_CLASS_NAME,
             className,
             {
-              'ai-input-bar--with-inspiration': showInspirationBoard,
               'ai-input-bar--bound-image': Boolean(boundInputPosition) && !generationNodeEditor.activeId,
               'ai-input-bar--generation-editor': Boolean(generationNodeEditor.activeId),
               'ai-input-bar--chat-drawer-open': chatDrawerControl.isDrawerOpen,
@@ -9463,6 +9463,14 @@ export const AIInputBar: React.FC<AIInputBarProps> = React.memo(
                   )}
               </>
             }
+            costEstimate={(generationType === 'image' || generationType === 'video') ? (
+              <GenerationCostEstimate type={generationType} modelId={selectedModel}
+                modelRef={selectedModelRef} params={selectedParams} count={selectedCount}
+                prompt={prompt} language={language}
+                selectedTexts={allContent.filter(item => item.type === 'text' && item.text).map(item => item.text!)}
+                inputImageCount={allContent.filter(item => item.type === 'image' || item.type === 'graphics').length}
+                hasInputVideo={allContent.some(item => item.type === 'video' || item.type === 'audio')} />
+            ) : null}
             sendButton={
               <button
                 className={classNames('ai-input-bar__send-btn', {

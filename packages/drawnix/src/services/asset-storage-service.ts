@@ -8,7 +8,6 @@
  */
 
 import localforage from 'localforage';
-import { calculateBlobChecksum } from '@aitu/utils';
 import { generateUUID } from '../utils/runtime-helpers';
 import { ASSET_CONSTANTS } from '../constants/ASSET_CONSTANTS';
 import {
@@ -35,6 +34,11 @@ import {
 
 /** 素材库 URL 前缀（用于本地上传的素材） */
 const ASSET_URL_PREFIX = '/asset-library/';
+
+async function calculateBlobChecksum(blob: Blob): Promise<string> {
+  const utils = await import('@aitu/utils');
+  return utils.calculateBlobChecksum(blob);
+}
 
 /**
  * Custom Error Classes
@@ -76,6 +80,7 @@ export class ValidationError extends AssetStorageError {
 class AssetStorageService {
   private store: LocalForage | null = null;
   private migrationDone = false;
+  private initialization: Promise<void> | null = null;
 
   private getFileExtension(mimeType: string): string {
     const normalizedMimeType = mimeType.toLowerCase();
@@ -181,14 +186,19 @@ class AssetStorageService {
    * 初始化存储服务
    */
   async initialize(): Promise<void> {
-    this.store = localforage.createInstance({
+    if (this.initialization) return this.initialization;
+    this.store ??= localforage.createInstance({
       name: ASSET_CONSTANTS.STORAGE_NAME,
       storeName: ASSET_CONSTANTS.STORE_NAME,
       description: 'Media library assets storage',
     });
 
-    // 执行数据迁移
-    await this.migrateOldData();
+    this.initialization = this.migrateOldData();
+    try {
+      await this.initialization;
+    } finally {
+      this.initialization = null;
+    }
   }
 
   /**
@@ -199,16 +209,20 @@ class AssetStorageService {
   private async migrateOldData(): Promise<void> {
     if (this.migrationDone || !this.store) return;
 
-    const migrationKey = 'drawnix_asset_migration_v4'; // 更新版本号，重新迁移
-    const migrated = localStorage.getItem(migrationKey);
-    if (migrated === 'done') {
-      this.migrationDone = true;
-      return;
+    // v4 could mark partial failures as complete. Rescan those libraries once.
+    const migrationKey = 'drawnix_asset_migration_v5';
+    try {
+      if (localStorage.getItem(migrationKey) === 'done') {
+        this.migrationDone = true;
+        return;
+      }
+    } catch {
+      // IndexedDB may still be available when localStorage is denied.
     }
 
     try {
       const keys = await this.store.keys();
-      let migratedCount = 0;
+      let failed = false;
 
       for (const key of keys) {
         try {
@@ -217,44 +231,64 @@ class AssetStorageService {
 
           // 迁移旧版数据（包含 blobData 的格式）
           if (this.isLegacyFormat(item)) {
-            const contentHash = await calculateBlobChecksum(item.blobData);
+            // WebKit can keep a cross-database Blob tied to the source record's
+            // file handle after that record is replaced. Materialize one item
+            // at a time so the destination owns bytes that survive navigation.
+            const migratedBlob = new Blob([await item.blobData.arrayBuffer()], {
+              type: item.blobData.type,
+            });
+            const contentHash = await calculateBlobChecksum(migratedBlob);
             // 生成新的 URL
             const assetUrl = this.generateAssetUrl(contentHash, item.mimeType);
 
             // 将 Blob 数据迁移到统一缓存
             const cacheType = item.type === 'IMAGE' ? 'image' : item.type === 'AUDIO' ? 'audio' : 'video';
-            await unifiedCacheService.cacheMediaFromBlob(assetUrl, item.blobData, cacheType, {
+            await unifiedCacheService.cacheMediaFromBlob(assetUrl, migratedBlob, cacheType, {
               contentHash,
               taskId: item.id,
               prompt: item.prompt,
               model: item.modelName,
             });
 
+            // Cache writes may be paused during cleanup and return without storing.
+            // Keep the legacy Blob until local persisted media can be read back.
+            const persistedBlob = await unifiedCacheService.getCachedBlob(assetUrl, {
+              allowNetwork: false,
+            });
+            if (!persistedBlob || persistedBlob.size !== item.blobData.size) {
+              throw new Error('Migrated asset media is not available in local storage');
+            }
+            // Blob size can survive even when its underlying body is unavailable.
+            // Read the persisted bytes before removing the only legacy copy.
+            if ((await calculateBlobChecksum(persistedBlob)) !== contentHash) {
+              throw new Error('Migrated asset media does not match the original');
+            }
+
             // 更新为新格式（不含 blobData）
+            const { blobData: _blobData, ...metadata } = item;
             const newStoredAsset: StoredAsset = {
-              id: item.id,
-              type: item.type,
-              source: item.source,
+              ...metadata,
               url: assetUrl,
-              name: item.name,
-              mimeType: item.mimeType,
-              createdAt: item.createdAt,
-              size: item.size,
               contentHash,
-              prompt: item.prompt,
-              modelName: item.modelName,
             };
 
             await this.store.setItem(key, newStoredAsset);
-            migratedCount++;
+
           }
         } catch (error) {
+          failed = true;
           console.error(`[AssetStorageService] Failed to process asset ${key}:`, error);
         }
       }
 
-      localStorage.setItem(migrationKey, 'done');
-      this.migrationDone = true;
+      if (!failed) {
+        this.migrationDone = true;
+        try {
+          localStorage.setItem(migrationKey, 'done');
+        } catch {
+          // A later session can safely repeat this idempotent scan.
+        }
+      }
     } catch (error) {
       console.error('[AssetStorageService] Migration failed:', error);
     }
@@ -403,11 +437,14 @@ class AssetStorageService {
   /**
    * Get All Assets
    * 获取所有素材 - 使用分批并行加载优化性能
-   * 只返回 Cache Storage 中实际存在的素材
+   * 本地素材同时检查 Cache Storage 与 IndexedDB Blob 回退存储。
    */
   async getAllAssets(): Promise<Asset[]> {
     // console.log('[AssetStorageService] getAllAssets called');
     this.ensureInitialized();
+    // Store creation happens before migration. Concurrent subscribers must not
+    // interpret a legacy row as current metadata while migration is writing it.
+    if (this.initialization) await this.initialization;
 
     try {
       const keys = await this.store!.keys();
@@ -442,11 +479,16 @@ class AssetStorageService {
             const stored = (await this.store!.getItem(key)) as StoredAsset | null;
             if (!stored) return null;
 
-            // 验证 Cache Storage 中是否有实际数据
-            // 只检查 /asset-library/ 前缀的本地上传素材
-            if (stored.url.startsWith('/asset-library/')) {
-              if (validCacheUrls.size > 0 && !validCacheUrls.has(stored.url)) {
-                // Cache Storage 中没有实际数据，跳过此素材
+            // Cache Storage may contain only some media: unavailable writes fall
+            // back to IndexedDB. Keep those assets visible without network reads.
+            if (
+              stored.url.startsWith('/asset-library/') &&
+              !validCacheUrls.has(stored.url)
+            ) {
+              const localBlob = await unifiedCacheService.getCachedBlob(stored.url, {
+                allowNetwork: false,
+              });
+              if (!localBlob) {
                 return null;
               }
             }

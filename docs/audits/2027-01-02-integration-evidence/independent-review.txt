@@ -1,0 +1,16 @@
+独立复核范围与结论（2027-01-02）
+
+integration_review：
+- 回滚迁移回移仅相关方法和状态；旧静态checksum导入等业务差异保留。
+- 回移前迁移测试9失败1通过；回移后迁移10/10、缓存19/19通过；Drawnix类型检查通过。
+- 回滚Web和SW依次构建通过。真实浏览器部分迁移回滚由主任务重新验证，三浏览器通过。
+- WebKit诊断的30+12+1轮通过不足以关闭release5失败；未确认根因，不进行推测性产品修改。
+
+review_hardening：
+- Nx在独立空缓存中生成依赖图；非法跨项目导入被拒绝；@aitu/utils例外仅精确包名且其他边界约束保留。
+- Console gate Chrome/Firefox/WebKit合计6/6通过，含声明预期失败的负例；异步读取异常保留原文本。
+- Firefox延迟Cache.put 50ms在旧构建复现12条旧格式读取竞态，新构建1/1通过；无循环等待路径。
+- 验收脚本未发现明确Blob生命周期误用，route on 2/3、off 3/3；失败路径没有createObjectURL或revokeObjectURL。
+- 先前WebKit本地助手通过使用HTTP页面；HTTPS到本地HTTP被浏览器在转发前阻止，原生实际桥服务矩阵同样失败，不能豁免错误。
+
+本复核不是对全部历史代码的无缺陷证明。WebKit两项失败与真实测试站/真机缺口仍在。
