@@ -233,7 +233,18 @@ async function rawAssets(page) {
       });
     } finally {
       await context.close();
-      if (profile) fs.rmSync(profile, { recursive: true, force: true });
+      if (profile) {
+        const result = results.at(-1);
+        if (
+          result?.passed === false &&
+          process.env.ACCEPTANCE_KEEP_FAILED_PROFILE === '1'
+        ) {
+          // Preserve the synthetic test data for native Blob-file diagnosis.
+          result.profile = profile;
+        } else {
+          fs.rmSync(profile, { recursive: true, force: true });
+        }
+      }
     }
     console.log(JSON.stringify(results.at(-1)));
   }
