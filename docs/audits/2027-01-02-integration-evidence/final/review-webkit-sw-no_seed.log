@@ -1,0 +1,69 @@
+[2m[WebServer] [22m(node:80223) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:80224) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:80224) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+REVIEW_PHASE {"variant":"no_seed","label":"start","elapsedMs":0}
+REVIEW_PHASE {"variant":"no_seed","label":"fixture-ready","elapsedMs":146}
+REVIEW_PHASE {"variant":"no_seed","label":"previous-ready","elapsedMs":186}
+REVIEW_PHASE {"variant":"no_seed","label":"app-loaded","elapsedMs":242}
+  ✘  1 apps/web-e2e/src/smoke/review-webkit-no_seed.spec.ts:89:11 › 正式构建的缓存与画板 › @production 等待中的缓存服务经确认后接管并保留原草稿 (30.0s)
+
+
+  1) apps/web-e2e/src/smoke/review-webkit-no_seed.spec.ts:89:11 › 正式构建的缓存与画板 › @production 等待中的缓存服务经确认后接管并保留原草稿 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoMatchObject[2m([22m[32mexpected[39m[2m)[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 1[39m
+
+    [2m  Object {[22m
+    [32m-   "controllerState": "activated",[39m
+    [31m+   "controllerState": "activating",[39m
+    [2m  }[22m
+
+    Call Log:
+    - Timeout 30000ms exceeded while waiting on the predicate
+
+      116 |         await page.goto('/?sw=1');
+      117 |         mark('app-loaded');
+    > 118 |         await expect.poll(async () => page.evaluate(async () => {
+          |         ^
+      119 |           const registration = await navigator.serviceWorker.getRegistration();
+      120 |           return {
+      121 |             controllerState: navigator.serviceWorker.controller?.state ?? null,
+        at /Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/apps/web-e2e/src/smoke/review-webkit-no_seed.spec.ts:118:9
+
+    Error: 检测到 console error: Failed to load resource: the server responded with a status of 504 (Gateway Timeout) (https://nav.ourzhishi.top/api/assets/public/b846510b-d3c7-489c-94c9-de04038e110b)
+
+       at ../fixtures/test-base.ts:159
+
+      157 |           contentType: 'application/json',
+      158 |         });
+    > 159 |         throw new Error(
+          |               ^
+      160 |           `检测到 console error: ${unexpectedErrors.join(' | ')}`
+      161 |         );
+      162 |       }
+        at Object.exports.test._test.test.extend.consoleLogs.auto (/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/apps/web-e2e/src/fixtures/test-base.ts:159:15)
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../../tmp/review-webkit-sw-no_seed-results/review-webkit-no_seed-正式构建-25120-uction-等待中的缓存服务经确认后接管并保留原草稿/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../../tmp/review-webkit-sw-no_seed-results/review-webkit-no_seed-正式构建-25120-uction-等待中的缓存服务经确认后接管并保留原草稿/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../tmp/review-webkit-sw-no_seed-results/review-webkit-no_seed-正式构建-25120-uction-等待中的缓存服务经确认后接管并保留原草稿/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../tmp/review-webkit-sw-no_seed-results/review-webkit-no_seed-正式构建-25120-uction-等待中的缓存服务经确认后接管并保留原草稿/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    apps/web-e2e/src/smoke/review-webkit-no_seed.spec.ts:89:11 › 正式构建的缓存与画板 › @production 等待中的缓存服务经确认后接管并保留原草稿 

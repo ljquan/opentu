@@ -1,0 +1,192 @@
+{
+  "commit": "9a19391deab0e8f56e6b3f5ad39526790ea8f461",
+  "importers": 5,
+  "snapshotCount": 1613,
+  "errors": [],
+  "checkedRanges": [
+    {
+      "parent": "@babel/helper-compilation-targets@7.28.6",
+      "child": "browserslist",
+      "range": "^4.24.0",
+      "target": "4.28.7",
+      "installedRange": "^4.24.0",
+      "compatible": true
+    },
+    {
+      "parent": "@milkdown/components@7.18.0",
+      "child": "vue",
+      "range": "^3.5.20",
+      "target": "3.5.42",
+      "installedRange": "^3.5.20",
+      "compatible": true
+    },
+    {
+      "parent": "@milkdown/crepe@7.18.0",
+      "child": "vue",
+      "range": "^3.5.20",
+      "target": "3.5.42",
+      "installedRange": "^3.5.20",
+      "compatible": true
+    },
+    {
+      "parent": "@tailwindcss/node@4.1.18",
+      "child": "source-map-js",
+      "range": "^1.2.1",
+      "target": "1.2.2",
+      "installedRange": "^1.2.1",
+      "compatible": true
+    },
+    {
+      "parent": "@tailwindcss/postcss@4.1.18",
+      "child": "postcss",
+      "range": "^8.4.41",
+      "target": "8.5.23",
+      "installedRange": "^8.4.41",
+      "compatible": true
+    },
+    {
+      "parent": "@vue/language-core@2.2.0",
+      "child": "@vue/compiler-dom",
+      "range": "^3.5.0",
+      "target": "3.5.42",
+      "installedRange": "^3.5.0",
+      "compatible": true
+    },
+    {
+      "parent": "@vue/language-core@2.2.0",
+      "child": "@vue/shared",
+      "range": "^3.5.0",
+      "target": "3.5.42",
+      "installedRange": "^3.5.0",
+      "compatible": true
+    },
+    {
+      "parent": "autoprefixer@10.4.23",
+      "child": "browserslist",
+      "range": "^4.28.1",
+      "target": "4.28.7",
+      "installedRange": "^4.28.1",
+      "compatible": true
+    },
+    {
+      "parent": "axios@1.20.0",
+      "child": "follow-redirects",
+      "range": "^1.16.0",
+      "target": "1.16.2",
+      "installedRange": "^1.16.0",
+      "compatible": true
+    },
+    {
+      "parent": "browserslist@4.28.1",
+      "child": "baseline-browser-mapping",
+      "range": "^2.9.0",
+      "target": "2.11.0",
+      "installedRange": "^2.9.0",
+      "compatible": true
+    },
+    {
+      "parent": "core-js-compat@3.47.0",
+      "child": "browserslist",
+      "range": "^4.28.0",
+      "target": "4.28.7",
+      "installedRange": "^4.28.0",
+      "compatible": true
+    },
+    {
+      "parent": "css-tree@2.2.1",
+      "child": "source-map-js",
+      "range": "^1.0.1",
+      "target": "1.2.2",
+      "installedRange": "^1.0.1",
+      "compatible": true
+    },
+    {
+      "parent": "css-tree@2.3.1",
+      "child": "source-map-js",
+      "range": "^1.0.1",
+      "target": "1.2.2",
+      "installedRange": "^1.0.1",
+      "compatible": true
+    },
+    {
+      "parent": "http-proxy@1.18.1",
+      "child": "follow-redirects",
+      "range": "^1.0.0",
+      "target": "1.16.2",
+      "installedRange": "^1.0.0",
+      "compatible": true
+    },
+    {
+      "parent": "nx@19.3.0",
+      "child": "axios",
+      "range": "^1.6.0",
+      "target": "1.22.0",
+      "installedRange": "^1.6.0",
+      "compatible": true
+    },
+    {
+      "parent": "postcss@8.5.6",
+      "child": "nanoid",
+      "range": "^3.3.11",
+      "target": "3.3.18",
+      "installedRange": "^3.3.11",
+      "compatible": true
+    },
+    {
+      "parent": "postcss@8.5.6",
+      "child": "source-map-js",
+      "range": "^1.2.1",
+      "target": "1.2.2",
+      "installedRange": "^1.2.1",
+      "compatible": true
+    },
+    {
+      "parent": "sass@1.97.2",
+      "child": "source-map-js",
+      "range": ">=0.6.2 <2.0.0",
+      "target": "1.2.2",
+      "installedRange": ">=0.6.2 <2.0.0",
+      "compatible": true
+    },
+    {
+      "parent": "vite@6.4.1",
+      "child": "postcss",
+      "range": "^8.5.3",
+      "target": "8.5.23",
+      "installedRange": "^8.5.3",
+      "compatible": true
+    },
+    {
+      "parent": "wait-on@9.0.3",
+      "child": "axios",
+      "range": "^1.13.2",
+      "target": "1.22.0",
+      "installedRange": "^1.13.2",
+      "compatible": true
+    },
+    {
+      "parent": "webpack@5.104.1",
+      "child": "browserslist",
+      "range": "^4.28.1",
+      "target": "4.28.7",
+      "installedRange": "^4.28.1",
+      "compatible": true
+    }
+  ],
+  "vue": [
+    "@vue/compiler-core@3.5.42",
+    "@vue/compiler-dom@3.5.42",
+    "@vue/compiler-sfc@3.5.42",
+    "@vue/compiler-ssr@3.5.42",
+    "@vue/reactivity@3.5.42",
+    "@vue/runtime-core@3.5.42",
+    "@vue/runtime-dom@3.5.42",
+    "@vue/server-renderer@3.5.42",
+    "@vue/shared@3.5.42",
+    "vue@3.5.42"
+  ],
+  "integrity": "sha512-oLDq3jw7AcLqKWH2AhCpVTZl8mf6X2YReP+Neh0SJUzV/BdZYjth94tG5toiMB1PPrYtxOCfaoUCkvtuH+3AJA==",
+  "passed": true,
+  "specifiersChecked": 143,
+  "specifierComparison": "Compare effective pnpm override when configured, otherwise manifest range"
+}

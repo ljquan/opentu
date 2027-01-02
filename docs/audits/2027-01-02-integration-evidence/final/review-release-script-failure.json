@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "kind": "get",
+      "passed": true,
+      "reportWritten": true,
+      "leakedFixtureCredential": false,
+      "logIsSingleSanitizedJson": true,
+      "networkErrors": [
+        {
+          "path": "/",
+          "method": "GET",
+          "reason": "request-failed"
+        }
+      ],
+      "forwardedRequests": [
+        {
+          "path": "/",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "kind": "post",
+      "passed": true,
+      "exitCode": 1,
+      "reportWritten": true,
+      "leakedFixtureCredential": false,
+      "stderrBytes": 0,
+      "networkErrors": [
+        {
+          "path": "/api/pricing/estimate",
+          "method": "POST",
+          "reason": "request-failed"
+        }
+      ],
+      "hits": [
+        {
+          "path": "/",
+          "method": "GET"
+        },
+        {
+          "path": "/api/pricing/estimate",
+          "method": "POST"
+        }
+      ]
+    }
+  ]
+}

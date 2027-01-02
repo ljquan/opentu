@@ -1,0 +1,85 @@
+{
+  "revision": "b62f39fe8eea9444957bd2891331a0c7ebea87c8",
+  "metadata": [
+    {
+      "name": "fast-xml-parser",
+      "version": "5.12.1",
+      "integrityMatches": true,
+      "engines": null,
+      "dependencies": {
+        "strnum": "^2.5.1",
+        "is-unsafe": "^2.0.3",
+        "xml-naming": "^0.3.0",
+        "fast-xml-builder": "^1.3.2",
+        "@nodable/entities": "^3.1.0",
+        "path-expression-matcher": "^1.6.2"
+      },
+      "peerDependencies": {},
+      "repository": {
+        "url": "git+https://github.com/NaturalIntelligence/fast-xml-parser.git",
+        "type": "git"
+      }
+    },
+    {
+      "name": "prosemirror-view",
+      "version": "1.42.3",
+      "integrityMatches": true,
+      "engines": null,
+      "dependencies": {
+        "prosemirror-model": "^1.25.8",
+        "prosemirror-state": "^1.0.0",
+        "prosemirror-transform": "^1.1.0"
+      },
+      "peerDependencies": {},
+      "repository": {
+        "url": "git+https://code.haverbeke.berlin/prosemirror/prosemirror-view.git",
+        "type": "git"
+      }
+    },
+    {
+      "name": "prosemirror-model",
+      "version": "1.25.8",
+      "integrityMatches": true,
+      "engines": null,
+      "dependencies": {
+        "orderedmap": "^2.0.0"
+      },
+      "peerDependencies": {},
+      "repository": {
+        "url": "git+https://code.haverbeke.berlin/prosemirror/prosemirror-model.git",
+        "type": "git"
+      }
+    },
+    {
+      "name": "lodash",
+      "version": "4.18.1",
+      "integrityMatches": true,
+      "engines": null,
+      "dependencies": {},
+      "peerDependencies": {},
+      "repository": {
+        "url": "git+https://github.com/lodash/lodash.git",
+        "type": "git"
+      }
+    },
+    {
+      "name": "lodash-es",
+      "version": "4.18.1",
+      "integrityMatches": true,
+      "engines": null,
+      "dependencies": {},
+      "peerDependencies": {},
+      "repository": {
+        "url": "git+https://github.com/lodash/lodash.git",
+        "type": "git"
+      }
+    }
+  ],
+  "unresolvedSnapshots": [],
+  "sheetjs": {
+    "url": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "status": 200,
+    "bytes": 2409319,
+    "integrityMatches": true
+  }
+}

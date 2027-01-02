@@ -1,0 +1,225 @@
+{
+  "generation_calls": 0,
+  "cases": [
+    {
+      "case": "default/gpt-image-2.5-1k/1024x1024",
+      "status": 200,
+      "success": true,
+      "cache_control": "no-store",
+      "visible_in_authenticated_catalog": true,
+      "available": true,
+      "model": "gpt-image-2.5-1k",
+      "group": "default",
+      "amount_cny": 0.020000399999999998,
+      "quota": 14286,
+      "billing_type": "per_call",
+      "request_count": 1,
+      "assumptions": [
+        "before_channel_overrides",
+        "successful_generation"
+      ]
+    },
+    {
+      "case": "default/gpt-image-2.5-flare/1024x1024",
+      "status": 200,
+      "success": true,
+      "cache_control": "no-store",
+      "visible_in_authenticated_catalog": true,
+      "available": true,
+      "model": "gpt-image-2.5-flare",
+      "group": "default",
+      "amount_cny": 0.11999959999999998,
+      "quota": 85714,
+      "billing_type": "expression",
+      "request_count": 1,
+      "assumptions": [
+        "before_channel_overrides",
+        "successful_generation"
+      ]
+    },
+    {
+      "case": "default/gpt-image-2.5-flare/2880x2880",
+      "status": 200,
+      "success": true,
+      "cache_control": "no-store",
+      "visible_in_authenticated_catalog": true,
+      "available": true,
+      "model": "gpt-image-2.5-flare",
+      "group": "default",
+      "amount_cny": 0.21,
+      "quota": 150000,
+      "billing_type": "expression",
+      "request_count": 1,
+      "assumptions": [
+        "before_channel_overrides",
+        "successful_generation"
+      ]
+    },
+    {
+      "case": "default/doubao-seedream-4-5-251128/2048x2048",
+      "status": 200,
+      "success": true,
+      "cache_control": "no-store",
+      "visible_in_authenticated_catalog": true,
+      "available": true,
+      "model": "doubao-seedream-4-5-251128",
+      "group": "default",
+      "amount_cny": 0.12039999999999998,
+      "quota": 86000,
+      "billing_type": "per_call",
+      "request_count": 1,
+      "assumptions": [
+        "before_channel_overrides",
+        "successful_generation"
+      ]
+    },
+    {
+      "case": "image/gpt-image-2.5-1k/1024x1024",
+      "status": 200,
+      "success": true,
+      "cache_control": "no-store",
+      "visible_in_authenticated_catalog": false,
+      "available": false,
+      "reason": "model_unavailable",
+      "model": "gpt-image-2.5-1k",
+      "request_count": 1
+    },
+    {
+      "case": "image/gpt-image-2.5-flare/1024x1024",
+      "status": 200,
+      "success": true,
+      "cache_control": "no-store",
+      "visible_in_authenticated_catalog": true,
+      "available": true,
+      "model": "gpt-image-2.5-flare",
+      "group": "image",
+      "amount_cny": 0.21,
+      "quota": 150000,
+      "billing_type": "per_call",
+      "request_count": 1,
+      "assumptions": [
+        "before_channel_overrides",
+        "successful_generation"
+      ]
+    },
+    {
+      "case": "image/gpt-image-2.5-flare/2880x2880",
+      "status": 200,
+      "success": true,
+      "cache_control": "no-store",
+      "visible_in_authenticated_catalog": true,
+      "available": true,
+      "model": "gpt-image-2.5-flare",
+      "group": "image",
+      "amount_cny": 0.21,
+      "quota": 150000,
+      "billing_type": "per_call",
+      "request_count": 1,
+      "assumptions": [
+        "before_channel_overrides",
+        "successful_generation"
+      ]
+    },
+    {
+      "case": "image/doubao-seedream-4-5-251128/2048x2048",
+      "status": 200,
+      "success": true,
+      "cache_control": "no-store",
+      "visible_in_authenticated_catalog": false,
+      "available": false,
+      "reason": "model_unavailable",
+      "model": "doubao-seedream-4-5-251128",
+      "request_count": 1
+    },
+    {
+      "case": "原价分组/gpt-image-2.5-1k/1024x1024",
+      "status": 200,
+      "success": true,
+      "cache_control": "no-store",
+      "visible_in_authenticated_catalog": false,
+      "available": false,
+      "reason": "model_unavailable",
+      "model": "gpt-image-2.5-1k",
+      "request_count": 1
+    },
+    {
+      "case": "原价分组/gpt-image-2.5-flare/1024x1024",
+      "status": 200,
+      "success": true,
+      "cache_control": "no-store",
+      "visible_in_authenticated_catalog": true,
+      "available": true,
+      "model": "gpt-image-2.5-flare",
+      "group": "原价分组",
+      "amount_cny": 1.4751449999999997,
+      "quota": 1053675,
+      "billing_type": "token_estimate",
+      "request_count": 1,
+      "assumptions": [
+        "before_channel_overrides",
+        "successful_generation",
+        "output_usage_estimated",
+        "no_cache_assumed",
+        "gpt_image_2_family_estimate",
+        "auto_quality_high_assumed",
+        "prompt_tokens_estimated"
+      ]
+    },
+    {
+      "case": "原价分组/gpt-image-2.5-flare/2880x2880",
+      "status": 200,
+      "success": true,
+      "cache_control": "no-store",
+      "visible_in_authenticated_catalog": true,
+      "available": true,
+      "model": "gpt-image-2.5-flare",
+      "group": "原价分组",
+      "amount_cny": 4.981095,
+      "quota": 3557925,
+      "billing_type": "token_estimate",
+      "request_count": 1,
+      "assumptions": [
+        "before_channel_overrides",
+        "successful_generation",
+        "output_usage_estimated",
+        "no_cache_assumed",
+        "gpt_image_2_family_estimate",
+        "auto_quality_high_assumed",
+        "prompt_tokens_estimated"
+      ]
+    },
+    {
+      "case": "原价分组/doubao-seedream-4-5-251128/2048x2048",
+      "status": 200,
+      "success": true,
+      "cache_control": "no-store",
+      "visible_in_authenticated_catalog": true,
+      "available": true,
+      "model": "doubao-seedream-4-5-251128",
+      "group": "原价分组",
+      "amount_cny": 0.24999939999999998,
+      "quota": 178571,
+      "billing_type": "expression",
+      "request_count": 1,
+      "assumptions": [
+        "before_channel_overrides",
+        "successful_generation"
+      ]
+    }
+  ],
+  "cleanup": [
+    {
+      "id": 424,
+      "status": 200,
+      "success": true
+    },
+    {
+      "id": 425,
+      "status": 200,
+      "success": true
+    }
+  ],
+  "ledger_unchanged": true,
+  "passed": true,
+  "tested_at": 1798870896
+}

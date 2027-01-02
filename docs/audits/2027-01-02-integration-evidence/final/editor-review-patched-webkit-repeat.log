@@ -1,0 +1,24 @@
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-dependency-browser-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-dependency-browser-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+[2m[WebServer] [22m(node:75030) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:75035) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75035) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 apps/web-e2e/src/dependencies/editor-excel.spec.ts:129:5 › knowledge Markdown table and formula survive rich edit and reopen (5.9s)
+(node:75126) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75126) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 apps/web-e2e/src/dependencies/editor-excel.spec.ts:129:5 › knowledge Markdown table and formula survive rich edit and reopen (5.9s)
+(node:75178) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75178) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 apps/web-e2e/src/dependencies/editor-excel.spec.ts:129:5 › knowledge Markdown table and formula survive rich edit and reopen (5.6s)
+
+  3 passed (19.5s)

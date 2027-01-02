@@ -1,0 +1,20 @@
+{
+  "checked_at": "2027-01-02T07:08:47.418416+00:00",
+  "name": "/opentu-release-candidate-20270102",
+  "status": "running",
+  "running": true,
+  "readonly_rootfs": true,
+  "memory_bytes": 268435456,
+  "nano_cpus": 1000000000,
+  "ports": {
+    "80/tcp": [
+      {
+        "HostIp": "192.168.1.150",
+        "HostPort": "3224"
+      }
+    ]
+  },
+  "active_build": "web-c86e5370",
+  "source_commit": "c86e537095efbfacda1578b9a963bc17a1711238",
+  "purpose": "isolated read-only pricing/UI acceptance; generation blocked"
+}

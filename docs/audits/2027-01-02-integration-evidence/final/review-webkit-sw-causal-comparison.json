@@ -1,0 +1,81 @@
+{
+  "no_seed": {
+    "phases": [
+      {
+        "variant": "no_seed",
+        "label": "start",
+        "elapsedMs": 0
+      },
+      {
+        "variant": "no_seed",
+        "label": "fixture-ready",
+        "elapsedMs": 146
+      },
+      {
+        "variant": "no_seed",
+        "label": "previous-ready",
+        "elapsedMs": 186
+      },
+      {
+        "variant": "no_seed",
+        "label": "app-loaded",
+        "elapsedMs": 242
+      }
+    ],
+    "passed": false,
+    "activationTimeout": true,
+    "console504": true
+  },
+  "wait_activated": {
+    "phases": [
+      {
+        "variant": "wait_activated",
+        "label": "start",
+        "elapsedMs": 0
+      },
+      {
+        "variant": "wait_activated",
+        "label": "fixture-ready",
+        "elapsedMs": 172
+      },
+      {
+        "variant": "wait_activated",
+        "label": "previous-ready",
+        "elapsedMs": 208
+      },
+      {
+        "variant": "wait_activated",
+        "label": "previous-activated",
+        "elapsedMs": 220
+      },
+      {
+        "variant": "wait_activated",
+        "label": "app-loaded",
+        "elapsedMs": 257
+      },
+      {
+        "variant": "wait_activated",
+        "label": "controller-activated",
+        "elapsedMs": 294
+      },
+      {
+        "variant": "wait_activated",
+        "label": "draft-created",
+        "elapsedMs": 939
+      },
+      {
+        "variant": "wait_activated",
+        "label": "update-ready",
+        "elapsedMs": 957
+      },
+      {
+        "variant": "wait_activated",
+        "label": "completed",
+        "elapsedMs": 4025
+      }
+    ],
+    "passed": true,
+    "activationTimeout": false,
+    "console504": false
+  }
+}

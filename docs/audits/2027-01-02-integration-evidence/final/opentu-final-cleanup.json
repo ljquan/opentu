@@ -1,0 +1,15 @@
+{
+  "checked_at": "2027-01-02T07:09:43.888406+00:00",
+  "qa_credential_file_removed": true,
+  "temporary_tls_private_key_removed": true,
+  "test_ports_no_listeners": [
+    7203,
+    7215,
+    7317,
+    7318,
+    7343,
+    47291
+  ],
+  "candidate_preserved": "http://192.168.1.150:3224",
+  "original_server_credentials_unchanged": true
+}

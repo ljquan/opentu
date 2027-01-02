@@ -1,92 +1,140 @@
-# 2027-01-02 集成修复与验收
+# 2027-01-02 集成修复与最终验收
 
-**合并结论：关闭下述 WebKit 验收阻塞并完成真实测试站、手机验收后再合入发布分支。** 本地已补齐七类缺陷修复，但仍有 Blob 读取及 HTTPS 本地助手兼容问题，不能宣称所有功能零缺陷或可以无条件上线。
+**发布结论：当前不能批准覆盖全部目标浏览器的正式上线。** 存储、编辑器、Excel、网关报价及回滚补齐了实际验证；所测 WebKit 的 HTTPS 本地助手仍不可用。原生 Safari、手机真机和当前版本付费生成/扣费对账尚未验收。用户已明确暂不启用 Safari 自动化、暂不做手机真机，本轮没有修改这些设置。
 
-## 范围与版本
+本报告替代同日早期 release5 结论。早期失败证据保留；不能把旧报告的“Blob 未定位”或旧依赖计数作为当前结论，也不能只挑后续通过日志隐藏失败。
 
-- 基线：`8d8b094e2da7761cdf32352afdc8194d7974e8a0`。
-- 集成分支：`codex/hardening-integration-20270102`；本轮源码提交 `50cbbfaf`，包含基础加固、修复后的 #369 费用预估和 #371 国内模型路由。#368、#370 未纳入此次集成。
-- 后续提交 `c0564edc` 只增加验收脚本的失败 profile 保留开关，没有改变已构建、已测的产品代码。
-- 回滚分支：`codex/rollback-safe-baseline-20270102`；迁移热修复提交 `c00ebeaf`，基于旧业务版本补上存储、图片预览及 v5 迁移修复。
-- 这是“旧业务版本 + 热修复”的回滚包，不能用未经修改的旧版本替代。旧 v4 迁移器在部分迁移后回滚的实际验收中漏显示一条素材；原 Blob 仍在，未证实数据丢失。
-- 原工作区 `/Users/sdy09/Documents/ChatGPT/opentu1` 的 174 条已有改动未修改。没有推送、远端合并、部署、生产库访问或真实收费模型调用。
+## 版本、范围与 PR
 
-## 发现与修复
+| 项目 | 当前结果 |
+| --- | --- |
+| 共同基线 | `8d8b094e2da7761cdf32352afdc8194d7974e8a0` |
+| 集成分支 | `codex/hardening-integration-20270102` |
+| 最终产品提交 | `c86e537095efbfacda1578b9a963bc17a1711238`；后续提交只改验收脚本、测试和文档 |
+| 回滚提交 | `0de93caa`，分支 `codex/rollback-safe-baseline-20270102` |
+| 实际产物 | 682 文件，38,194,710 bytes；逐文件 SHA-256 与隔离测试站一致 |
+| 测试站 | `http://192.168.1.150:3224`，隔离容器 `opentu-release-candidate-20270102` |
+| 原工作区 | `/Users/sdy09/Documents/ChatGPT/opentu1`，174 条已有改动未由本轮修改 |
 
-| 已复现问题 | 修复与影响 | 证据 |
+2027-01-02 14:57（UTC+8）重新查询 GitHub，四个 PR 均为 `OPEN`、`mergedAt=null`：
+
+| PR | 内容 | 本地安全集成版 |
 | --- | --- | --- |
-| Cache Storage 与 IDB 混合存储时素材列表漏项 | 本地缓存列表未命中时读取 IDB 回退，禁止网络补读 | 混合存储真实浏览器验收；缓存单测 |
-| WebKit 的 Cache.put 成功返回但回读为空 | 写入后核对 write-id，不可回读使用现有 IDB 回退 | 三浏览器存储验收、缓存单测 |
-| 回读异常后元数据提交失败，旧 Cache 值无法恢复 | 区分“写入完成”和“回读成功”，保留旧值并按 write-id 回退，避免覆盖其他并发写入 | 缓存回滚单测、独立复现 |
-| 仅核对 Blob.size 就移除旧副本 | 回读并核对实际内容；不可读或内容不同保留旧 Blob，不标迁移完成 | 内容不可读、等长不同内容两项测试先失败后通过 |
-| 无 Service Worker 时首帧请求虚拟图片路径产生 404 | 等待本地 Blob，保留有界重试、可视区延迟及失败回调；最终失败释放旧 Blob 以允许换源恢复 | RetryImage 30 项及消费组件 24 项；正式 UI 验收 |
-| 列表在迁移完成前读取旧格式，触发 url.startsWith 异常 | 列表等待共享初始化 Promise；独立复核未发现循环等待 | 单测先失败后通过；Firefox Cache.put 延迟 50ms 的生产构建探针前失败、后通过 |
-| 部分迁移后直接回滚旧 v4 版本漏显示素材 | 回滚包同步补上 v5 迁移、历史字段保留及内容回读校验 | 旧回滚包失败证据；新回滚包三浏览器 partial-migration 场景 |
+| #368 | 嵌入画布案例会话刷新 | 未纳入当前方案 |
+| #369 | 图片/视频网关费用预估 | 包含修复后的实现 |
+| #370 | 画布创作对话体验 | 未纳入当前方案 |
+| #371 | 国内模型经兔子加速路由 | 包含修复后的实现 |
 
-没有新增服务端业务字段、表或数据库 DDL。v5 完成标记可以重建；旧素材成功迁移后的元数据仍使用现有格式，保留名称、角色、提示词等扩展字段。#369 的按次价格档位不写入旧版无法理解的共享持久缓存；历史不兼容项会被移除并标过期，用户设置、选中模型及其他价格保留。离线时缺失报价不虚构价格，联网后刷新。
+本地集成不等于远端合并。本轮未推送、合并远端 PR 或部署生产；只更新了授权测试机上的独立候选目录和容器。原测试画布 3222、网关 3220 及其他项目未被候选替换。
 
-## 验证结果
+## 已复现并修复的缺陷
 
-以下计数属于本次集成，不把此前独立分支的通过结果当作本次全量通过。生产 Web 和 SW 使用相同源码顺序构建；浏览器运行的是实际构建产物。
+| 问题 | 修复和验证 |
+| --- | --- |
+| Cache Storage 与 IDB 混合时素材列表漏项 | 列表未命中时读取现有 IDB 回退，不做网络补读；真实混合存储用例通过 |
+| WebKit Cache.put 返回成功但回读为空 | 按 write-id 回读确认；不可读时持久化到 IDB；三浏览器实际存储通过 |
+| 元数据提交失败后无法恢复旧 Cache 值 | 区分写入完成与回读成功，保留旧值，按 write-id 防止覆盖并发写入；回滚单测通过 |
+| 只比较 Blob.size 就删除旧副本 | 逐字节比较实际内容；读取失败或内容不同保留源 Blob，不标迁移完成；原反例先失败后通过 |
+| 无 SW 时首帧请求虚拟图片路径 404 | 等待本地 Blob，保留有界重试和失败恢复；图片单测与真实 UI 通过 |
+| 列表早于迁移完成读取旧格式 | 等待共享初始化 Promise；Firefox 延迟迁移探针通过，未发现循环等待 |
+| 部分迁移后回滚旧 v4 版本漏显示素材 | 回滚包带 v5 迁移、历史字段保留和回读校验；不能用未经热修复的原始旧版替代 |
+| WebKit 跨库复用 Blob 后导航无法读取 | 迁移前通过 arrayBuffer 物化独立字节，再构造新 Blob；原生 IDB、无请求拦截也能复现原问题，包一层 new Blob([blob]) 无效；修复后 200 图 × 5 次版本导航通过 |
+| Milkdown 表格快速点击后输入触发 mismatched transaction | 延迟回调检查销毁状态、document 与 selection，使用当前 state 创建事务；源码和发布 lib 同步补丁；三浏览器 21 次独立回归通过 |
+| 验收脚本异常可能打印测试凭据 | 网络回调异常、凭据 JSON 解析异常均转换为固定错误；仅虚构令牌的独立反例证实修复，失败仍退出 1 并保存脱敏报告 |
 
-| 检查 | 结果 | 范围 |
-| --- | --- | --- |
-| Drawnix 全量单测 | 439 文件通过、4 跳过；5,987 项通过、12 跳过 | 包括迁移、价格缓存、供应商路由及图片恢复 |
-| Web / react-text | 68 / 2 项通过 | 实际 Nx target 执行，无相关源码后续变动 |
-| 类型检查 | Drawnix / Web / E2E 通过 | 回滚包 Drawnix 也通过 |
-| Web / Service Worker 构建 | 集成与回滚包均通过 | 同树 Web 后 SW，无并行清空 dist |
-| 变更文件 lint | 0 errors、76 warnings | 在最终源码提交上执行；先生成 Nx 依赖图，不能静默跳过边界规则 |
-| Chrome 正式 UI | 31/31 通过 | 包含当前→刷新→回滚→升级、草稿及 SW 生命周期 |
-| Firefox 正式 UI | 31/31 通过 | 迁移 50ms 延迟专项已通过 |
-| WebKit 正式 UI | 10 通过、1 失败 | HTTPS 下本地助手连接被 mixed-content 检查阻止；其余含 Mermaid、4 个手机视口、3 项冒烟及2项 console gate |
-| Chrome 真实存储 | 8 场景通过 | 6 种迁移、价格缓存、公开价格只读 GET |
-| Firefox 真实存储 | 7 场景通过 | 6 种迁移及价格缓存重载/回滚 |
-| WebKit 真实存储 | 6 场景通过、1 失败，阻塞发布结论 | idb-only 导航后 Blob 仍偶发不可读；不能只引用此前通过结果 |
-| 体积门禁 | startup 与 size-limit 通过 | 画布启动依赖 3,046,648 bytes / gzip 888,648 bytes；预算 3,145,728 / 921,600，未抬高预算 |
-| 独立复核 | 已完成 | 两名独立审查者按 pr-break-review 复核；Nx 边界反例被拒绝，三浏览器 console 门禁 6/6，迁移竞态探针 1/1 |
+Blob 修复只用于旧格式迁移，保持串行与内容回读校验；每项增加 O(N) 读取/复制成本。200 张合成 PNG 不能代表巨型视频或用户所有历史损坏数据。
 
-控制台门禁包含一个声明“预期失败”的反例，证明未豁免错误会使测试失败；不能把它解释为产品仍有一个失败用例。Firefox 的 Error 参数文本与 Chromium 不同，测试现在读取实际 message/stack；读取异常保留原文本，结束前等待所有日志处理完成。
+没有新增服务端业务字段、表或 DDL。本地 v5 完成标记可重建；成功迁移保留名称、角色、提示词等历史元数据。报价的按次价格档位不写入旧版不能理解的共享缓存，历史不兼容条目会移除并标过期，其他配置保留；离线缺报价时不编造价格。Milkdown 的 destroyed 标记仅为内存状态。
 
-## 真实程度与仍未关闭的项目
+## 最终产物验证
 
-| 项目 | 已完成 | 还不能确认 |
-| --- | --- | --- |
-| 历史素材 | 真实浏览器的 IndexedDB/Cache Storage，合成旧格式记录及真实 PNG，逐字节校验，迁移中断/写入暂停/IDB 回退/回滚 | 用户实际历史库、长期使用后的复杂损坏、混合大媒体压力 |
-| 费用预估 | 前端、缓存兼容、解析、公开价格接口只读 GET；模拟报价请求及界面逻辑 | 本次集成部署后的鉴权报价、真实生成与扣费对账 |
-| 国内模型路由 | 路由及适配器单测、开发代理/生产直连 URL 预期 | 真实渠道调用、上游拒绝/超时/回执下的完整端到端结果 |
-| 手机操作 | Chrome/Firefox/WebKit 的桌面自动化、多个手机视口、入口和输入框 | iPhone/Android 真机、软键盘、输入法、触控、后台恢复 |
-| 部署 | 本机正式构建、HTTP 与临时 HTTPS 服务、SW 安装/升级 | 线上响应头/CSP、反代、鉴权 cookie、测试站实际部署 |
+自动化引擎为 Chrome 159、Firefox 144、Playwright WebKit 26；WebKit 结果不是原生 Safari 27.2 的替代认证。
 
-### WebKit 偶发 Blob 不可读：未关闭
+| 检查 | 结果与边界 |
+| --- | --- |
+| Drawnix 全量单测 | **5,988 passed / 12 skipped**，439 文件通过、4 跳过；在最终产品及 Milkdown 补丁安装后执行 |
+| Web / react-text | **68 / 2 passed**；两批依赖更新后实际 Nx target 执行，之后仅增加 Milkdown vendor 补丁与测试 |
+| 类型 | Drawnix、Web、E2E 通过；最终新增测试后 E2E 再检查通过 |
+| lint | 变更 Drawnix 文件 **0 errors / 76 warnings**，真实生成 Nx 项目图，没有静默跳过边界规则 |
+| 构建 | 同树按 Web→SW 顺序通过；回滚包独立类型、迁移 11/11 和 Web→SW 均通过 |
+| 浏览器真实存储 | Chrome / Firefox / WebKit **各 8/8**；含 200 图、5 次 current/current/previous/current/current 导航，逐字节验证；此轮未再访问外部公开价格站 |
+| 素材 UI | 三浏览器 **各 1/1**；每轮 12 图，当前→刷新→回滚→升级四次访问，完整字节、历史元数据及实际显示均验证 |
+| 编辑器 / Excel UI | 最终集成产物三浏览器 **各 4/4**；粘贴、撤销、保存重开、表格公式、嵌图导入、模板下载重导入 |
+| Milkdown 独立复核 | 三浏览器各完整 4 项及表格重复 3 次，共 **21 次通过**；没有豁免 console/pageerror |
+| 正式 UI 总体 | **Chrome / Firefox 31 项均已通过分批复验，WebKit 30/31**；唯一未通过项为 HTTPS 本地助手。不是声称一次完整运行全部通过 |
+| 启动预算 | 画布 JS/CSS 依赖 3,037,029 bytes / gzip 886,954 bytes；预算 3,145,728 / 921,600，均通过，未提高阈值 |
+| size-limit | 全部通过；Office Data 289.22 kB / 300 kB，编辑器入口 353.21 kB / 870 kB |
 
-早期完整存储验收有 2/6 场景在导航后出现 `Blob.size` 正常但 `arrayBuffer()` 抛出 `NotFoundError` / `WebKitBlobResource error1`。后续原生存储矩阵、真实服务多轮、关闭浏览器再重开同 profile，以及一次完整验收通过，但没有定位偶发根因。最终 release5 的 7 场景验收再次出现 idb-only 失败（6 通过、1 失败），因此仍是未关闭问题。新增内容回读校验解决的是“迁移时未验证内容就删除旧副本”的确定缺口，不能证明导航后的底层存储仍然可靠。
+完整首次 HTTPS UI 记录：Chrome 29 通过、2 项因临时自签证书无法注册 SW 失败；Firefox 31/31；WebKit 26 通过、5 失败。失败分类与补验记录如下：
 
-独立追加对照中，开启请求拦截 2/3 通过、关闭拦截 3/3 通过；失败路径没有 createObjectURL/revokeObjectURL 调用。另一个同 origin 30 轮、新进程与新 origin 12 轮均通过。没有足够依据将失败归因于请求拦截，也没有取得最终失败 profile 来区分磁盘文件缺失与浏览器句柄问题。因此不能以重复通过宣称根因关闭。
+- Chrome 的 SW 两项在标准受信任的本机 loopback HTTP 来源补验通过。未安装系统证书或关闭全局证书校验；没有宣称真实生产 TLS 已验收。
+- WebKit 旧素材用例在产品运行前，临时/private context 的原生 IDB Blob 写入即失败。改成可销毁的独立 persistent profile，原始期望字节保存在 Node，真实 Cache 或 IDB 回退逐字节比较，三浏览器四次访问通过；不是跳过迁移。
+- WebKit 的 `indexedDB.databases()` 返回已 abort 的 version 0 占位。原生最小操作在空白页同样复现；真正首次创建仍 oldVersion 0。断言检查已提交库，并保留首次建库、写入和读回；三浏览器通过。没有为消除名称删除数据库。
+- WebKit 的 SW 请求会绕过 page.route，原公共报价 GET 返回 404，外部反馈二维码返回 504。验收 HTTP 服务提供同样的只读价格 fixture，生命周期测试用真实 Cache 中的一张合成 PNG 替代外部二维码依赖；产品生命周期、等待用户确认和草稿 ID 断言均保留。
+- WebKit 缓存升级用例原本只等 serviceWorker.ready，旧服务仍 activating 时就导航。移除二维码 seed 仍失败；保留 seed、明确等待旧版本 fully activated 后完整更新用例 4.4 秒通过。补齐前置条件后三浏览器“只读查库/首次安装/确认升级”各 3/3；未发送额外 skip/commit/claim，不修改产品逻辑。最初失败和阶段耗时保留。
+- 本地助手的 mixed-content 失败仍未关闭，见后文。
 
-触发条件目前可确认是所测 WebKit、仅 IDB 回退存储、导航后读 Blob；生产频率未知，也未证实用户数据已丢失。此项阻塞发布结论，需在目标 iOS/Safari 与测试站确认。失败与后续通过证据一起保留。
+console gate 有一个声明“预期失败”的反例，用于证明未豁免错误会阻止测试通过。不能把该图标当成产品仍失败，也不能把其他错误加入豁免冒充通过。
 
-### WebKit HTTPS 连接本地 HTTP 助手：已定位、未修复
+历史 WebKit 的 `editorView context missing` / `DeferredFeatures undefined` 在独立表格重复和最终依赖 UI 中未再复现，未证明它们已由表格补丁修复。失败记录保留，后续观察不能当作当前已定位修复。
 
-最终 HTTPS UI 验收在 `Codex 已连接` 前失败，控制台显示请求不允许；trace 明确记录 HTTPS 页面请求 `http://127.0.0.1:47291/v1/status` 被视为 insecure content。独立最小测试使用实际桥服务与精确允许来源：WebKit 的 HTTPS→HTTP 在原生请求及测试转发两种路径都失败，且转发处理器尚未执行（routeHits=0）；HTTP→HTTP 两种路径都成功。Chrome 相同条件成功。
+## 授权测试机联调
 
-影响：在所测 WebKit 中，安全页面无法完成本地助手配对。不是本轮 Host 转发修复造成的失败，也不是控制台格式问题；不能放宽 CORS、忽略错误或改测 HTTP 后称 HTTPS 兼容。该结论仅限此次 Playwright WebKit，正式 Safari 和 iPhone 仍需实机确认。此项按功能不可用的 P2 验收问题阻塞发布确认。
+候选容器只读挂载 `candidate-20270102-release6`，web 链接原子切换到 `web-c86e5370`。容器内存 256 MiB、CPU 1；只允许公开价格、鉴权模型目录和报价 POST，其他 API/生成入口返回 405。该地址用于界面/报价验收，不提供完整生成服务。
 
-后续选择：先明确目标浏览器范围并实测正式 Safari；若必须支持受此限制的浏览器，需要评估本地桥的受信任安全连接方案及安装维护成本。没有在本次小修复中擅自添加证书安装、系统信任或安全检查绕过。
+| 验证 | 实际结果 |
+| --- | --- |
+| 最终浏览器报价 UI | Chrome / Firefox / WebKit 各通过：一次→两次→刷新仍两次→展开网关报价；实际 Bearer、模型、数量和金额均核对 |
+| 金额 | GPT 1K 一次 14,286 quota、约 ¥0.02；两次 28,572、约 ¥0.04；界面与真实响应一致 |
+| 网关图片/视频参数 | 默认分组图片及 Wan 视频时长/分辨率报价通过；无凭据 401；不做生成调用 |
+| 分组与选路 | 三分组 12 组合：9 可用、3 model_unavailable，与相应鉴权 `/v1/models` 完全一致；Cache-Control 为 no-store |
+| 账本 | 最终 UI 前后逐行逐列相同：用户余额/请求数、QA token 额度、日志数量/额度、任务数量/额度、全部渠道用量；42 行规范化摘要一致 |
+| 临时 token | 分组验证临时 token 422–425 已删除；原有 token 未修改 |
+| HTTP 产物 | 首页、index、sw、version 实际内容 hash 与本地一致；首页 no-store、SW no-cache、nosniff 均验证 |
+| 凭据边界 | 报价脚本禁止外域、生成 POST 和全部重定向；GET/POST 断连与格式错误用假令牌复验，日志无凭据；最终 UI 无网络转发异常或 pageerror |
 
-### 尚缺的验收条件
+LAN 443 没有服务，所以候选是 HTTP 3224。这证明测试机反代/报价和界面行为，不证明最终域名的受信任 TLS、CSP、cookie、生产流量或线上 SW 行为。未创建付费模型任务；不能把本轮报价对账当作真实生成扣费对账。
 
-仍需测试站 URL、已授权的登录方式/测试账号，以及可用 iPhone/Android 或人工真机验证结果。不要在聊天中发送明文 API key。历史 #369/#371 文档确实记录过测试站与付费调用，但不能替代当前集成版本验收。
+## 依赖与剩余风险
 
-此外，上一批弱网测量为画布约 6.33s、输入区约 12.15s；200 合成节点/1,000 微小元数据测试不代表真实混合大媒体压力。生产依赖仍有 4 low、9 moderate、21 high 的既有/其他告警；此批没有解决全部依赖风险。
+已更新 ProseMirror、官方固定 SheetJS 0.20.3 归档、XML、lodash，以及 Axios、PostCSS、Browserslist、Vue 等兼容维护；官方归档完整性和锁引用独立复核通过，SheetJS integrity 保留。5 importers、143 有效 specifier、1613 snapshots、21 条父范围已核对。
 
-## 复现与交付使用
+生产依赖审计从 **4 low / 9 moderate / 21 high** 降到 **3 low / 2 moderate / 2 high**，没有清零：
 
-1. 在干净基线 `8d8b094e2da7761cdf32352afdc8194d7974e8a0` 上使用集成补丁，或直接检出集成分支。不要直接覆盖原有 174 条工作区改动。
-2. 使用锁文件安装依赖，先构建 Web，再构建 SW。保留对应源码和构建记录。回滚也要构建 `codex/rollback-safe-baseline-20270102` 的热修复版本。
-3. 执行 `node scripts/lint-changed-drawnix.cjs 8d8b094e`、三项 tsc、Drawnix 全量 Vitest、Web/react-text Nx 测试及体积检查。
-4. `DIRECTOR_PRODUCTION=1 DIRECTOR_BROWSER=chrome DIRECTOR_ROLLBACK_DIST=<回滚树>/dist/apps/web pnpm exec playwright test --config apps/web-e2e/playwright.director.config.ts` 运行正式构建验收；Firefox 替换 browser。WebKit UI 选择已验收范围并使用临时 HTTPS。
-5. 分别运行 `node scripts/build-storage-acceptance.mjs . dist/storage-acceptance/current` 与 `node scripts/build-storage-acceptance.mjs <回滚树> dist/storage-acceptance/previous`。设置临时测试证书路径 `ACCEPTANCE_TLS_KEY`、`ACCEPTANCE_TLS_CERT`，通过 `ACCEPTANCE_BROWSER=chrome|firefox|webkit node scripts/verify-storage-acceptance.cjs` 验证实际存储。
-6. 存储脚本的 `ACCEPTANCE_LIVE_PRICING=1` 仅允许固定公开接口 GET，无鉴权、无跳转、15 秒超时，不允许生成调用。其他网络访问被阻断。WebKit 使用一次性独立 persistent profile；默认结束删除。诊断时设置 `ACCEPTANCE_KEEP_FAILED_PROFILE=1`，失败的合成测试 profile 会保留，路径写入 JSON，可用于检查 Blob 文件；完成诊断后删除该测试 profile。
-7. 回滚时保留用户 IndexedDB、Cache Storage 和设置；不以清空用户数据作为修复或回退步骤。完成测试站和真机验收前，不把本地交付当作上线批准。
+| 剩余项 | 当前证据与限制 |
+| --- | --- |
+| image-size 两条 high | pptxgenjs 的 Node 图片路径；browser map 为 false，最终实际 bundle 没有该模块。修复 2.x 超出父包 ^1.2.1；没有强行覆盖。不代表 Node 使用方式安全 |
+| uuid moderate | 当前 Mermaid v5 仅传字符串与 namespace，没有传公告涉及的输出 buffer。父范围实际允许 11.1.1；早期报告“必超父范围”不准确，以本报告和最终独立复核为准。后续兼容更新仍需回归 |
+| semver moderate；Babel/diff low | 当前浏览器产物未打入，工具链风险仍保留，不称已修复 |
+| KaTeX low | 已有原型污染/可控 options prototype 等触发前提；本轮没有据未复现宣称绝无风险 |
 
-证据位于 [integration-evidence](2027-01-02-integration-evidence/)。工作树：`/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102` 与 `/Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102`。未启动 MySQL/PG 容器；此项目涉及的是浏览器存储。
+Excel/PPTX 28 项单测通过、1 项缺外部九图工作簿而跳过；SheetJS 新旧 XLS/XLSX 双向 8 组合通过。浏览器粘贴采用 ClipboardEvent 进入真实编辑器解析器，未覆盖操作系统剪贴板权限或真实输入法。
+
+## 未关闭的上线条件
+
+| 项目 | 当前结论 |
+| --- | --- |
+| WebKit HTTPS→本地 HTTP 助手 | **功能验收阻塞**：到 127.0.0.1/localhost 的请求发出前被 mixed-content 阻止；Chrome/Firefox同条件通过。换 localhost 无效，未放宽 CORS 或伪造 HTTPS 兼容 |
+| 原生 Safari | 本机存在 Safari 27.2，但用户明确暂不启用自动化；未验证、未更改偏好 |
+| 手机真机 | 用户明确暂无设备；已有手机视口覆盖不能替代触控、软键盘、输入法和后台恢复 |
+| 真实生成与扣费 | 当前版本未提交付费生成；需要独立授权的额度、供应商与账本验收，不能沿用历史其他版本的结果 |
+| 生产环境 | 未执行生产部署；最终受信任 TLS/反代/CSP及生产回滚仍需目标环境确认 |
+| 大型实际历史库 | 200 图和合成库测试已有证据，巨型视频、实际用户损坏历史和长期压力未覆盖 |
+
+若必须支持受 mixed-content 限制的 Safari/WebKit 本地助手，需要另行比较受信任 HTTPS 桥与原生扩展的安装、证书轮换、分发和维护成本，按 OpenSpec 明确方案后实施。本轮没有擅自缩减支持范围、安装信任证书或改变安全协议。
+
+## 复现、交付与回滚
+
+1. 在干净基线上应用交付目录中的 integration.patch，或检出集成分支。不要覆盖原工作区的 174 条未提交改动。
+2. 用锁文件安装依赖，保留 patchedDependencies 和 patches 目录。不要移除 SheetJS 固定 integrity。
+3. 在 `apps/web` 运行 `../../node_modules/.bin/vite build`，完成后再运行同路径 `vite build -c vite.sw.config.ts`。这次使用 `pnpm exec` 从子目录调用曾被解析到根目录，错误调用日志另存，不计为构建成功。
+4. `DIRECTOR_PRODUCTION=1 DIRECTOR_BROWSER=<chrome|firefox|webkit> DIRECTOR_ROLLBACK_DIST=<回滚树>/dist/apps/web pnpm exec playwright test --config apps/web-e2e/playwright.director.config.ts`；HTTPS 额外设置 DIRECTOR_HTTPS 及 ACCEPTANCE_TLS_KEY/CERT。Chrome 自签证书不适合验证 SW 注册。
+5. 两版本分别用 `scripts/build-storage-acceptance.mjs` 构建 harness，再以 ACCEPTANCE_BROWSER 与临时 TLS 路径执行 `scripts/verify-storage-acceptance.cjs`。服务、persistent profile 和临时证书仅用于测试。
+6. 真实站报价脚本要求显式 TEST_SITE_ORIGIN、TEST_SITE_CREDENTIAL_FILE、TEST_SITE_BROWSER。凭据只放权限 0600 的本地临时文件，不放 git、报告或命令行值，不启用 trace。
+7. 回滚必须使用 `0de93caa` 对应的热修复包；保留 IndexedDB、Cache Storage 和用户设置，不以清空数据作为回滚步骤。
+
+最新测试修正提交：`8b125e1a`。当前证据：[final/manifest.json](2027-01-02-integration-evidence/final/manifest.json)。同目录保留通过、失败、对照及独立复核。上一级是历史 release5 证据，不代表当前产品版本。
+
+工作树：`/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102` 与 `/Users/sdy09/Documents/ChatGPT/opentu1-rollback-baseline-20270102`。服务端只读对账使用授权测试机既有隔离 MySQL/Redis；没有访问生产库。独立审查没有另起数据库容器。
+
+清理已完成：本地测试凭据文件、临时 TLS 私钥已删除；测试服务与 SSH 会话关闭，隔离候选站保留供查看。服务器原有 QA 凭据和既有 MySQL/Redis 实例未删除。

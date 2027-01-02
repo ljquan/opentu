@@ -1,0 +1,83 @@
+{
+  "targetHits": [
+    {
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "method": "GET",
+      "path": "/asset.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/pricing/estimate"
+    },
+    {
+      "method": "GET",
+      "path": "/redirect-get"
+    },
+    {
+      "method": "POST",
+      "path": "/api/pricing/estimate"
+    }
+  ],
+  "decoyHits": [],
+  "outcomes": {
+    "read": 200,
+    "quote": 200,
+    "getRedirect": "blocked",
+    "postRedirect": "blocked",
+    "generation": "blocked",
+    "outsideRead": "blocked"
+  },
+  "report": {
+    "forwardedRequests": [
+      {
+        "path": "/",
+        "method": "GET"
+      },
+      {
+        "path": "/asset.js",
+        "method": "GET"
+      },
+      {
+        "path": "/api/pricing/estimate",
+        "method": "POST"
+      },
+      {
+        "path": "/redirect-get",
+        "method": "GET"
+      },
+      {
+        "path": "/api/pricing/estimate",
+        "method": "POST"
+      }
+    ],
+    "blockedRequests": [
+      {
+        "origin": "http://127.0.0.1:59458",
+        "path": "/redirect-get",
+        "method": "GET",
+        "reason": "redirect"
+      },
+      {
+        "origin": "http://127.0.0.1:59458",
+        "path": "/api/pricing/estimate",
+        "method": "POST",
+        "reason": "redirect"
+      },
+      {
+        "origin": "http://127.0.0.1:59458",
+        "path": "/v1/images/generations",
+        "method": "POST"
+      },
+      {
+        "origin": "http://127.0.0.1:59457",
+        "path": "/direct-get",
+        "method": "GET"
+      }
+    ],
+    "networkErrors": []
+  },
+  "passed": true
+}

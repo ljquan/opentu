@@ -1,0 +1,17 @@
+{
+  "checked_at": "2027-01-02T06:54:55.774042+00:00",
+  "ledger_unchanged": true,
+  "comparison": "All rows and columns; normalize only trailing newline",
+  "checked_scopes": [
+    "user balance and request_count",
+    "QA token quota",
+    "user log count and quota",
+    "user task count and quota",
+    "all channel used_quota"
+  ],
+  "row_count": 42,
+  "before_sha256": "5a7771a6152f260e6e56a3cb7a4636f5d5d66140bca903ce0dadc72525e4ca17",
+  "after_sha256": "5a7771a6152f260e6e56a3cb7a4636f5d5d66140bca903ce0dadc72525e4ca17",
+  "source_commit": "c86e537095efbfacda1578b9a963bc17a1711238",
+  "origin": "http://192.168.1.150:3224"
+}

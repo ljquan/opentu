@@ -1,0 +1,17 @@
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+[2m[WebServer] [22m(node:77554) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:77555) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:77555) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 apps/web-e2e/src/dependencies/editor-excel.spec.ts:90:5 › knowledge note plain/rich paste, undo, autosave and reopen (5.9s)
+  ✓  2 apps/web-e2e/src/dependencies/editor-excel.spec.ts:129:5 › knowledge Markdown table and formula survive rich edit and reopen (5.4s)
+  ✓  3 apps/web-e2e/src/dependencies/editor-excel.spec.ts:226:5 › Excel import preserves blank row mapping, counts and embedded reference images (1.1s)
+  ✓  4 apps/web-e2e/src/dependencies/editor-excel.spec.ts:268:5 › Excel template downloads with expected headers and imports through the UI (1.2s)
+
+  4 passed (15.0s)
