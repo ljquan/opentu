@@ -648,6 +648,26 @@ export function formatModelPriceDetail(price: ModelPrice): string {
   return formatModelPrice(price);
 }
 
+// The shared settings key is also read after rollback. Older releases require
+// perSecondCny on every tier. Keep request-tier prices in memory only and expire
+// their disposable disk cache so the next session refreshes authoritative prices.
+function hasRequestOnlyTiers(cache: ProviderPricingCache): boolean {
+  return Object.values(cache.prices).some(price =>
+    price.tieredCny?.some(tier => tier.perSecondCny == null)
+  );
+}
+
+function toRollbackCompatibleCache(cache: ProviderPricingCache): ProviderPricingCache {
+  if (!hasRequestOnlyTiers(cache)) return cache;
+  return {
+    ...cache,
+    fetchedAt: 0,
+    prices: Object.fromEntries(Object.entries(cache.prices).filter(([, price]) =>
+      !price.tieredCny?.some(tier => tier.perSecondCny == null)
+    )),
+  };
+}
+
 class ModelPricingService {
   private cacheMap = new Map<string, ProviderPricingCache>();
   private listeners = new Set<PricingListener>();
@@ -664,6 +684,8 @@ class ModelPricingService {
     const saved = providerPricingCacheSettings.get();
     if (Array.isArray(saved)) {
       saved.forEach((c) => this.cacheMap.set(c.profileId, c));
+      // Repair caches written by preview versions before a possible rollback.
+      if (saved.some(hasRequestOnlyTiers)) this.persist();
     }
   }
 
@@ -1105,7 +1127,7 @@ class ModelPricingService {
   }
 
   private persist(): void {
-    const caches = Array.from(this.cacheMap.values());
+    const caches = Array.from(this.cacheMap.values(), toRollbackCompatibleCache);
     void providerPricingCacheSettings.update(caches);
   }
 }
