@@ -1,4 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { test, expect } from '../fixtures/test-base';
 
 const menu = (page: Page) => page.getByRole('menu', { name: '画布创建菜单' });
 const nodes = (page: Page) =>

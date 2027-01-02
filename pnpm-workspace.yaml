@@ -7,3 +7,7 @@ allowBuilds:
   core-js: true
   esbuild: true
   nx: true
+
+overrides:
+  mermaid: 10.9.8
+  dompurify: 3.5.3

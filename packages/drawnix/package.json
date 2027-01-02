@@ -24,12 +24,13 @@
     "jszip": "3.10.1",
     "katex": "^0.16.27",
     "localforage": "^1.10.0",
-    "mermaid": "10.9.3",
+    "mermaid": "10.9.8",
     "pdfjs-dist": "6.3.289",
     "postmessage-duplex": "^1.2.0",
     "pptx-glimpse": "5.3.0",
     "pptxgenjs": "^4.0.1",
-    "web-vitals": "^5.1.0"
+    "web-vitals": "^5.1.0",
+    "dompurify": "3.5.3"
   },
   "devDependencies": {
     "fake-indexeddb": "^6.2.5"

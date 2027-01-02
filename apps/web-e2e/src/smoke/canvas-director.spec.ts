@@ -1,5 +1,6 @@
 import { workspaceRoot } from '@nx/devkit';
-import { test, expect, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { test, expect } from '../fixtures/test-base';
 
 async function prepare(page: Page, withProvider = true) {
   await page.addInitScript((seedProvider) => {
@@ -491,7 +492,7 @@ test('@production 创作环境不可用时保留提示词并阻止请求与配�
 });
 
 test('@production 本地 Codex 连接入口显示本站安装命令且拒绝未配对创作', async ({
-  page,
+  consoleLogs, page,
 }) => {
   await prepare(page);
   await page.getByRole('combobox', { name: '创作引擎' }).selectOption('codex');
@@ -515,6 +516,7 @@ test('@production 本地 Codex 连接入口显示本站安装命令且拒绝未�
     page.getByRole('region', { name: '本地 Codex 连接' })
   ).toContainText('--origin ' + new URL(page.url()).origin);
   await page.getByRole('button', { name: '连接本地 Codex' }).click();
+  consoleLogs.expectedErrors.push(/^\[useChatHandler\] Stream error: Error: 请先连接本地 Codex 助手\n/);
   await page.locator('.enhanced-chat-input__textarea').fill('创建文字');
   await page.getByRole('button', { name: '发送', exact: true }).click();
   await expect(page.getByTestId('chat-drawer')).toContainText(
@@ -526,7 +528,7 @@ test('@production 本地 Codex 连接入口显示本站安装命令且拒绝未�
 });
 
 test('@production 本地助手配对到真实画布工具执行、回执与完成', async ({
-  page,
+  consoleLogs, page,
   baseURL,
 }) => {
   // This E2E imports the out-of-project bridge to run an isolated loopback fixture.
@@ -651,6 +653,8 @@ test('@production 本地助手配对到真实画布工具执行、回执与完�
         });
         if (dropReceipt) {
           expect(response.ok()).toBe(true);
+          const escapedUrl = request.url().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          consoleLogs.expectedErrors.push(new RegExp(`^Failed to load resource: net::ERR_FAILED \\(${escapedUrl}\\)$`));
           return route.abort('failed');
         }
         await route.fulfill({ response });
@@ -1491,7 +1495,7 @@ test('@production 缺少供应商配置时保留创作输入且不会自动提�
       route.request().url().includes('/chat/completions')
     )
       posts.push('chat');
-    return route.abort();
+    return route.fulfill({ json: { success: true, data: [] } });
   });
   await prepare(page, false);
   const input = page.locator('.enhanced-chat-input__textarea');
@@ -1509,8 +1513,9 @@ test('@production 缺少供应商配置时保留创作输入且不会自动提�
 
 for (const finishReason of ['stop', 'length']) {
   test(`@production 供应商完整响应与实际选择的模型一致，结束原因 ${finishReason}`, async ({
-    page,
+    consoleLogs, page,
   }) => {
+    if (finishReason === 'length') consoleLogs.expectedErrors.push(/^\[useChatHandler\] Stream error: Error: 本轮未执行画布操作。模型未正常结束响应，已停止本轮操作。\n/);
     await prepare(page);
     const selector = page
       .getByTestId('chat-drawer')

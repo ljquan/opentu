@@ -5,6 +5,7 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
+import DOMPurify from 'dompurify';
 import { Dialog } from 'tdesign-react';
 import { FullscreenIcon, CloseIcon } from 'tdesign-icons-react';
 import { HoverTip } from '../shared';
@@ -23,7 +24,7 @@ function preprocessMermaidCode(code: string): string {
   // Fix bracket content with special characters
   // Match patterns like [text with : or , or = or other special chars]
   processed = processed.replace(
-    /\[([^\]]*[:\,\=\(\)\|\/\\][^\]]*)\]/g,
+    /\[([^\]]*[:,=()|/\\][^\]]*)\]/g,
     (match, content) => {
       // If content is already quoted, skip
       if (content.startsWith('"') && content.endsWith('"')) {
@@ -40,7 +41,7 @@ function preprocessMermaidCode(code: string): string {
   // Fix parenthesis content with special characters
   // Match patterns like (text with : or , or = or other special chars)
   processed = processed.replace(
-    /\(([^\)]*[:\,\=\[\]\|\/\\][^\)]*)\)/g,
+    /\(([^)]*[:,=[\]|/\\][^)]*)\)/g,
     (match, content) => {
       // If content is already quoted, skip
       if (content.startsWith('"') && content.endsWith('"')) {
@@ -57,7 +58,7 @@ function preprocessMermaidCode(code: string): string {
   // Fix curly braces content with special characters
   // Match patterns like {text with : or , or = or other special chars}
   processed = processed.replace(
-    /\{([^\}]*[:\,\=\[\]\(\)\|\/\\][^\}]*)\}/g,
+    /\{([^}]*[:,=[\]()|/\\][^}]*)\}/g,
     (match, content) => {
       // If content is already quoted, skip
       if (content.startsWith('"') && content.endsWith('"')) {
@@ -106,7 +107,7 @@ export const MermaidRenderer: React.FC<MermaidRendererProps> = ({
         mermaid.initialize({
           startOnLoad: false,
           theme: 'default',
-          securityLevel: 'loose',
+          securityLevel: 'strict',
           fontFamily: 'Inter, SF Pro Display, -apple-system, sans-serif',
         });
 
@@ -116,9 +117,10 @@ export const MermaidRenderer: React.FC<MermaidRendererProps> = ({
         // Render the diagram with preprocessed code
         const { svg } = await mermaid.render(id, processed);
 
+        const safeSvg = DOMPurify.sanitize(svg, { ADD_TAGS: ['foreignobject'], HTML_INTEGRATION_POINTS: { foreignobject: true } });
         if (!cancelled && containerRef.current) {
-          containerRef.current.innerHTML = svg;
-          setSvgContent(svg);
+          containerRef.current.innerHTML = safeSvg;
+          setSvgContent(safeSvg);
           setIsLoading(false);
         }
       } catch (err: any) {

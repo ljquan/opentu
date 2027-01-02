@@ -23,9 +23,9 @@ const baseURL = production ? 'http://127.0.0.1:7203' : 'http://localhost:7202';
 export default defineConfig({
   testDir: './src/smoke',
   testMatch: production
-    ? /(?:canvas-director|smoke|release-assets)\.spec\.ts$/
+    ? /(?:canvas-director|smoke|release-assets|mobile-chat-entry|console-gate|mermaid-rendering)\.spec\.ts$/
     : /(?:canvas-director|canvas-menu|release-assets)\.spec\.ts$/,
-  grep: production ? /@production|@smoke/ : undefined,
+  grep: production ? /@production|@smoke|console gate/ : undefined,
   timeout: 45000,
   expect: { timeout: 10000 },
   workers: 1,

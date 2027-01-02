@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures/test-base';
 
 test('@production 调试页可加载原路径的备份模块并识别历史版本', async ({
   page,

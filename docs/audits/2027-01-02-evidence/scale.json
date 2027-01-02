@@ -1,0 +1,45 @@
+{
+  "browser": "159.0.8154.113",
+  "scenarios": "200 image draft nodes; 1000 metadata entries sharing a tiny inline image",
+  "samples": [
+    {
+      "run": 1,
+      "canvas200": {
+        "count": 200,
+        "readyMs": 53.400000005960464,
+        "frameMedianMs": 16.699999999999818,
+        "frameP95Ms": 16.799999999999955,
+        "samples": 139
+      },
+      "assets1000": {
+        "firstVisibleMs": 169.7215839999999
+      }
+    },
+    {
+      "run": 2,
+      "canvas200": {
+        "count": 200,
+        "readyMs": 53,
+        "frameMedianMs": 16.699999999999818,
+        "frameP95Ms": 16.799999999999727,
+        "samples": 138
+      },
+      "assets1000": {
+        "firstVisibleMs": 253.20808300000044
+      }
+    },
+    {
+      "run": 3,
+      "canvas200": {
+        "count": 200,
+        "readyMs": 88.30000001192093,
+        "frameMedianMs": 16.699999999999818,
+        "frameP95Ms": 16.799999999999955,
+        "samples": 138
+      },
+      "assets1000": {
+        "firstVisibleMs": 243.81474999999955
+      }
+    }
+  ]
+}
