@@ -20,6 +20,8 @@ type FetchAndCacheOptions = {
   force?: boolean;
   promoteToAutoRefresh?: boolean;
   requestUrl?: string;
+  /** Rebuild historical caches before using their values for request estimates. */
+  forEstimate?: boolean;
 };
 
 type ResolvedProviderPricingConfig = {
@@ -233,11 +235,11 @@ function computeModelPrice(
     };
   }
   // quota_type=0: 按次计费, quota_type=2: 按秒计费（都用 model_price）
-  const flatUsd = round4(gp.model_price * groupRatio);
+  const flatUsd = toOptionalFiniteNumber(gp.model_price) == null ? null : gp.model_price * groupRatio;
   return {
     inputCnyMtok: null,
     outputCnyMtok: null,
-    flatCny: round4(flatUsd * cnyPerUsd),
+    flatCny: flatUsd == null ? null : flatUsd * cnyPerUsd,
     billingType: gp.quota_type === 2 ? 'per-second' : 'flat',
   };
 }
@@ -268,27 +270,57 @@ function extractTieredPerSecondPrices(
   return tiers;
 }
 
+function extractTieredPerRequestPrices(
+  billingExpr: string | undefined,
+  groupRatio: number,
+  cnyPerUsd: number
+): Array<{ label: string; perRequestCny: number }> {
+  if (!billingExpr || /\bsec\s*\*/i.test(billingExpr)) return [];
+
+  const tiers: Array<{ label: string; perRequestCny: number }> = [];
+  const tierPattern =
+    /tier\(\s*["']([^"']+)["']\s*,\s*(?:(?:output_image_count|image_count)\s*\*\s*)?(-?\d+(?:\.\d+)?)\s*\)/g;
+  let match: RegExpExecArray | null;
+  while ((match = tierPattern.exec(billingExpr)) !== null) {
+    const label = match[1]?.trim();
+    const usdPerRequest = Number(match[2]);
+    if (!label || !Number.isFinite(usdPerRequest)) continue;
+    tiers.push({
+      label,
+      perRequestCny: round4(usdPerRequest * groupRatio * cnyPerUsd),
+    });
+  }
+  return tiers;
+}
+
 function computeNewApiModelPrice(
   model: NewApiPricingModelInfo,
   groupRatio: number,
   cnyPerUsd: number,
   groupModelPricing?: NewApiGroupModelPricing
 ): ModelPrice {
-  if (model.billing_mode === 'tiered_expr') {
-    const tieredCny = extractTieredPerSecondPrices(
-      model.billing_expr,
+  const billingExpr =
+    groupModelPricing?.billing_expr?.[model.model_name] || model.billing_expr;
+  if (billingExpr || model.billing_mode === 'tiered_expr' || model.task_per_second_pricing) {
+    const tieredPerSecondCny = extractTieredPerSecondPrices(
+      billingExpr,
       groupRatio,
       cnyPerUsd
     );
-    if (tieredCny.length > 0) {
-      return {
-        inputCnyMtok: null,
-        outputCnyMtok: null,
-        flatCny: null,
-        billingType: 'tiered',
-        tieredCny,
-      };
-    }
+    const tieredPerRequestCny = extractTieredPerRequestPrices(
+      billingExpr,
+      groupRatio,
+      cnyPerUsd
+    );
+    return {
+      inputCnyMtok: null,
+      outputCnyMtok: null,
+      flatCny: null,
+      billingType: 'tiered',
+      tieredCny: tieredPerSecondCny.length > 0
+        ? tieredPerSecondCny
+        : tieredPerRequestCny,
+    };
   }
 
   const modelName = model.model_name;
@@ -301,14 +333,14 @@ function computeNewApiModelPrice(
     toFiniteNumber(model.model_ratio);
   const modelPrice =
     toOptionalFiniteNumber(groupModelPricing?.model_price?.[modelName]) ??
-    toFiniteNumber(model.model_price);
+    toOptionalFiniteNumber(model.model_price);
 
-  if (quotaType === 2 && modelPrice > 0) {
-    const flatUsd = round4(modelPrice * groupRatio);
+  if (quotaType === 2) {
+    const flatUsd = modelPrice == null ? null : modelPrice * groupRatio;
     return {
       inputCnyMtok: null,
       outputCnyMtok: null,
-      flatCny: round4(flatUsd * cnyPerUsd),
+      flatCny: flatUsd == null ? null : flatUsd * cnyPerUsd,
       billingType: 'per-second',
     };
   }
@@ -364,11 +396,11 @@ function computeNewApiModelPrice(
     };
   }
 
-  const flatUsd = round4(modelPrice * groupRatio);
+  const flatUsd = modelPrice == null ? null : modelPrice * groupRatio;
   return {
     inputCnyMtok: null,
     outputCnyMtok: null,
-    flatCny: round4(flatUsd * cnyPerUsd),
+    flatCny: flatUsd == null ? null : flatUsd * cnyPerUsd,
     billingType: 'flat',
   };
 }
@@ -554,7 +586,9 @@ function resolveNewApiModelEffectiveGroup(
 function buildModelPriceParts(price: ModelPrice): string[] {
   if (price.billingType === 'tiered' && price.tieredCny?.length) {
     return price.tieredCny.map(
-      (tier) => `${tier.label} ¥${tier.perSecondCny.toFixed(2)}/秒`
+      (tier) => tier.perSecondCny != null
+        ? `${tier.label} ¥${tier.perSecondCny.toFixed(2)}/秒`
+        : `${tier.label} ¥${tier.perRequestCny?.toFixed(2) || '0.00'}/次`
     );
   }
   if (price.billingType === 'per-second' && price.flatCny != null && price.flatCny > 0) {
@@ -614,17 +648,44 @@ export function formatModelPriceDetail(price: ModelPrice): string {
   return formatModelPrice(price);
 }
 
+// The shared settings key is also read after rollback. Older releases require
+// perSecondCny on every tier. Keep request-tier prices in memory only and expire
+// their disposable disk cache so the next session refreshes authoritative prices.
+function hasRequestOnlyTiers(cache: ProviderPricingCache): boolean {
+  return Object.values(cache.prices).some(price =>
+    price.tieredCny?.some(tier => tier.perSecondCny == null)
+  );
+}
+
+function toRollbackCompatibleCache(cache: ProviderPricingCache): ProviderPricingCache {
+  if (!hasRequestOnlyTiers(cache)) return cache;
+  return {
+    ...cache,
+    fetchedAt: 0,
+    prices: Object.fromEntries(Object.entries(cache.prices).filter(([, price]) =>
+      !price.tieredCny?.some(tier => tier.perSecondCny == null)
+    )),
+  };
+}
+
 class ModelPricingService {
   private cacheMap = new Map<string, ProviderPricingCache>();
   private listeners = new Set<PricingListener>();
   private sharedResponseCacheMap = new Map<string, SharedPricingResponseCacheEntry>();
-  private inflightRequestMap = new Map<string, Promise<PricingApiResponse>>();
+  private inflightRequestMap = new Map<string, Promise<SharedPricingResponseCacheEntry>>();
+  private latestProfileRequests = new Map<string, { contextKey: string; token: object }>();
   private version = 0;
+  // Old persisted prices may have lost billing expressions. Never estimate from them.
+  private cacheContexts = new WeakMap<ProviderPricingCache, {
+    requestKey: string; groupName: string; cnyPerUsd: number;
+  }>();
 
   constructor() {
     const saved = providerPricingCacheSettings.get();
     if (Array.isArray(saved)) {
       saved.forEach((c) => this.cacheMap.set(c.profileId, c));
+      // Repair caches written by preview versions before a possible rollback.
+      if (saved.some(hasRequestOnlyTiers)) this.persist();
     }
   }
 
@@ -639,7 +700,7 @@ class ModelPricingService {
   }
 
   private buildSharedCacheKey(pricingUrl: string, apiKey: string): string {
-    return `${normalizePricingUrl(pricingUrl)}\n${apiKey}`;
+    return `${normalizePricingUrl(pricingUrl)}\n${isPublicTuziPricingUrl(pricingUrl) ? '' : apiKey}`;
   }
 
   private buildSourceSignature(
@@ -670,7 +731,7 @@ class ModelPricingService {
     pricingUrl: string,
     apiKey: string,
     options: FetchAndCacheOptions = {}
-  ): Promise<PricingApiResponse> {
+  ): Promise<SharedPricingResponseCacheEntry> {
     const normalizedPricingUrl = normalizePricingUrl(pricingUrl);
     // This public directory rejects generation keys as invalid site tokens.
     // Match its logical upstream URL, even when fetched via the local proxy.
@@ -685,7 +746,7 @@ class ModelPricingService {
     if (!options.force) {
       const cached = this.sharedResponseCacheMap.get(requestKey);
       if (cached && this.isFresh(cached.fetchedAt, cached.ttlMs, now)) {
-        return cached.response;
+        return cached;
       }
     }
 
@@ -731,12 +792,9 @@ class ModelPricingService {
       if (!isSupportedPricingResponse(json)) {
         throw new Error('Invalid pricing API response');
       }
-      this.sharedResponseCacheMap.set(requestKey, {
-        fetchedAt: Date.now(),
-        ttlMs,
-        response: json,
-      });
-      return json;
+      const entry = { fetchedAt: Date.now(), ttlMs, response: json };
+      this.sharedResponseCacheMap.set(requestKey, entry);
+      return entry;
     })();
     // Bound the full response even if a transport ignores cancellation.
     const promise = Promise.race([request, timeout]).finally(() =>
@@ -758,7 +816,8 @@ class ModelPricingService {
     groupName: string,
     cnyPerUsd: number,
     sourceSignature: string,
-    autoRefreshSourceSignature: string | null
+    autoRefreshSourceSignature: string | null,
+    fetchedAt: number
   ): ProviderPricingCache {
     const groups: PricingGroup[] = Object.entries(json.data.group_info).map(
       ([name, info]) => ({
@@ -798,7 +857,7 @@ class ModelPricingService {
 
     return {
       profileId,
-      fetchedAt: Date.now(),
+      fetchedAt,
       sourceSignature,
       autoRefreshSourceSignature,
       groups,
@@ -814,7 +873,8 @@ class ModelPricingService {
     groupName: string,
     cnyPerUsd: number,
     sourceSignature: string,
-    autoRefreshSourceSignature: string | null
+    autoRefreshSourceSignature: string | null,
+    fetchedAt: number
   ): ProviderPricingCache {
     const groups: PricingGroup[] = getNewApiGroupNames(json).map((name) => ({
       name,
@@ -873,7 +933,7 @@ class ModelPricingService {
 
     return {
       profileId,
-      fetchedAt: Date.now(),
+      fetchedAt,
       sourceSignature,
       autoRefreshSourceSignature,
       groups,
@@ -889,7 +949,8 @@ class ModelPricingService {
     groupName: string,
     cnyPerUsd: number,
     sourceSignature: string,
-    autoRefreshSourceSignature: string | null
+    autoRefreshSourceSignature: string | null,
+    fetchedAt: number
   ): ProviderPricingCache {
     if (isTuziPricingResponse(json)) {
       return this.buildTuziProviderCache(
@@ -898,7 +959,8 @@ class ModelPricingService {
         groupName,
         cnyPerUsd,
         sourceSignature,
-        autoRefreshSourceSignature
+        autoRefreshSourceSignature,
+        fetchedAt
       );
     }
 
@@ -909,7 +971,8 @@ class ModelPricingService {
         groupName,
         cnyPerUsd,
         sourceSignature,
-        autoRefreshSourceSignature
+        autoRefreshSourceSignature,
+        fetchedAt
       );
     }
 
@@ -931,17 +994,30 @@ class ModelPricingService {
       groupName,
       cnyPerUsd
     );
+    const requestKey = this.buildSharedCacheKey(normalizedPricingUrl, apiKey);
+    const contextKey = JSON.stringify([requestKey, groupName, cnyPerUsd]);
+    const latestRequest = this.latestProfileRequests.get(profileId);
+    const requestToken = latestRequest?.contextKey === contextKey
+      ? latestRequest.token
+      : {};
+    if (latestRequest?.contextKey !== contextKey) {
+      this.latestProfileRequests.set(profileId, { contextKey, token: requestToken });
+    }
     const cached = this.cacheMap.get(profileId);
+    const context = cached && this.cacheContexts.get(cached);
     if (
       !options.force &&
       cached &&
+      context?.requestKey === requestKey &&
+      context.groupName === groupName &&
+      context.cnyPerUsd === cnyPerUsd &&
       cached.sourceSignature === sourceSignature &&
       this.isFresh(cached.fetchedAt, ttlMs)
     ) {
       return cached;
     }
 
-    const json = await this.fetchPricingResponse(
+    const response = await this.fetchPricingResponse(
       normalizedPricingUrl,
       apiKey,
       {
@@ -956,14 +1032,18 @@ class ModelPricingService {
         : null;
     const cache = this.buildProviderCache(
       profileId,
-      json,
+      response.response,
       groupName,
       cnyPerUsd,
       sourceSignature,
-      autoRefreshSourceSignature
+      autoRefreshSourceSignature,
+      response.fetchedAt
     );
 
+    // A slow response for the previous account/settings must not replace the latest selection.
+    if (this.latestProfileRequests.get(profileId)?.token !== requestToken) return cache;
     this.cacheMap.set(profileId, cache);
+    this.cacheContexts.set(cache, { requestKey, groupName, cnyPerUsd });
     this.persist();
     this.notify();
     return cache;
@@ -971,6 +1051,18 @@ class ModelPricingService {
 
   getCache(profileId: string): ProviderPricingCache | null {
     return this.cacheMap.get(profileId) ?? null;
+  }
+
+  getEstimateCache(profileId: string, config: ResolvedProviderPricingConfig, apiKey = ''): ProviderPricingCache | null {
+    const cache = this.cacheMap.get(profileId);
+    const context = cache && this.cacheContexts.get(cache);
+    if (!cache || !context ||
+      context.requestKey !== this.buildSharedCacheKey(config.pricingUrl, apiKey) ||
+      context.groupName !== config.pricingGroup || context.cnyPerUsd !== config.cnyPerUsd ||
+      cache.sourceSignature !== buildPricingSourceSignature(config.pricingUrl, config.pricingGroup, config.cnyPerUsd) ||
+      !this.isFresh(cache.fetchedAt, getPricingCacheTtlMs(config.pricingUrl)) ||
+      !cache.groups.some((group) => group.name === config.pricingGroup)) return null;
+    return cache;
   }
 
   getModelPrice(profileId: string | undefined | null, modelId: string): ModelPrice | null {
@@ -991,6 +1083,7 @@ class ModelPricingService {
   }
 
   removeCache(profileId: string): void {
+    this.latestProfileRequests.delete(profileId);
     if (this.cacheMap.delete(profileId)) {
       this.persist();
       this.notify();
@@ -1034,7 +1127,7 @@ class ModelPricingService {
   }
 
   private persist(): void {
-    const caches = Array.from(this.cacheMap.values());
+    const caches = Array.from(this.cacheMap.values(), toRollbackCompatibleCache);
     void providerPricingCacheSettings.update(caches);
   }
 }

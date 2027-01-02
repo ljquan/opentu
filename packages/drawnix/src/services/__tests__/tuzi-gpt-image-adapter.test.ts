@@ -79,9 +79,7 @@ describe('tuzi GPT image adapter', () => {
     expect(form.get('prompt')).toBe('Replace the masked region');
     expect(form.get('size')).toBe('1920x1920');
     expect(form.get('resolution')).toBe('2K');
-    expect(JSON.parse(String(form.get('generationConfig')))).toEqual({
-      imageConfig: { imageSize: '2K' },
-    });
+    expect(form.has('generationConfig')).toBe(false);
     expect(form.get('quality')).toBe('high');
     expect(form.get('n')).toBe('2');
     expect(form.get('response_format')).toBe('b64_json');
@@ -291,7 +289,6 @@ describe('tuzi GPT image adapter', () => {
           quality: 'high',
           background,
           resolution: '2K',
-          generationConfig: { imageConfig: { imageSize: '2K' } },
           ...(referenceImages ? { image: referenceImages } : {}),
         });
         expect(
@@ -616,7 +613,7 @@ describe('tuzi GPT image adapter', () => {
           ...(model.startsWith('gpt-image-2.5') && resolution !== 'auto'
             ? { resolution: resolution.toUpperCase() }
             : {}),
-          ...(resolution === 'auto'
+          ...(resolution === 'auto' || model.startsWith('gpt-image-2.5')
             ? {}
             : {
                 generationConfig: {
@@ -645,7 +642,6 @@ describe('tuzi GPT image adapter', () => {
       size: '2880x2880',
       quality: 'high',
       resolution: '4K',
-      generationConfig: { imageConfig: { imageSize: '4K' } },
     });
   });
 
