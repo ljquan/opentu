@@ -1,0 +1,45 @@
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+ DEPRECATED  "cache.dir" is deprecated, use Vite's "cacheDir" instead if you want to change the cache director. Note caches will be written to "cacheDir/vitest"
+
+ RUN  v3.2.4 /Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/packages/drawnix
+
+ ❯ src/services/asset-storage-migration.test.ts (10 tests | 1 failed) 94ms
+   ✓ rescans incorrectly completed v4 libraries and preserves extended metadata 27ms
+   ✓ retains failed blobs and retries only unfinished rows 1ms
+   ✓ keeps original data when metadata persistence fails after caching 1ms
+   ✓ shares concurrent initialization and avoids rescanning completed libraries 1ms
+   × waits for an in-flight migration before listing assets 56ms
+     → expected true to be false // Object.is equality
+   ✓ leaves current-format records unchanged and tolerates unavailable localStorage 2ms
+   ✓ retries a failed database scan without recording completion 1ms
+   ✓ retains legacy data when a paused cache writer resolves without storing 2ms
+   ✓ retains original media when readback is unreadable despite matching size 1ms
+   ✓ retains original media when readback is different-content despite matching size 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/services/asset-storage-migration.test.ts > waits for an in-flight migration before listing assets
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/services/asset-storage-migration.test.ts:132:30
+    130|   finishWrite();
+    131|   await initializing;
+    132|   expect(listedBeforeCommit).toBe(false);
+       |                              ^
+    133|   expect((await listing).map((row) => row.id)).toEqual(['old']);
+    134|   expect(console.error).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  13:01:41
+   Duration  391ms (transform 36ms, setup 0ms, collect 18ms, tests 94ms, environment 105ms, prepare 25ms)

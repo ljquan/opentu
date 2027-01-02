@@ -1,0 +1,39 @@
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+- Running JS in headless Chrome
+✔ Running JS in headless Chrome
+
+  Web Bootstrap
+  Size limit:   820 kB
+  Size:         113.77 kB gzipped
+  Loading time: 2.3 s     on slow 3G
+
+  Startup Loader
+  Size limit:   5 kB
+  Size:         1.92 kB gzipped
+  Loading time: 38 ms   on slow 3G
+
+  Chat Drawer Entry
+  Size limit:   1 MB
+  Size:         43.98 kB gzipped
+  Loading time: 859 ms   on slow 3G
+
+  Mermaid Entry
+  Size limit:   950 kB
+  Size:         60.06 kB gzipped
+  Loading time: 1.2 s    on slow 3G
+
+  Office Data
+  Size limit:   300 kB
+  Size:         269.25 kB gzipped
+  Loading time: 5.3 s     on slow 3G
+
+  Knowledge Base Editor Entry
+  Size limit:   870 kB
+  Size:         351.57 kB gzipped
+  Loading time: 6.9 s     on slow 3G
+
+  Media Viewer
+  Size limit:   20 kB
+  Size:         12.12 kB gzipped
+  Loading time: 237 ms   on slow 3G

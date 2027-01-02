@@ -1,0 +1,29 @@
+{
+  "browser": "firefox",
+  "results": [
+    {
+      "name": "migration-normal",
+      "passed": true
+    },
+    {
+      "name": "migration-mixed-cache-idb",
+      "passed": true
+    },
+    {
+      "name": "migration-idb-only",
+      "passed": true
+    },
+    {
+      "name": "migration-paused-retry",
+      "passed": true
+    },
+    {
+      "name": "migration-metadata-abort",
+      "passed": true
+    },
+    {
+      "name": "pricing-cache-real-persistence-reload-rollback",
+      "passed": true
+    }
+  ]
+}

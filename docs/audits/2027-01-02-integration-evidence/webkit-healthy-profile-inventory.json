@@ -1,0 +1,52 @@
+{
+  "profile": "/var/folders/z5/q3nn77s577d3mzdfxf_2jpdw0000gn/T/opentu-storage-webkit-n5TRhF",
+  "origin": "https://127.0.0.1:64210",
+  "status": "healthy reference only; does not establish root cause of intermittent failure",
+  "databases": [
+    {
+      "database": "/var/folders/z5/q3nn77s577d3mzdfxf_2jpdw0000gn/T/opentu-storage-webkit-n5TRhF/IndexedDB/v1/https_127.0.0.1_64210/244BF0B5205816F2AAFDEA5D7166BD880095D732F5A695060C50B36EC02AF175/IndexedDB.sqlite3",
+      "blob_files": [],
+      "BlobRecords": [],
+      "BlobFiles": []
+    },
+    {
+      "database": "/var/folders/z5/q3nn77s577d3mzdfxf_2jpdw0000gn/T/opentu-storage-webkit-n5TRhF/IndexedDB/v1/https_127.0.0.1_64210/D70B3B26A15682FE56F81888EC0462391923C03CB6BB70D2140A1C3399532924/IndexedDB.sqlite3",
+      "blob_files": [
+        {
+          "name": "1.blob",
+          "bytes": 289
+        },
+        {
+          "name": "2.blob",
+          "bytes": 289
+        }
+      ],
+      "BlobRecords": [
+        [
+          1,
+          "blob:blobinternal:///759a15ba-50c8-41d4-8ef6-da75bf7371d0"
+        ],
+        [
+          3,
+          "blob:blobinternal:///fc2b8cf6-b73f-47c1-8192-651cca078276"
+        ]
+      ],
+      "BlobFiles": [
+        [
+          "blob:blobinternal:///759a15ba-50c8-41d4-8ef6-da75bf7371d0",
+          "1.blob"
+        ],
+        [
+          "blob:blobinternal:///fc2b8cf6-b73f-47c1-8192-651cca078276",
+          "2.blob"
+        ]
+      ]
+    },
+    {
+      "database": "/var/folders/z5/q3nn77s577d3mzdfxf_2jpdw0000gn/T/opentu-storage-webkit-n5TRhF/IndexedDB/v1/https_127.0.0.1_64210/E4C41F9EC4C615A0413DAFDF7FF6FEC405063362AF969BBAA15F884B440653A8/IndexedDB.sqlite3",
+      "blob_files": [],
+      "BlobRecords": [],
+      "BlobFiles": []
+    }
+  ]
+}

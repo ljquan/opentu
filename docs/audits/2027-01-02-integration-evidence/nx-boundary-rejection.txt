@@ -1,0 +1,7 @@
+
+/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/packages/drawnix/src/components/retry-image.tsx
+  1:1  error  Projects cannot be imported by a relative or absolute path, and must begin with a npm scope  @nx/enforce-module-boundaries
+
+✖ 1 problem (1 error, 0 warnings)
+
+exit 1

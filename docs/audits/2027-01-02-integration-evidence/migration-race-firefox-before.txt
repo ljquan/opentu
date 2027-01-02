@@ -1,0 +1,453 @@
+[WebServer] (node:62728) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:62729) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:62729) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 ../../../../../private/tmp/review-firefox-race/race.spec.ts:3:5 › @production 旧素材在真实 IndexedDB 和 Cache Storage 迁移、刷新后仍可读 (3.0s)
+
+
+  1) ../../../../../private/tmp/review-firefox-race/race.spec.ts:3:5 › @production 旧素材在真实 IndexedDB 和 Cache Storage 迁移、刷新后仍可读
+
+    Error: 检测到 console error: [AssetStorageService] Failed to load asset legacy-0: TypeError: can't access property "startsWith", l.url is undefined
+    getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+    Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+    async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+    Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+    Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+    js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+    Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+    Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+    x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+    xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+    EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+    Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+    Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+    Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+    Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+    xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+    @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+     (http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js) | [AssetStorageService] Failed to load asset legacy-1: TypeError: can't access property "startsWith", l.url is undefined
+    getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+    Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+    async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+    Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+    Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+    js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+    Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+    Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+    x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+    xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+    EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+    Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+    Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+    Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+    Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+    xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+    @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+     (http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js) | [AssetStorageService] Failed to load asset legacy-10: TypeError: can't access property "startsWith", l.url is undefined
+    getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+    Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+    async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+    Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+    Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+    js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+    Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+    Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+    x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+    xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+    EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+    Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+    Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+    Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+    Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+    xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+    @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+     (http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js) | [AssetStorageService] Failed to load asset legacy-11: TypeError: can't access property "startsWith", l.url is undefined
+    getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+    Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+    async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+    Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+    Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+    js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+    Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+    Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+    x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+    xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+    EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+    Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+    Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+    Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+    Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+    xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+    @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+     (http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js) | [AssetStorageService] Failed to load asset legacy-2: TypeError: can't access property "startsWith", l.url is undefined
+    getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+    Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+    async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+    Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+    Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+    js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+    Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+    Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+    x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+    xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+    EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+    Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+    Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+    Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+    Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+    xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+    @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+     (http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js) | [AssetStorageService] Failed to load asset legacy-3: TypeError: can't access property "startsWith", l.url is undefined
+    getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+    Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+    async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+    Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+    Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+    js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+    Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+    Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+    x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+    xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+    EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+    Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+    Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+    Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+    Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+    xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+    @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+     (http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js) | [AssetStorageService] Failed to load asset legacy-4: TypeError: can't access property "startsWith", l.url is undefined
+    getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+    Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+    async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+    Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+    Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+    js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+    Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+    Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+    x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+    xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+    EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+    Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+    Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+    Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+    Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+    xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+    @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+     (http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js) | [AssetStorageService] Failed to load asset legacy-5: TypeError: can't access property "startsWith", l.url is undefined
+    getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+    Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+    async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+    Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+    Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+    js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+    Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+    Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+    x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+    xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+    EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+    Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+    Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+    Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+    Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+    xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+    @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+     (http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js) | [AssetStorageService] Failed to load asset legacy-6: TypeError: can't access property "startsWith", l.url is undefined
+    getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+    Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+    async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+    Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+    Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+    js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+    Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+    Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+    x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+    xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+    EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+    Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+    Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+    Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+    Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+    xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+    @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+     (http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js) | [AssetStorageService] Failed to load asset legacy-7: TypeError: can't access property "startsWith", l.url is undefined
+    getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+    Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+    async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+    Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+    Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+    js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+    Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+    Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+    x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+    xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+    EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+    Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+    Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+    Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+    Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+    xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+    @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+     (http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js) | [AssetStorageService] Failed to load asset legacy-8: TypeError: can't access property "startsWith", l.url is undefined
+    getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+    Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+    async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+    Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+    Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+    js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+    Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+    Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+    x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+    xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+    EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+    Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+    Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+    Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+    Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+    xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+    @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+     (http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js) | [AssetStorageService] Failed to load asset legacy-9: TypeError: can't access property "startsWith", l.url is undefined
+    getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+    Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+    async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+    Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+    Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+    js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+    Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+    Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+    x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+    xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+    EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+    Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+    Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+    Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+    Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+    xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+    @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+     (http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js)
+        at getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+        at Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+        at async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+        at Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+        at Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+        at js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+        at Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+        at Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+        at x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+        at xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+        at EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+        at Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+        at Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+        at Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+        at Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+        at xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+        at @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+        at getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+        at Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+        at async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+        at Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+        at Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+        at js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+        at Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+        at Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+        at x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+        at xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+        at EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+        at Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+        at Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+        at Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+        at Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+        at xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+        at @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+        at getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+        at Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+        at async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+        at Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+        at Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+        at js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+        at Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+        at Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+        at x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+        at xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+        at EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+        at Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+        at Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+        at Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+        at Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+        at xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+        at @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+        at getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+        at Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+        at async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+        at Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+        at Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+        at js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+        at Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+        at Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+        at x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+        at xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+        at EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+        at Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+        at Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+        at Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+        at Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+        at xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+        at @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+        at getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+        at Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+        at async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+        at Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+        at Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+        at js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+        at Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+        at Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+        at x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+        at xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+        at EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+        at Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+        at Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+        at Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+        at Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+        at xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+        at @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+        at getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+        at Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+        at async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+        at Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+        at Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+        at js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+        at Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+        at Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+        at x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+        at xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+        at EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+        at Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+        at Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+        at Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+        at Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+        at xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+        at @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+        at getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+        at Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+        at async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+        at Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+        at Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+        at js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+        at Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+        at Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+        at x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+        at xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+        at EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+        at Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+        at Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+        at Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+        at Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+        at xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+        at @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+        at getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+        at Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+        at async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+        at Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+        at Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+        at js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+        at Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+        at Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+        at x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+        at xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+        at EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+        at Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+        at Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+        at Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+        at Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+        at xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+        at @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+        at getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+        at Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+        at async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+        at Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+        at Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+        at js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+        at Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+        at Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+        at x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+        at xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+        at EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+        at Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+        at Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+        at Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+        at Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+        at xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+        at @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+        at getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+        at Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+        at async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+        at Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+        at Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+        at js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+        at Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+        at Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+        at x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+        at xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+        at EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+        at Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+        at Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+        at Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+        at Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+        at xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+        at @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+        at getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+        at Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+        at async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+        at Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+        at Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+        at js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+        at Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+        at Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+        at x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+        at xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+        at EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+        at Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+        at Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+        at Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+        at Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+        at xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+        at @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+        at getAllAssets/c<@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7679
+        at Async*getAllAssets@http://127.0.0.1:7203/assets/asset-storage-service-BtbueYXm.js:2:7619
+        at async*Xm/x</L<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:62824
+        at Xm/x<@http://127.0.0.1:7203/assets/canvas-Kwmbb_av.js:160:65436
+        at Gi/<@http://127.0.0.1:7203/assets/MediaLibraryModal-DQzWwmJi.js:121:46563
+        at js@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:24441
+        at Co@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:42797
+        at Og/pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:41045
+        at x@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1610
+        at xe@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:1984
+        at EventHandlerNonNull*Pg/<@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:2159
+        at Pg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3912
+        at Mg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:26:3970
+        at Og@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:34:59
+        at Zh@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58140
+        at xg@http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58204
+        at @http://127.0.0.1:7203/assets/bootstrap-B-P0RDGQ.js:41:58282
+        at Object.exports.test._test.test.extend.consoleLogs.auto (/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/apps/web-e2e/src/fixtures/test-base.ts:159:15)
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../../tmp/review-firefox-race/results/race--production-旧素材在真实-IndexedDB-和-Cache-Storage-迁移、刷新后仍可读/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../../tmp/review-firefox-race/results/race--production-旧素材在真实-IndexedDB-和-Cache-Storage-迁移、刷新后仍可读/error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../tmp/review-firefox-race/results/race--production-旧素材在真实-IndexedDB-和-Cache-Storage-迁移、刷新后仍可读/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../tmp/review-firefox-race/results/race--production-旧素材在真实-IndexedDB-和-Cache-Storage-迁移、刷新后仍可读/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    ../../../../../private/tmp/review-firefox-race/race.spec.ts:3:5 › @production 旧素材在真实 IndexedDB 和 Cache Storage 迁移、刷新后仍可读

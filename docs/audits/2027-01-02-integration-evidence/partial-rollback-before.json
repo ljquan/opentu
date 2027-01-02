@@ -1,0 +1,19 @@
+{
+  "browser": "chrome",
+  "results": [
+    {
+      "name": "migration-rollback-during-partial-migration",
+      "passed": false,
+      "error": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 0\n\n  Array [\n-   \"old-0\",\n    \"old-1\",\n  ]",
+      "stack": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 0\n\n  Array [\n-   \"old-0\",\n    \"old-1\",\n  ]\n    at Proxy.<anonymous> (/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/node_modules/.pnpm/playwright@1.57.0/node_modules/playwright/lib/matchers/expect.js:224:24)\n    at /Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/scripts/verify-storage-acceptance.cjs:311:38\n    at async scenario (/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/scripts/verify-storage-acceptance.cjs:218:7)\n    at async /Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/scripts/verify-storage-acceptance.cjs:251:5",
+      "errors": [
+        "[AssetStorageService] Failed to process asset old-0: AbortError: The transaction was aborted, so the request cannot be fulfilled.",
+        "[AssetStorageService] Failed to load asset old-0: TypeError: Cannot read properties of undefined (reading 'startsWith')\n    at https://127.0.0.1:62175/previous/harness.js:6:123240\n    at async Promise.all (index 0)\n    at async so.getAllAssets (https://127.0.0.1:62175/previous/harness.js:6:123440)\n    at async eval (eval at evaluate (:290:30), <anonymous>:3:23)\n    at async <anonymous>:316:30"
+      ]
+    },
+    {
+      "name": "pricing-cache-real-persistence-reload-rollback",
+      "passed": true
+    }
+  ]
+}

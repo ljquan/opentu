@@ -1,0 +1,60 @@
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+ DEPRECATED  "cache.dir" is deprecated, use Vite's "cacheDir" instead if you want to change the cache director. Note caches will be written to "cacheDir/vitest"
+
+ RUN  v3.2.4 /Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/packages/drawnix
+
+ ❯ src/services/asset-storage-migration.test.ts (9 tests | 2 failed) 42ms
+   ✓ rescans incorrectly completed v4 libraries and preserves extended metadata 27ms
+   ✓ retains failed blobs and retries only unfinished rows 2ms
+   ✓ keeps original data when metadata persistence fails after caching 1ms
+   ✓ shares concurrent initialization and avoids rescanning completed libraries 1ms
+   ✓ leaves current-format records unchanged and tolerates unavailable localStorage 1ms
+   ✓ retries a failed database scan without recording completion 1ms
+   ✓ retains legacy data when a paused cache writer resolves without storing 1ms
+   × retains original media when readback is unreadable despite matching size 5ms
+     → expected { id: 'old', type: 'IMAGE', …(9) } to be { id: 'old', type: 'IMAGE', …(8) } // Object.is equality
+   × retains original media when readback is different-content despite matching size 1ms
+     → expected { id: 'old', type: 'IMAGE', …(9) } to be { id: 'old', type: 'IMAGE', …(8) } // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/services/asset-storage-migration.test.ts > retains original media when readback is unreadable despite matching size
+ FAIL  src/services/asset-storage-migration.test.ts > retains original media when readback is different-content despite matching size
+AssertionError: expected { id: 'old', type: 'IMAGE', …(9) } to be { id: 'old', type: 'IMAGE', …(8) } // Object.is equality
+
+- Expected
++ Received
+
+  {
+-   "blobData": Blob {},
+    "category": "CHARACTER",
+    "characterMeta": {
+      "name": "Character",
+    },
++   "contentHash": "content-hash",
+    "createdAt": 1,
+    "id": "old",
+    "mimeType": "image/png",
+    "name": "old.png",
+    "size": 5,
+    "source": "LOCAL",
+    "type": "IMAGE",
++   "url": "/asset-library/content-content-hash.png",
+  }
+
+ ❯ src/services/asset-storage-migration.test.ts:181:29
+    179|   const assets = await service();
+    180|   await assets.initialize();
+    181|   expect(f.rows.get('old')).toBe(old);
+       |                             ^
+    182|   expect(f.write).not.toHaveBeenCalled();
+    183|   expect(localStorage.getItem('drawnix_asset_migration_v5')).toBeNull(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 7 passed (9)
+   Start at  12:47:05
+   Duration  334ms (transform 36ms, setup 0ms, collect 17ms, tests 42ms, environment 107ms, prepare 39ms)

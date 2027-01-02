@@ -1,0 +1,12 @@
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+ WARN  Issue while reading "/Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+ DEPRECATED  "cache.dir" is deprecated, use Vite's "cacheDir" instead if you want to change the cache director. Note caches will be written to "cacheDir/vitest"
+
+ RUN  v3.2.4 /Users/sdy09/Documents/ChatGPT/opentu1-integration-20270102/packages/drawnix
+
+ ✓ src/components/retry-image.test.tsx (30 tests) 174ms
+
+ Test Files  1 passed (1)
+      Tests  30 passed (30)
+   Start at  12:52:57
+   Duration  551ms (transform 50ms, setup 0ms, collect 112ms, tests 174ms, environment 119ms, prepare 73ms)
