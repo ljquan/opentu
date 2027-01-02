@@ -2,9 +2,21 @@
 const fs = require('node:fs');
 const { chromium, firefox, webkit, expect } = require('@playwright/test');
 
-const origin = new URL(process.env.TEST_SITE_ORIGIN).origin;
-const { key } = JSON.parse(fs.readFileSync(process.env.TEST_SITE_CREDENTIAL_FILE, 'utf8'));
-if (typeof key !== 'string' || !key) throw new Error('Missing test credential');
+let origin;
+let key;
+try {
+  const site = new URL(process.env.TEST_SITE_ORIGIN);
+  if (!['http:', 'https:'].includes(site.protocol) || site.username || site.password) {
+    throw new Error('Invalid test site');
+  }
+  origin = site.origin;
+  ({ key } = JSON.parse(fs.readFileSync(process.env.TEST_SITE_CREDENTIAL_FILE, 'utf8')));
+  if (typeof key !== 'string' || !key) throw new Error('Missing test credential');
+} catch {
+  // JSON.parse errors can echo the credential file's contents.
+  console.error('Invalid test-site configuration or credential file.');
+  process.exit(1);
+}
 const browserName = process.env.TEST_SITE_BROWSER || 'chrome';
 if (!['chrome', 'firefox', 'webkit'].includes(browserName)) {
   throw new Error('TEST_SITE_BROWSER must be chrome, firefox, or webkit');
