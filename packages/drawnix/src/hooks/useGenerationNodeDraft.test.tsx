@@ -95,6 +95,29 @@ function setup(deferred = false) {
 }
 
 describe('generation editor synchronization', () => {
+  it('follows geometric movement and closes on selection-only changes', async () => {
+    const { board, hook } = setup();
+    await act(async () => {
+      addSelectedElement(board, board.children[1]);
+      notifyGenerationNodeChange(board, 'n');
+      await flush();
+    });
+    expect(hook.result.current.editor.activeId).toBe('n');
+    await act(async () => {
+      Transforms.setNode(board, { points: [[500, 100], [844, 324]] }, [1]);
+      await flush();
+    });
+    expect(hook.result.current.editor.rect).toMatchObject({ x: 500, y: 100 });
+    await act(async () => {
+      clearSelectedElement(board);
+      Transforms.setSelection(board, null);
+      board.afterChange();
+      await flush();
+    });
+    expect(hook.result.current.editor.activeId).toBeNull();
+    hook.unmount();
+  });
+
   it('keeps display defaults out of history but persists them with the next user edit', async () => {
     const { board, hook } = setup();
     await act(async () => {

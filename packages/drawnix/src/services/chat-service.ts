@@ -236,6 +236,10 @@ async function sendChatMessageDirect(
     const supportsImageInput = supportsTextBindingImageInput(textPlan?.binding);
     const maxImageCount = getTextBindingMaxImageCount(textPlan?.binding);
     const currentImageCount = countImageAttachmentInputs(attachments);
+    if (responseMode === 'complete' && currentImageCount > 0) {
+      if (!supportsImageInput) throw new Error('当前创作模型不支持参考图片，请更换模型');
+      if (currentImageCount > maxImageCount) throw new Error('参考图片数量超过当前模型上限');
+    }
     const maxHistoryImageCount = Math.max(maxImageCount - currentImageCount, 0);
 
     const { geminiMessages: history, urlMap: historyUrlMap } =

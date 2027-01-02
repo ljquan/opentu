@@ -13,6 +13,7 @@ const compatible = {
 const makeRuntime = () => ({
   runId: 'run-a',
   boardId: 'board-a',
+  setAttachments: vi.fn(),
   context: vi.fn(() => ({ boardId: 'board-a', elements: [] })),
   execute: vi.fn(() => ({ success: true, data: { operationId: 'call-a' } })),
 });
@@ -272,3 +273,30 @@ it.each([
     expect(send).toHaveBeenCalledTimes(1);
   }
 );
+
+describe('Codex reference image compatibility', () => {
+  const image = {id:'ref',name:'ref.png',type:'image/png',size:3,isBlob:false,data:'data:image/png;base64,YWJj'};
+  it('stops an image request on old helpers while keeping text compatibility', async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(json(compatible)).mockResolvedValueOnce(json({token:'secret',protocolVersion:1}));
+    vi.stubGlobal('fetch',fetcher);
+    const client = new CodexBridgeClient(); await client.connect('code');
+    await expect(client.run({runtime:makeRuntime() as never,history:[],prompt:'reference',attachments:[image],signal:new AbortController().signal,onProgress:()=>undefined})).rejects.toThrow('尚不支持参考图片');
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+  it('sends images separately from the prompt to an image-capable helper', async () => {
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce(json({...compatible,capabilities:{...compatible.capabilities,imageInput:true}}))
+      .mockResolvedValueOnce(json({token:'secret',protocolVersion:1}))
+      .mockResolvedValueOnce(json({runId:'run-a'}))
+      .mockResolvedValueOnce(json({events:[{seq:1,type:'done',runId:'run-a',status:'completed'}],terminal:true}))
+      .mockResolvedValue(json({cancelled:true}));
+    vi.stubGlobal('fetch',fetcher);
+    const client = new CodexBridgeClient(); await client.connect('code');
+    const runtime = makeRuntime();
+    await client.run({runtime:runtime as never,history:[],prompt:'reference',attachments:[image],signal:new AbortController().signal,onProgress:()=>undefined});
+    const request = JSON.parse(fetcher.mock.calls[2][1].body);
+    expect(request.images).toEqual([image.data]);
+    expect(request.prompt).not.toContain('base64');
+    expect(runtime.setAttachments).toHaveBeenCalledWith([image]);
+  });
+});

@@ -1,8 +1,11 @@
+import { prepareDirectorAttachments } from './attachments';
+import { resolveInvocationPlanFromRoute, supportsTextBindingImageInput, getTextBindingMaxImageCount } from '../provider-routing';
 import { chatService } from '../chat-service';
 import {
   MessageRole,
   MessageStatus,
   type ChatMessage,
+  type Attachment,
 } from '../../types/chat.types';
 import type { ModelRef } from '../../utils/settings-manager';
 import {
@@ -16,6 +19,7 @@ export interface DirectorEngineOptions {
   sessionId?: string;
   history: ChatMessage[];
   prompt: string;
+  attachments?: Attachment[];
   model?: string | ModelRef | null;
   signal: AbortSignal;
   onProgress: (text: string) => void;
@@ -70,6 +74,15 @@ export async function runProviderDirector(
     if (signal.aborted) throw new Error('创作已停止');
     runtime.context({ ids: [] });
   };
+  if (options.attachments?.length) {
+    const binding = resolveInvocationPlanFromRoute('text', options.model)?.binding;
+    if (!supportsTextBindingImageInput(binding))
+      throw new Error('当前创作模型不支持参考图片，请在创作设置中选择支持图片输入的模型');
+    if (options.attachments.length > getTextBindingMaxImageCount(binding))
+      throw new Error(`当前模型最多支持 ${getTextBindingMaxImageCount(binding)} 张参考图，请减少数量`);
+  }
+  const attachments = await prepareDirectorAttachments(options.attachments, assertActive);
+  if (attachments.length) runtime.setAttachments(attachments);
   const history: ChatMessage[] = options.history.slice(-12).map((message) => ({
     ...message,
     content: message.content.slice(0, 4000),
@@ -112,7 +125,7 @@ export async function runProviderDirector(
       await chatService.sendChatMessage(
         history,
         prompt,
-        [],
+        attachments,
         (event) => {
           if (signal.aborted || complete || streamError) return;
           if (event.type === 'content') {

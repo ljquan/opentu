@@ -28,7 +28,7 @@ async function prepare(page: Page, withProvider = true) {
   const dismiss = page.getByRole('button', { name: '不再提示' });
   if (await dismiss.isVisible().catch(() => false)) await dismiss.click();
   await page.getByRole('button', { name: '展开对话' }).click();
-  await page.getByRole('button', { name: '切换到画布创作模式' }).click();
+  await page.getByRole('button', { name: '创作设置', exact: true }).click();
   await expect(page.getByRole('combobox', { name: '创作引擎' })).toBeVisible();
 }
 async function boardChildren(page: Page) {
@@ -37,7 +37,7 @@ async function boardChildren(page: Page) {
   );
 }
 
-test('@production 侧栏在窄窗口保留画布空间、收起重复输入栏并记住创作模式', async ({
+test('@production 侧栏在窄窗口保留画布空间、收起重复输入栏并直接创作', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 900, height: 800 });
@@ -70,25 +70,19 @@ test('@production 侧栏在窄窗口保留画布空间、收起重复输入栏�
     )
     .toBe(Math.round(width));
   await expect(page.getByTestId('ai-input-bar')).toBeHidden();
-  await expect(
-    page.getByRole('button', { name: '切换到普通聊天' })
-  ).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: '切换到画布创作模式' })
-  ).toBeVisible();
-  await page.getByRole('button', { name: '切换到画布创作模式' }).click();
-  await expect(drawer).toContainText('开始画布创作');
+  await expect(page.getByRole('button', { name: /切换到普通聊天|切换到画布创作模式/ })).toHaveCount(0);
+  await expect(drawer).toContainText('从一个想法开始创作');
   await expect(page.locator('.enhanced-chat-input__textarea')).toHaveAttribute(
     'placeholder',
-    '描述你的想法，让 AI 在画布上创作…'
+    '描述想法、脚本或创作任务，也可以添加参考素材…'
   );
   await page.reload();
-  await expect(
-    page.getByRole('button', { name: '切换到普通聊天' })
-  ).toBeVisible();
+  await expect(page.getByRole('button', { name: /切换到普通聊天|切换到画布创作模式/ })).toHaveCount(0);
+  await expect(page.getByRole('combobox', { name: '创作引擎' })).toHaveCount(0);
+  await page.getByRole('button', { name: '创作设置', exact: true }).click();
   await expect(page.getByRole('combobox', { name: '创作引擎' })).toBeVisible();
   await expect(page.getByTestId('ai-input-bar')).toBeHidden();
-  await expect(page.getByTestId('chat-drawer')).toContainText('开始画布创作');
+  await expect(page.getByTestId('chat-drawer')).toContainText('从一个想法开始创作');
 });
 
 test('@production 桌面侧栏可拖到最大宽度并通过按钮还原', async ({ page }) => {
@@ -180,7 +174,7 @@ test('@production 桌面侧栏可拖到最大宽度并通过按钮还原', async
     .toBe(390);
 });
 
-test('@production 创作示例只补充草稿，模式和会话操作保持可用', async ({
+test('@production 创作示例只补充草稿，设置和会话操作保持可用', async ({
   page,
 }) => {
   await prepare(page);
@@ -203,13 +197,13 @@ test('@production 创作示例只补充草稿，模式和会话操作保持可�
     (el) => el.getBoundingClientRect().height
   );
   await input.fill('保留我的产品要求');
-  await page.getByRole('button', { name: '创建图片草稿', exact: true }).click();
+  await page.getByRole('button', { name: '海报设计', exact: true }).click();
   await expect(input).toHaveValue(
     '保留我的产品要求\n在画布上创建一张暖色产品海报的图片草稿，先不生成。'
   );
   await expect(input).toBeFocused();
-  await page.getByRole('button', { name: '规划视频分镜', exact: true }).click();
-  await page.getByRole('button', { name: '添加画布文字', exact: true }).click();
+  await page.getByRole('button', { name: '视频分镜', exact: true }).click();
+  await page.getByRole('button', { name: '创作文案', exact: true }).click();
   await expect(input).toHaveValue(
     /保留我的产品要求[\s\S]*三个产品广告视频分镜[\s\S]*一段产品海报文案/
   );
@@ -221,21 +215,14 @@ test('@production 创作示例只补充草稿，模式和会话操作保持可�
   ).toBeLessThanOrEqual(130);
   expect(await boardChildren(page)).toEqual(initialNodes);
   expect(requests).toEqual([]);
-  await expect(drawer).toContainText('开始画布创作');
-  await page.getByRole('button', { name: '切换到普通聊天' }).click();
+  await expect(drawer).toContainText('从一个想法开始创作');
+  await page.getByRole('button', { name: '创作设置', exact: true }).click();
   await expect(page.getByRole('combobox', { name: '创作引擎' })).toHaveCount(0);
-  await expect(
-    page.getByRole('button', { name: '选择模型', exact: true })
-  ).toBeVisible();
   await expect(input).toHaveValue(/保留我的产品要求/);
-  const examples = drawer.getByRole('group', { name: '对话示例' });
-  for (const name of ['梳理一个想法', '写一段文案', '分析一张图片']) {
-    await examples.getByRole('button', { name, exact: true }).click();
-    await expect(input).toBeFocused();
-  }
-  await expect(input).toHaveValue(
-    /保留我的产品要求[\s\S]*清晰的目标[\s\S]*介绍文案[\s\S]*提供的图片/
-  );
+  const examples = drawer.getByRole('group', { name: '创作起点' });
+  await examples.getByRole('button', { name: '梳理灵感', exact: true }).click();
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue(/保留我的产品要求[\s\S]*想表达的主题/);
   expect(await boardChildren(page)).toEqual(initialNodes);
   expect(requests).toEqual([]);
   await page.getByRole('button', { name: '会话列表', exact: true }).click();
@@ -278,35 +265,33 @@ for (const viewport of [
       await assertInside('.enhanced-chat-input__textarea');
       const drawer = page.getByTestId('chat-drawer');
       const labels = drawer.locator('.chat-empty__suggestion-label');
-      for (const mode of ['切换到普通聊天', '切换到画布创作模式']) {
-        await drawer.getByRole('button', { name: mode }).click();
-        await expect(labels).toHaveCount(3);
-        await expect
-          .poll(() =>
-            labels.evaluateAll((items) =>
-              items.every(
-                (item) =>
-                  item.scrollWidth <= item.clientWidth &&
-                  item.clientHeight <=
-                    Math.ceil(parseFloat(getComputedStyle(item).lineHeight))
-              )
+      await page.getByRole('button', { name: '创作设置', exact: true }).click();
+      await expect(labels).toHaveCount(4);
+      await expect
+        .poll(() =>
+          labels.evaluateAll((items) =>
+            items.every(
+              (item) =>
+                item.scrollWidth <= item.clientWidth &&
+                item.clientHeight <=
+                  Math.ceil(parseFloat(getComputedStyle(item).lineHeight))
             )
           )
-          .toBe(true);
-        const card = drawer.locator('.chat-empty--guided');
-        await expect(card).toBeInViewport({ ratio: 0.99 });
-        await expect
-          .poll(() =>
-            card.evaluate((el) => {
-              const area = el.parentElement!.getBoundingClientRect();
-              const rect = el.getBoundingClientRect();
-              return Math.abs(
-                rect.left - area.left - (area.right - rect.right)
-              );
-            })
-          )
-          .toBeLessThan(2);
-      }
+        )
+        .toBe(true);
+      const card = drawer.locator('.chat-empty--guided');
+      await expect(card).toBeInViewport({ ratio: 0.99 });
+      await expect
+        .poll(() =>
+          card.evaluate((el) => {
+            const area = el.parentElement!.getBoundingClientRect();
+            const rect = el.getBoundingClientRect();
+            return Math.abs(
+              rect.left - area.left - (area.right - rect.right)
+            );
+          })
+        )
+        .toBeLessThan(2);
       // Mobile drawers must receive pointer events above the canvas toolbar.
       await expect
         .poll(() =>
@@ -323,6 +308,7 @@ for (const viewport of [
       await page.screenshot({
         path: testInfo.outputPath('sidebar-layout.png'),
       });
+      await page.getByRole('button', { name: '创作设置', exact: true }).click();
       await page.getByRole('button', { name: '选择模型', exact: true }).click();
       await assertInside('.model-selector__dropdown');
       await page.getByPlaceholder('搜索模型...').fill('gpt-4o');
@@ -861,6 +847,7 @@ for (const scenario of ['complete', 'stop', 'retry']) {
           });
         notifyGenerationNodeChange(board);
       }, '/@fs' + workspaceRoot);
+      await page.getByText('当前画板', { exact: true }).click();
       await page
         .getByRole('checkbox', { name: '选择生成草稿 1', exact: true })
         .check();
@@ -1652,6 +1639,7 @@ test('@production 供应商说明换行后只创建两份草稿，读回和刷�
   );
   await page.waitForTimeout(1400); // Allow the debounced board save to complete.
   await page.reload();
+  await drawer.getByText('当前画板', { exact: true }).click();
   await expect(drawer.getByRole('button', { name: '检查并生成' })).toHaveCount(
     2
   );

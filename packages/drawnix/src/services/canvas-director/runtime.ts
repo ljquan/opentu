@@ -1,3 +1,5 @@
+import type { Attachment } from '../../types/chat.types';
+import { idCreator } from '@plait/core';
 import { hasImageMask } from '../../plugins/freehand/with-image-mask-binding';
 import {
   addSelectedElement,
@@ -274,6 +276,14 @@ export class CanvasDirectorRuntime {
     private selectedIds: string[] = []
   ) {}
 
+  private attachments: Attachment[] = [];
+  setAttachments(attachments: Attachment[]) {
+    this.assertCurrent();
+    this.attachments = attachments.map((attachment, index) => ({
+      ...attachment, id: `attachment:${this.runId}:${index + 1}`,
+    }));
+  }
+
   private assertCurrent() {
     if (!this.current()) throw new Error('创作已停止或画板/会话已切换');
   }
@@ -359,6 +369,7 @@ export class CanvasDirectorRuntime {
         .map((el) => this.summarize(el)),
       visibleBounds: visibleCanvasBounds(this.board),
       visualContentIncluded: false,
+      attachedImages: this.attachments.map(({ id, name }) => ({ id, name })),
     };
   }
   private target(op: RecordValue): PlaitElement {
@@ -390,6 +401,11 @@ export class CanvasDirectorRuntime {
   }
   private references(value: unknown) {
     return ids(value, 8).map((id) => {
+      const attachment = this.attachments.find((item) => item.id === id);
+      if (attachment) return {
+        referenceId: idCreator(), role: 'reference' as const,
+        url: attachment.data, name: attachment.name,
+      };
       const source = this.board.children.find((el) => el.id === id);
       if (!source || !isGenerationSource(source))
         throw new Error('引用图片已删除或不可用: ' + id);
@@ -1066,5 +1082,5 @@ export const DIRECTOR_PROMPT = [
   'canvas_focus_elements: {ids:string[]} 选中节点并打开生成草稿编辑器；不抢占视口。',
   'director_undo_operation: {operationId:string} 仅撤销本轮最后一批且无人后续编辑的操作。',
   '图片/视频只创建草稿，用户在画布编辑器确认模型、参数并点击生成，沿用现有媒体队列。不要宣称已出图。',
-  '上下文不包含图像像素或视频，不能声称已看懂图片。可使用明确图片 ID 建立引用，未知内容先请用户描述。',
+  '画布上下文不包含图像像素或视频。仅本轮 attachedImages 的图片随请求提供视觉内容，按列表顺序对应；可将其 id 用于 create_draft/update_draft 的 referenceIds。其他画布图片和历史附件未提供视觉内容，不得声称看懂，需用户重新添加或描述。',
 ].join('\n');

@@ -1,6 +1,6 @@
 /**
  * 用户消息气泡组件
- * 
+ *
  * 支持显示用户输入的文本和图片
  * 支持文本选择和复制（不会取消画布选中态）
  */
@@ -62,17 +62,17 @@ export const UserMessageBubble: React.FC<UserMessageBubbleProps> = ({
     if (chatMessage.aiContext) {
       const context = chatMessage.aiContext;
       const metaItems: MetaItem[] = [];
-      
+
       // 提取模型信息
       if (context.model?.id) {
         metaItems.push({ label: context.model.id, icon: <ServiceIcon size="12px" /> });
       }
-      
+
       // 提取数量信息
       if (context.params?.count > 1) {
         metaItems.push({ label: `${context.params.count} 张`, icon: <ImageIcon size="12px" /> });
       }
-      
+
       // 提取其他关键参数
       if (context.params?.size) {
         metaItems.push({ label: context.params.size, icon: <LayersIcon size="12px" /> });
@@ -137,10 +137,10 @@ export const UserMessageBubble: React.FC<UserMessageBubbleProps> = ({
       }
     }
 
-    return { 
-      text: mainText || textContent, 
+    return {
+      text: mainText || textContent,
       meta: metaItems,
-      images: imageList 
+      images: imageList
     };
   }, [message.parts, (message as any).aiContext]);
 
@@ -207,9 +207,7 @@ export const UserMessageBubble: React.FC<UserMessageBubbleProps> = ({
   return (
     <>
       <div className={`user-bubble chat-message chat-message--user ${isTextOnly ? 'user-bubble--text-only' : ''} ${className}`}>
-        <div className="chat-message-avatar">
-          <span>👤</span>
-        </div>
+
         <div className="user-bubble__content chat-message-content">
           {/* 图片网格 */}
           {images.length > 0 && (

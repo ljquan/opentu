@@ -75,9 +75,13 @@ test('real Codex isolated thread has only canvas tools and completes a dynamic t
   await writeFile(join(adapter.cwd,'AGENTS.md'),'PROJECT_INSTRUCTIONS_MUST_NOT_APPEAR');
   const thread = await adapter.createThread();
   assert.equal(thread.model,'opentu-test'); assert.equal(thread.modelProvider,'fixture'); assert.equal(thread.thread.ephemeral,true);
-  await adapter.start(thread.thread.id,'读取画布后报告结果');
+  const image = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEElEQVR4nGP4z8AARwzEcQCukw/x0F8jngAAAABJRU5ErkJggg==';
+  await adapter.start(thread.thread.id,'读取画布后报告结果', [image]);
   const turn = await done;
   assert.equal(turn.status,'completed');
+
+  assert.ok(requests[0].input.some(message => message.content?.some(part => part.type === 'input_image' && part.image_url === image)));
+  assert.ok(requests[1].input.some(message => message.content?.some(part => part.type === 'input_image' && part.image_url === image)));
   assert.equal(seen.length, operations.length+1); assert.equal(seen[0].tool,'canvas_read_context');
   assert.equal(requests.length,operations.length+2);
   assert.deepEqual(seen.slice(1).map(call => call.arguments.operations[0]),operations);

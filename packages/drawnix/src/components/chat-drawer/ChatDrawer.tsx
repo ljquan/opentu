@@ -21,7 +21,6 @@ import {
   Film,
   ImagePlus,
   Maximize2,
-  MessageCircle,
   Minimize2,
   Sparkles,
   Type,
@@ -86,38 +85,25 @@ import './chat-drawer.scss';
 
 const CREATION_SUGGESTIONS = [
   {
-    title: '创建图片草稿',
+    title: '梳理灵感',
+    icon: Sparkles,
+    prompt: '帮我一起探索一个创作想法，先问我想表达的主题，再给出几个可落地的方向。',
+  },
+  {
+    title: '海报设计',
     icon: ImagePlus,
     prompt: '在画布上创建一张暖色产品海报的图片草稿，先不生成。',
   },
   {
-    title: '规划视频分镜',
+    title: '视频分镜',
     icon: Film,
     prompt:
       '在画布上创建三个产品广告视频分镜草稿，分别表现产品全貌、细节和使用场景，先不生成。',
   },
   {
-    title: '添加画布文字',
+    title: '创作文案',
     icon: Type,
     prompt: '在画布上添加一段产品海报文案，包含一个标题和一句简短介绍。',
-  },
-];
-
-const CHAT_SUGGESTIONS = [
-  {
-    title: '梳理一个想法',
-    icon: Sparkles,
-    prompt: '帮我把这个想法拆解成清晰的目标、关键步骤和注意事项。',
-  },
-  {
-    title: '写一段文案',
-    icon: Type,
-    prompt: '帮我起草一段简洁、自然、重点清楚的介绍文案。',
-  },
-  {
-    title: '分析一张图片',
-    icon: ImagePlus,
-    prompt: '请分析我接下来提供的图片，并总结其中值得注意的内容。',
   },
 ];
 
@@ -172,11 +158,10 @@ function getToolDescription(
 
 // 抽屉宽度缓存 key
 const DRAWER_WIDTH_CACHE_KEY = 'chat-drawer-width';
-const MIN_DRAWER_WIDTH = 380;
-const DEFAULT_DRAWER_WIDTH = 480;
+const MIN_DRAWER_WIDTH = 360;
+const DEFAULT_DRAWER_WIDTH = 400;
 const MOBILE_DRAWER_BREAKPOINT = 768;
 
-const DIRECTOR_MODE_CACHE_KEY = 'chat-drawer-creative-mode';
 const DIRECTOR_ENGINE_CACHE_KEY = 'chat-drawer-director-engine';
 const MAX_DRAFT_CONTENT_ITEMS = 8;
 const MAX_DRAFT_INLINE_URL_LENGTH = 2048;
@@ -340,9 +325,8 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
     const [sessionModelRef, setSessionModelRef] = useState<ModelRef | null>(
       () => getDefaultSessionModelSelection().modelRef
     );
-    const [creativeMode, setCreativeMode] = useState(
-      () => readLocalPreference(DIRECTOR_MODE_CACHE_KEY) === 'true'
-    );
+    // The canvas sidebar is a single creation conversation, independent of old mode preferences.
+    const creativeMode = true;
     const [directorEngine, setDirectorEngine] = useState<'provider' | 'codex'>(
       () =>
         readLocalPreference(DIRECTOR_ENGINE_CACHE_KEY) === 'codex'
@@ -505,10 +489,6 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
         setDragWidth(null);
       },
     };
-
-    useEffect(() => {
-      writeLocalPreference(DIRECTOR_MODE_CACHE_KEY, String(creativeMode));
-    }, [creativeMode]);
 
     useEffect(() => {
       writeLocalPreference(DIRECTOR_ENGINE_CACHE_KEY, directorEngine);
@@ -2186,6 +2166,7 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
                   <HoverTip content="点击编辑标题" showArrow={false}>
                     <h2
                       className="chat-drawer__title chat-drawer__title--editable"
+                      title={title}
                       onClick={handleStartEditTitle}
                     >
                       {title}
@@ -2247,34 +2228,6 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
                   </HoverTip>
                 </div>
               </div>
-              <div
-                className="chat-drawer__mode-switch"
-                role="group"
-                aria-label="对话模式"
-              >
-                <button
-                  type="button"
-                  className={`chat-drawer__director-toggle ${
-                    !creativeMode ? 'chat-drawer__director-toggle--active' : ''
-                  }`}
-                  aria-pressed={!creativeMode}
-                  aria-label="切换到普通聊天"
-                  onClick={() => setCreativeMode(false)}
-                >
-                  聊天
-                </button>
-                <button
-                  type="button"
-                  className={`chat-drawer__director-toggle ${
-                    creativeMode ? 'chat-drawer__director-toggle--active' : ''
-                  }`}
-                  aria-pressed={creativeMode}
-                  aria-label="切换到画布创作模式"
-                  onClick={() => setCreativeMode(true)}
-                >
-                  画布创作
-                </button>
-              </div>
             </div>
 
             {showSessions && (
@@ -2301,34 +2254,22 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
                 >
                   <ChatMessagesArea
                     handler={wrappedHandler}
+                    board={board}
+                    boardId={currentBoardId}
                     workflowMessages={workflowMessages}
                     retryingWorkflowId={retryingWorkflowId}
                     handleWorkflowReply={handleWorkflowReply}
                     handleWorkflowRetry={handleWorkflowRetry}
-                    emptyTitle={creativeMode ? '开始画布创作' : '开始对话'}
-                    emptyDescription={
-                      creativeMode
-                        ? '从一个想法开始，一起完成图片、分镜和文案。'
-                        : '从一个问题或灵感开始，和 AI 一起梳理思路。'
-                    }
-                    emptyIcon={
-                      creativeMode ? (
-                        <Sparkles size={22} strokeWidth={1.7} />
-                      ) : (
-                        <MessageCircle size={22} strokeWidth={1.7} />
-                      )
-                    }
+                    emptyTitle="从一个想法开始创作"
+                    emptyDescription="说说你的想法，或添加参考素材，一起完成创作。"
                     emptyActions={
                       !restoringSessions ? (
                         <div
                           className="chat-empty__suggestions"
                           role="group"
-                          aria-label={creativeMode ? '创作示例' : '对话示例'}
+                          aria-label="创作起点"
                         >
-                          {(creativeMode
-                            ? CREATION_SUGGESTIONS
-                            : CHAT_SUGGESTIONS
-                          ).map(({ title, icon: Icon, prompt }) => (
+                          {CREATION_SUGGESTIONS.map(({ title, icon: Icon, prompt }) => (
                             <button
                               type="button"
                               key={title}
@@ -2382,20 +2323,6 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
                   </button>
                 )}
               <div className="chat-drawer__composer-dock">
-                {!creativeMode && (
-                  <div
-                    className="chat-drawer__routing"
-                    role="group"
-                    aria-label="对话模型设置"
-                  >
-                    <span className="chat-drawer__routing-label">对话模型</span>
-                    <ModelSelector
-                      value={sessionModel}
-                      valueRef={sessionModelRef}
-                      onChange={handleSessionModelChange}
-                    />
-                  </div>
-                )}
                 <EnhancedChatInput
                   ref={composerRef}
                   directorMode={creativeMode}
@@ -2403,7 +2330,7 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
                     <div
                       className="chat-drawer__routing"
                       role="group"
-                      aria-label="对话模型设置"
+                      aria-label="创作设置"
                     >
                       <div className="chat-drawer__routing-engine">
                         <div className="chat-drawer__engine">
@@ -2424,9 +2351,7 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
                       </div>
                       <div className="chat-drawer__routing-model">
                         {directorEngine === 'codex' ? (
-                          directorIssue ? null : (
-                            <CodexConnection />
-                          )
+                          <span>使用本机配置</span>
                         ) : (
                           <ModelSelector
                             value={sessionModel}
@@ -2467,18 +2392,17 @@ export const ChatDrawer = forwardRef<ChatDrawerRef, ChatDrawerProps>(
                   placeholder={
                     restoringSessions
                       ? '正在恢复会话…'
-                      : creativeMode
-                      ? '描述你的想法，让 AI 在画布上创作…'
-                      : '输入消息，与 AI 助手交流...'
+                      : '描述想法、脚本或创作任务，也可以添加参考素材…'
                   }
                 />
+                {directorEngine === 'codex' && !directorIssue && <CodexConnection />}
                 {creativeMode && (
                   <p
                     className="chat-drawer__composer-note"
                     role={directorIssue ? 'alert' : undefined}
                   >
                     {directorIssue ||
-                      '图片、视频使用画布模型，确认草稿后再生成'}
+                      '图片、视频生成前会请你确认'}
                   </p>
                 )}
               </div>

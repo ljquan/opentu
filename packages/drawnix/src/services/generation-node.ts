@@ -13,8 +13,16 @@ import type { ModelRef } from '../utils/settings-manager';
 import type { ImageUploadConfig } from '../types/video.types';
 
 export const GENERATION_NODE_CHANGE = 'aitu:generation-node-change';
-export function notifyGenerationNodeChange(board: PlaitBoard, openNodeId?: string) {
-  window.dispatchEvent(new CustomEvent(GENERATION_NODE_CHANGE, { detail: { board, openNodeId } }));
+export function notifyGenerationNodeChange(
+  board: PlaitBoard,
+  openNodeId?: string,
+  options?: { dataChanged?: boolean }
+) {
+  window.dispatchEvent(
+    new CustomEvent(GENERATION_NODE_CHANGE, {
+      detail: { board, openNodeId, dataChanged: options?.dataChanged ?? true },
+    })
+  );
 }
 /** Choose facing sides, so a card to the left never sends a wire through its source. */
 export function generationConnectionSides(source: { x: number; width: number }, target: { x: number; width: number }) {

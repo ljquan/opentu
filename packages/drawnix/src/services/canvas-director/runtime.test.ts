@@ -910,3 +910,24 @@ describe('safe canvas node operations', () => {
     expect(board.children[0].id).toBe(id);
   });
 });
+
+it('creates persistent draft references with native undo and no fake canvas element IDs', async () => {
+  const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ measureText: () => ({width: 0, actualBoundingBoxAscent: 0, actualBoundingBoxDescent: 0}) } as never);
+  try {
+  const { board, runtime, apply } = scene();
+  runtime.setAttachments([{ id:'upload',name:'ref.png',type:'image/png',size:3,data:'data:image/png;base64,YWJj',isBlob:false }]);
+  const context = runtime.context();
+  expect(context.attachedImages).toEqual([{id:'attachment:run-a:1',name:'ref.png'}]);
+  expect(JSON.stringify(context)).not.toContain('base64');
+  const receipt = apply('draft', [{kind:'create_draft',x:0,y:0,generationType:'image',prompt:'poster',referenceIds:[context.attachedImages[0].id]}]);
+  expect(receipt.error).toBeUndefined();
+  expect(receipt.success).toBe(true);
+  const reference = board.children[0].generationNode.references[0];
+  expect(reference).toMatchObject({role:'reference',url:'data:image/png;base64,YWJj',name:'ref.png'});
+  expect(reference.sourceElementId).toBeUndefined();
+  await Promise.resolve(); board.undo();
+  expect(board.children).toHaveLength(0);
+  await Promise.resolve(); board.redo();
+  expect(board.children[0].generationNode.references[0]).toEqual(reference);
+  } finally { canvas.mockRestore(); }
+});

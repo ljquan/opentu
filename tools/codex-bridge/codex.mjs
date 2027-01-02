@@ -80,7 +80,7 @@ export class CodexAdapter {
       environments: [], experimentalRawEvents: false, persistExtendedHistory: false,
     });
   }
-  start(threadId, prompt) { return this.request('turn/start', { threadId, input: [{ type: 'text', text: prompt }], environments: [] }); }
+  start(threadId, prompt, images = []) { return this.request('turn/start', { threadId, input: [{ type: 'text', text: prompt }, ...images.map(url => ({ type: 'image', url }))], environments: [] }); }
   interrupt(threadId, turnId) { return this.request('turn/interrupt', { threadId, turnId }); }
   reply(id, result) { this.send({ id, result: { success: result.success, contentItems: [{ type: 'inputText', text: JSON.stringify(result) }] } }); }
   fail(code) {

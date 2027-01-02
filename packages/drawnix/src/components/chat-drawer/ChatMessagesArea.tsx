@@ -1,3 +1,5 @@
+import type { PlaitBoard } from '@plait/core';
+import { DirectorReceipt } from './DirectorReceipt';
 import React, { useCallback, useState } from 'react';
 import { WorkflowMessageBubble } from './WorkflowMessageBubble';
 import { UserMessageBubble } from './UserMessageBubble';
@@ -14,6 +16,8 @@ const WORKFLOW_MESSAGE_PREFIX = '[[WORKFLOW_MESSAGE]]';
 
 interface ChatMessagesAreaProps {
   handler: ChatHandler;
+  board?: PlaitBoard | null;
+  boardId?: string | null;
   workflowMessages: Map<string, WorkflowMessageData>;
   retryingWorkflowId: string | null;
   handleWorkflowReply?: (
@@ -34,6 +38,8 @@ interface ChatMessagesAreaProps {
 
 export const ChatMessagesArea: React.FC<ChatMessagesAreaProps> = ({
   handler,
+  board,
+  boardId,
   workflowMessages,
   retryingWorkflowId,
   handleWorkflowReply,
@@ -158,14 +164,15 @@ export const ChatMessagesArea: React.FC<ChatMessagesAreaProps> = ({
                 data-message-id={message.id}
                 data-message-last={index === handler.messages.length - 1}
               >
-                <div className="chat-message-avatar">
-                  <span>{message.role === 'user' ? '👤' : '🤖'}</span>
-                </div>
+
                 <div className="chat-message-content">
                   <MarkdownReadonly
                     markdown={getMessageMarkdown(message)}
                     className="chat-markdown"
                   />
+                  {message.role === 'assistant' && message.director != null && (
+                    <DirectorReceipt history={message.director} board={board} boardId={boardId} />
+                  )}
                 </div>
                 {message.role === 'assistant' && !isError && (
                   <div className="chat-message-actions" />

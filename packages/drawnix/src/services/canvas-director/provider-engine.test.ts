@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { normalizeDirectorRead } from './provider-engine';
+import { chatService } from '../chat-service';
+import { resolveInvocationPlanFromRoute } from '../provider-routing';
+import { normalizeDirectorRead, runProviderDirector } from './provider-engine';
 import { parseDirectorResponse } from './runtime';
 
-vi.mock('../chat-service', () => ({ chatService: {} }));
+vi.mock('../chat-service', () => ({ chatService: { sendChatMessage: vi.fn() } }));
+vi.mock('../provider-routing', () => ({ resolveInvocationPlanFromRoute: vi.fn(() => ({ binding: { metadata: { text: { supportsImageInput: true, maxImageCount: 2 } } } })), supportsTextBindingImageInput: (binding: any) => binding?.metadata?.text?.supportsImageInput === true, getTextBindingMaxImageCount: () => 2 }));
 
 const query = JSON.stringify({
   content: '查询草稿',
@@ -41,5 +44,33 @@ describe('provider read echo', () => {
     ]) {
       expect(() => parseDirectorResponse(normalizeDirectorRead(raw))).toThrow();
     }
+  });
+});
+
+describe('creation image delivery', () => {
+  const image = { id: 'image', name: 'ref.png', type: 'image/png', data: 'data:image/png;base64,YWJj', isBlob: false, size: 3 };
+  it('sends current images on every tool round without duplicating them into history', async () => {
+    const runtime = { context: vi.fn(() => ({ elements: [], attachedImages: [{id: 'attachment:run:1', name: 'ref.png'}] })), runId: 'run', setAttachments: vi.fn(), execute: vi.fn(() => ({success: true})) };
+    const requests: unknown[][] = [];
+    vi.mocked(chatService.sendChatMessage).mockImplementation(async (...args) => {
+      requests.push(structuredClone(args.slice(0, 3)));
+      args[3]({type: 'content', content: requests.length === 1 ? query : '{"content":"完成","next":[]}'});
+      args[3]({type: 'done'});
+      return '';
+    });
+    await runProviderDirector({ runtime: runtime as never, attachments: [image], history: [], prompt: '参考此图', signal: new AbortController().signal, onProgress: () => undefined });
+    expect(requests).toHaveLength(2);
+    expect(requests.map(request => request[2])).toEqual([[image], [image]]);
+    expect(JSON.stringify(requests[0][1])).toContain('attachment:run:1');
+    expect(JSON.stringify(requests[1][0])).not.toContain(image.data);
+    expect(runtime.setAttachments).toHaveBeenCalledWith([image]);
+  });
+  it('rejects models without image capability and excess image counts before requesting', async () => {
+    vi.mocked(chatService.sendChatMessage).mockClear();
+    const base = { runtime: { context: vi.fn() } as never, history: [], prompt: '参考', signal: new AbortController().signal, onProgress: () => undefined };
+    await expect(runProviderDirector({...base, attachments: [image, image, image]})).rejects.toThrow('最多支持 2');
+    vi.mocked(resolveInvocationPlanFromRoute).mockReturnValueOnce(undefined as never);
+    await expect(runProviderDirector({...base, attachments: [image]})).rejects.toThrow('不支持参考图片');
+    expect(chatService.sendChatMessage).not.toHaveBeenCalled();
   });
 });
