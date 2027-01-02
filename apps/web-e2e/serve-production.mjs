@@ -28,6 +28,20 @@ const types = {
 };
 const handler = (req, res) => {
   const url = new URL(req.url, 'https://localhost');
+  // WebKit Service Worker requests can bypass Playwright context routing.
+  // Keep this public, read-only fixture at the actual HTTP boundary as well.
+  if (url.pathname === '/__opentu_tuzi_session__/api/pricing') {
+    if (req.method !== 'GET') {
+      res.writeHead(405).end();
+      return;
+    }
+    res.writeHead(200, {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+    });
+    res.end(JSON.stringify({ success: true, data: [] }));
+    return;
+  }
   if (
     previous &&
     ['/_acceptance/current', '/_acceptance/baseline'].includes(url.pathname)

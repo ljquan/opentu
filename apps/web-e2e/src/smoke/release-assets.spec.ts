@@ -43,16 +43,24 @@ test('@production 调试页只读检查不创建空数据库且保留已有配�
     const diagnosis = await helper.diagnoseDatabase('aitu-storage');
     return {
       diagnosis,
-      names: (await indexedDB.databases()).map((db) => db.name),
+      // WebKit can enumerate version-0 placeholders after an aborted first open.
+      // A committed empty v1 database must still fail this check.
+      committedNames: (await indexedDB.databases())
+        .filter((db) => db.version !== 0)
+        .map((db) => db.name),
     };
   });
   expect(inspected.diagnosis).toEqual({ name: 'aitu-storage', version: 0, stores: {} });
-  expect(inspected.names).not.toContain('aitu-storage');
-  expect(inspected.names).not.toContain('aitu-workspace');
+  expect(inspected.committedNames).not.toContain('aitu-storage');
+  expect(inspected.committedNames).not.toContain('aitu-workspace');
   const existingConfig = await page.evaluate(async () => {
+    let previousVersion: number | undefined;
     await new Promise<void>((resolve, reject) => {
       const request = indexedDB.open('aitu-storage', 1);
-      request.onupgradeneeded = () => request.result.createObjectStore('data', { keyPath: 'key' });
+      request.onupgradeneeded = (event) => {
+        previousVersion = event.oldVersion;
+        request.result.createObjectStore('data', { keyPath: 'key' });
+      };
       request.onerror = () => reject(request.error);
       request.onsuccess = () => {
         const db = request.result;
@@ -63,9 +71,9 @@ test('@production 调试页只读检查不创建空数据库且保留已有配�
       };
     });
     const helper = await import(new URL('/sw-debug/crypto-helper.js', location.href).href);
-    return helper.getSyncConfig();
+    return { previousVersion, config: await helper.getSyncConfig() };
   });
-  expect(existingConfig).toEqual({ testMarker: 'existing' });
+  expect(existingConfig).toEqual({ previousVersion: 0, config: { testMarker: 'existing' } });
   await page.goto('/');
   await expect(page.getByTestId('ai-input-textarea')).toBeVisible();
   expect(pageErrors.filter((message) => /object store|transaction/i.test(message))).toEqual([]);
@@ -89,19 +97,48 @@ if (process.env['DIRECTOR_PRODUCTION'] === '1') {
             return Reflect.apply(postMessage, this, args);
           } as ServiceWorker['postMessage'];
         });
+        // The lifecycle check needs no live community QR service. Seed a real
+        // image cache entry because SW-owned fetches bypass WebKit page routing.
+        await page.goto('/sw-debug.html', { waitUntil: 'domcontentloaded' });
+        await page.evaluate(async () => {
+          const url = 'https://nav.ourzhishi.top/api/assets/public/b846510b-d3c7-489c-94c9-de04038e110b';
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = 1;
+          const blob = await new Promise<Blob>((resolve, reject) => {
+            canvas.toBlob((value) => value ? resolve(value) : reject(new Error('Missing fixture PNG')));
+          });
+          const cache = await caches.open('drawnix-images');
+          await cache.put(url, new Response(blob, { headers: { 'Content-Type': 'image/png' } }));
+          const stored = await cache.match(url);
+          if (!stored || (await stored.arrayBuffer()).byteLength !== blob.size) {
+            throw new Error('Lifecycle image fixture could not be persisted');
+          }
+        });
         if (upgrade) {
           // A distinct script URL exercises the browser's update lifecycle using
           // the same build, without changing the release bundle on disk.
-          await page.goto('/sw-debug.html', { waitUntil: 'domcontentloaded' });
           await page.evaluate(async () => {
             await navigator.serviceWorker.register('/sw.js?previous=1');
             await navigator.serviceWorker.ready;
           });
+          // ready may resolve while the old worker is still activating. Build
+          // an actually active baseline before navigating into the update.
+          await expect.poll(async () => page.evaluate(async () =>
+            (await navigator.serviceWorker.getRegistration())?.active?.state
+          ), { timeout: 30000 }).toBe('activated');
         }
         await page.goto('/?sw=1');
-        await page.waitForFunction(
-          () => navigator.serviceWorker.controller?.state === 'activated'
-        );
+        await expect.poll(async () => page.evaluate(async () => {
+          const registration = await navigator.serviceWorker.getRegistration();
+          return {
+            controllerState: navigator.serviceWorker.controller?.state ?? null,
+            controllerURL: navigator.serviceWorker.controller?.scriptURL ?? null,
+            active: registration?.active?.scriptURL ?? null,
+            activeState: registration?.active?.state ?? null,
+            waiting: registration?.waiting?.scriptURL ?? null,
+            installing: registration?.installing?.scriptURL ?? null,
+          };
+        }), { timeout: 30000 }).toMatchObject({ controllerState: 'activated' });
         const canvas = page.locator('.board-host-svg').first();
         await expect(canvas).toBeVisible();
         // Keep the click between the left toolbar and the empty-board inspiration cards.
