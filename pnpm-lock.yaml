@@ -22,6 +22,11 @@ overrides:
   '@vue/language-core>@vue/compiler-dom': 3.5.42
   '@vue/language-core>@vue/shared': 3.5.42
 
+patchedDependencies:
+  '@milkdown/components@7.18.0':
+    hash: 0a1a69f40af181b417ba241c996cf96febfb33197c6f039e3b5d316be38ca9e6
+    path: patches/@milkdown__components@7.18.0.patch
+
 importers:
 
   .:
@@ -8551,7 +8556,7 @@ snapshots:
 
   '@microsoft/tsdoc@0.16.0': {}
 
-  '@milkdown/components@7.18.0(@codemirror/language@6.12.1)(@codemirror/state@6.5.3)(@codemirror/view@6.39.10)(typescript@5.4.5)':
+  '@milkdown/components@7.18.0(patch_hash=0a1a69f40af181b417ba241c996cf96febfb33197c6f039e3b5d316be38ca9e6)(@codemirror/language@6.12.1)(@codemirror/state@6.5.3)(@codemirror/view@6.39.10)(typescript@5.4.5)':
     dependencies:
       '@codemirror/language': 6.12.1
       '@codemirror/state': 6.5.3
@@ -8577,7 +8582,7 @@ snapshots:
       - supports-color
       - typescript
 
-  '@milkdown/components@7.18.0(@codemirror/language@6.12.1)(@codemirror/state@6.5.3)(@codemirror/view@6.39.10)(typescript@5.8.2)':
+  '@milkdown/components@7.18.0(patch_hash=0a1a69f40af181b417ba241c996cf96febfb33197c6f039e3b5d316be38ca9e6)(@codemirror/language@6.12.1)(@codemirror/state@6.5.3)(@codemirror/view@6.39.10)(typescript@5.8.2)':
     dependencies:
       '@codemirror/language': 6.12.1
       '@codemirror/state': 6.5.3
@@ -8673,7 +8678,7 @@ snapshots:
 
   '@milkdown/kit@7.18.0(@codemirror/language@6.12.1)(@codemirror/state@6.5.3)(@codemirror/view@6.39.10)(typescript@5.4.5)':
     dependencies:
-      '@milkdown/components': 7.18.0(@codemirror/language@6.12.1)(@codemirror/state@6.5.3)(@codemirror/view@6.39.10)(typescript@5.4.5)
+      '@milkdown/components': 7.18.0(patch_hash=0a1a69f40af181b417ba241c996cf96febfb33197c6f039e3b5d316be38ca9e6)(@codemirror/language@6.12.1)(@codemirror/state@6.5.3)(@codemirror/view@6.39.10)(typescript@5.4.5)
       '@milkdown/core': 7.18.0
       '@milkdown/ctx': 7.18.0
       '@milkdown/plugin-block': 7.18.0
@@ -8700,7 +8705,7 @@ snapshots:
 
   '@milkdown/kit@7.18.0(@codemirror/language@6.12.1)(@codemirror/state@6.5.3)(@codemirror/view@6.39.10)(typescript@5.8.2)':
     dependencies:
-      '@milkdown/components': 7.18.0(@codemirror/language@6.12.1)(@codemirror/state@6.5.3)(@codemirror/view@6.39.10)(typescript@5.8.2)
+      '@milkdown/components': 7.18.0(patch_hash=0a1a69f40af181b417ba241c996cf96febfb33197c6f039e3b5d316be38ca9e6)(@codemirror/language@6.12.1)(@codemirror/state@6.5.3)(@codemirror/view@6.39.10)(typescript@5.8.2)
       '@milkdown/core': 7.18.0
       '@milkdown/ctx': 7.18.0
       '@milkdown/plugin-block': 7.18.0
