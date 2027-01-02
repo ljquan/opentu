@@ -1577,6 +1577,12 @@ class UnifiedCacheService {
               },
             });
             await cacheStorage.put(cacheUrl, response);
+            // Some browser storage contexts resolve put() without retaining the
+            // response. Use the existing IDB fallback unless this write is readable.
+            const persisted = await cacheStorage.match(cacheUrl);
+            if (persisted?.headers.get(CACHE_WRITE_ID_HEADER) !== cacheWriteId) {
+              throw new Error('Cache Storage write could not be read back');
+            }
             storedInCacheStorage = true;
           } catch (error) {
             cacheStorage = null;
