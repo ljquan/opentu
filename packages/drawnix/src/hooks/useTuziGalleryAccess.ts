@@ -14,23 +14,42 @@ export function useTuziGalleryAccess(expanded: boolean) {
   useEffect(() => {
     if (!expanded || !tuziEmbeddedConfig.enabled) return;
     let version = 0;
+    let active = true;
+    let loading = false;
+    let refreshPending = false;
     let current: TuziSessionApiClient | undefined;
     const refresh = async () => {
+      if (!active) return;
+      if (loading) {
+        refreshPending = true;
+        return;
+      }
+      if (!getTuziSystemUserId() || !hasTuziSystemToken()) {
+        current = undefined;
+        setAccess(null);
+        return;
+      }
       if (current?.isCurrentGalleryAccount()) return;
       const request = ++version;
       setAccess(null);
-      if (!getTuziSystemUserId() || !hasTuziSystemToken()) return;
+      loading = true;
       try {
         const { TuziSessionApiClient } = await import('../services/tuzi-session-api');
         if (request !== version) return;
         const client = new TuziSessionApiClient();
-        current = client;
         const categories = await client.getGalleryCategories();
         if (request === version && categories.length && client.isCurrentGalleryAccount()) {
+          current = client;
           setAccess({ client, categories });
         }
       } catch {
-        if (request === version) current = undefined;
+        current = undefined;
+      } finally {
+        loading = false;
+        if (active && refreshPending) {
+          refreshPending = false;
+          void refresh();
+        }
       }
     };
     void refresh();
@@ -38,6 +57,7 @@ export function useTuziGalleryAccess(expanded: boolean) {
     window.addEventListener('storage', refresh);
     window.addEventListener('focus', refresh);
     return () => {
+      active = false;
       version++;
       window.removeEventListener(TUZI_BRIDGE_EVENT, refresh);
       window.removeEventListener('storage', refresh);

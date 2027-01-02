@@ -5,9 +5,11 @@ import { AI_INPUT_PREFILL_EVENT, AI_INPUT_REROLL_EVENT } from '../services/ai-in
 import { useTuziGalleryImport } from './useTuziGalleryImport';
 
 const mocks = vi.hoisted(() => ({
+  context: vi.fn(),
   getGalleryCase: vi.fn(),
   warning: vi.fn(),
 }));
+vi.mock('../services/tuzi-postmessage-bridge', () => ({ requestTuziParentContext: mocks.context }));
 vi.mock('tdesign-react', () => ({ MessagePlugin: { warning: mocks.warning } }));
 vi.mock('../services/tuzi-session-api', () => ({
   TuziSessionApiClient: class { getGalleryCase = mocks.getGalleryCase; },
@@ -21,10 +23,25 @@ const setUrl = (value: string) => window.history.replaceState({}, '', value);
 
 describe('useTuziGalleryImport', () => {
   afterEach(() => {
+    vi.unstubAllGlobals();
+    mocks.context.mockReset();
     vi.restoreAllMocks();
     setUrl('/');
     mocks.getGalleryCase.mockReset();
     mocks.warning.mockReset();
+  });
+
+  it('waits for embedded account resolution before reading a case', async () => {
+    setUrl('/?tuzi_gallery_case=73');
+    vi.stubGlobal('parent', {});
+    let ready!: () => void;
+    mocks.context.mockReturnValue(new Promise<void>((resolve) => { ready = resolve; }));
+    mocks.getGalleryCase.mockResolvedValue({ prompt: 'ready' });
+    renderHook(() => useTuziGalleryImport('board-1'));
+    await waitFor(() => expect(mocks.context).toHaveBeenCalled());
+    expect(mocks.getGalleryCase).not.toHaveBeenCalled();
+    await act(async () => ready());
+    await waitFor(() => expect(mocks.getGalleryCase).toHaveBeenCalledWith(73));
   });
 
   it('prefills only a published case and cleans the parameter without auto-generation', async () => {
