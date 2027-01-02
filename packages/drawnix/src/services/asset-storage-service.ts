@@ -227,13 +227,19 @@ class AssetStorageService {
 
           // 迁移旧版数据（包含 blobData 的格式）
           if (this.isLegacyFormat(item)) {
-            const contentHash = await calculateBlobChecksum(item.blobData);
+            // WebKit can keep a cross-database Blob tied to the source record's
+            // file handle after that record is replaced. Materialize one item
+            // at a time so the destination owns bytes that survive navigation.
+            const migratedBlob = new Blob([await item.blobData.arrayBuffer()], {
+              type: item.blobData.type,
+            });
+            const contentHash = await calculateBlobChecksum(migratedBlob);
             // 生成新的 URL
             const assetUrl = this.generateAssetUrl(contentHash, item.mimeType);
 
             // 将 Blob 数据迁移到统一缓存
             const cacheType = item.type === 'IMAGE' ? 'image' : item.type === 'AUDIO' ? 'audio' : 'video';
-            await unifiedCacheService.cacheMediaFromBlob(assetUrl, item.blobData, cacheType, {
+            await unifiedCacheService.cacheMediaFromBlob(assetUrl, migratedBlob, cacheType, {
               contentHash,
               taskId: item.id,
               prompt: item.prompt,

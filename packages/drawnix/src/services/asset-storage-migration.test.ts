@@ -1,4 +1,5 @@
 import { beforeEach, afterEach, expect, it, vi } from 'vitest';
+import { Blob as NodeBlob } from 'node:buffer';
 
 const f = vi.hoisted(() => ({
   rows: new Map<string, Record<string, unknown>>(),
@@ -34,6 +35,8 @@ const service = async () =>
   (await import('./asset-storage-service')).assetStorageService;
 
 beforeEach(() => {
+  // jsdom's Blob has no arrayBuffer(); use readable bytes as browsers do.
+  vi.stubGlobal('Blob', NodeBlob);
   vi.resetModules();
   vi.clearAllMocks();
   localStorage.clear();
@@ -53,7 +56,10 @@ beforeEach(() => {
   });
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 it('rescans incorrectly completed v4 libraries and preserves extended metadata', async () => {
   localStorage.setItem('drawnix_asset_migration_v4', 'done');
@@ -87,6 +93,23 @@ it('retains failed blobs and retries only unfinished rows', async () => {
     'failed',
     'ok',
   ]);
+  expect(localStorage.getItem('drawnix_asset_migration_v5')).toBe('done');
+});
+
+it('retains unreadable source media and retries without committing a destination', async () => {
+  const old = legacy('old');
+  f.rows.set('old', old);
+  vi.spyOn(old.blobData, 'arrayBuffer').mockRejectedValueOnce(
+    new DOMException('Source body unavailable', 'NotFoundError')
+  );
+  const assets = await service();
+  await assets.initialize();
+  expect(f.rows.get('old')).toBe(old);
+  expect(f.cache).not.toHaveBeenCalled();
+  expect(f.write).not.toHaveBeenCalled();
+  expect(localStorage.getItem('drawnix_asset_migration_v5')).toBeNull();
+  await assets.initialize();
+  expect(f.rows.get('old')).not.toHaveProperty('blobData');
   expect(localStorage.getItem('drawnix_asset_migration_v5')).toBe('done');
 });
 
