@@ -11,3 +11,7 @@ allowBuilds:
 overrides:
   mermaid: 10.9.8
   dompurify: 3.5.3
+  prosemirror-view: 1.42.3
+  prosemirror-model: 1.25.8
+  lodash: 4.18.1
+  lodash-es: 4.18.1

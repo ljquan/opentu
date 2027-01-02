@@ -127,7 +127,7 @@
     "viewerjs": "^1.11.7",
     "web-vitals": "^5.1.0",
     "winbox": "^0.2.82",
-    "xlsx": "^0.18.5"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@babel/core": "^7.14.5",
