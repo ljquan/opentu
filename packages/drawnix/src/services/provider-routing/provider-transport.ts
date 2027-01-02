@@ -7,6 +7,7 @@ import type {
   ResolvedProviderContext,
 } from './types';
 import {
+  TUZI_API_FALLBACK_ENDPOINTS,
   isTuziRequestRecoveryBaseUrl,
   isTrustedTuziApiBaseUrl,
   loadTuziApiEndpointBaseUrls,
@@ -407,17 +408,44 @@ async function shouldRetryTuziResponse(
   request: ProviderTransportRequest,
   response: Response
 ): Promise<boolean> {
-  return (
-    request.allowImageSubmissionRetry !== false &&
-    isRecoverableTuziImageSubmission(context, request) &&
+  if (
+    request.allowImageSubmissionRetry === false ||
+    !isPostRequestMethod(request.method) ||
+    !isTrustedTuziRequestTarget(context, request)
+  ) {
+    return false;
+  }
+
+  if (
     response.headers.get('X-Tuzi-Request-Accepted')?.trim().toLowerCase() ===
       'false' &&
     response.headers.get('X-Tuzi-Request-Retryable')?.trim().toLowerCase() ===
       'true'
-  );
+  ) {
+    return true;
+  }
+
+  // The acceleration gateway can reject a request before admission without
+  // emitting the normal retry headers. This response is known to be safe to
+  // replay because the upstream task was never accepted.
+  if (response.status !== 403) {
+    return false;
+  }
+
+  try {
+    const payload = (await response.clone().json()) as {
+      error?: { code?: unknown };
+    };
+    return payload.error?.code === 'not_admitted';
+  } catch {
+    return false;
+  }
 }
 
-async function getTuziFallbackBaseUrls(baseUrl: string): Promise<string[]> {
+async function getTuziFallbackBaseUrls(
+  baseUrl: string,
+  fetcher: typeof fetch = fetch
+): Promise<string[]> {
   if (!isTrustedTuziApiBaseUrl(baseUrl)) {
     return [];
   }
@@ -426,14 +454,18 @@ async function getTuziFallbackBaseUrls(baseUrl: string): Promise<string[]> {
   const versionSuffix = /\/v\d+(?:beta\d*)?\/?$/i.test(baseUrl.trim())
     ? baseUrl.trim().match(/(\/v\d+(?:beta\d*)?)\/?$/i)?.[1] || ''
     : '';
-  const candidates = await loadTuziApiEndpointBaseUrls();
+  const candidates =
+    fetcher === fetch
+      ? await loadTuziApiEndpointBaseUrls()
+      : TUZI_API_FALLBACK_ENDPOINTS.map((endpoint) =>
+          normalizeTuziApiEndpointUrl(endpoint.url)
+        );
   return [...new Set(candidates)]
     .filter(
       (candidate) =>
         isTrustedTuziApiBaseUrl(candidate) &&
         normalizeTuziApiEndpointUrl(candidate) !== currentOrigin
     )
-    .slice(0, 1)
     .map((candidate) => `${candidate}${versionSuffix}`);
 }
 
@@ -683,10 +715,14 @@ function isTuziImageRecoveryQuery(
   );
 }
 
-function allowsNetworkFallback(request: ProviderTransportRequest): boolean {
-  // 通用传输层不跨节点重放；恢复服务会在原节点失败后自行查询共享节点。
-  void request;
-  return false;
+function allowsNetworkFallback(
+  context: ResolvedProviderContext,
+  request: ProviderTransportRequest
+): boolean {
+  return (
+    isReadOnlyRequestMethod(request.method) &&
+    isTrustedTuziRequestTarget(context, request)
+  );
 }
 
 /** X-Request-Id 仅用于可信 Tuzi 的同步图片 POST 与对应结果查询。 */
@@ -796,11 +832,15 @@ export class ProviderTransport {
       return response;
     };
     const shouldContinueFallback = (error: unknown): boolean =>
-      isAmbiguousNetworkError(error) && allowsNetworkFallback(request);
+      isAmbiguousNetworkError(error) && allowsNetworkFallback(context, request);
     const sendFallbackRequests = async (
-      initialResponse?: Response
+      initialResponse?: Response,
+      allowMutatingFallback = false
     ): Promise<Response | null> => {
-      const fallbackBaseUrls = await getTuziFallbackBaseUrls(context.baseUrl);
+      const fallbackBaseUrls = await getTuziFallbackBaseUrls(
+        context.baseUrl,
+        fetcher
+      );
       let retryResponse = initialResponse;
       for (const fallbackBaseUrl of fallbackBaseUrls) {
         try {
@@ -812,9 +852,12 @@ export class ProviderTransport {
             fallbackPrepared.url,
             fallbackPrepared.init
           );
-          if (
-            !(await shouldRetryTuziResponse(context, request, fallbackResponse))
-          ) {
+          const shouldRetryFallback = await shouldRetryTuziResponse(
+            context,
+            request,
+            fallbackResponse
+          );
+          if (!shouldRetryFallback || !allowMutatingFallback) {
             if (retryResponse) {
               discardResponseBody(retryResponse);
             }
@@ -849,7 +892,7 @@ export class ProviderTransport {
         );
       }
 
-      const fallbackResponse = await sendFallbackRequests(response);
+      const fallbackResponse = await sendFallbackRequests(response, true);
       const finalResponse = fallbackResponse || response;
       return await returnResponse(
         finalResponse,

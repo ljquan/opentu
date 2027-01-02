@@ -7,6 +7,7 @@ export interface TuziApiEndpointSource {
 }
 
 export const TUZI_API_SOURCE_URL = 'https://github.com/tuziapi/tuzi-api';
+export const TUZI_API_ACCELERATED_BASE_URL = 'https://apihk.tu-zi.com';
 export const TUZI_API_STATUS_URL = 'https://api.tu-zi.com/api/status';
 export const TUZI_API_REQUEST_ID_CORS_ENDPOINTS: TuziApiEndpointSource[] = [
   {
@@ -31,6 +32,11 @@ export const TUZI_API_REQUEST_ID_CORS_ENDPOINTS: TuziApiEndpointSource[] = [
   },
 ];
 export const TUZI_API_FALLBACK_ENDPOINTS: TuziApiEndpointSource[] = [
+  {
+    name: '香港加速站点',
+    url: TUZI_API_ACCELERATED_BASE_URL,
+    description: '国模优先加速站点',
+  },
   {
     name: '主站点',
     url: 'https://api.tu-zi.com',
