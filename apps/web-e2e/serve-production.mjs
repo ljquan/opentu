@@ -4,7 +4,11 @@ import { createServer as createHttpServer } from 'node:http';
 import { readFileSync, statSync } from 'node:fs';
 import { resolve, extname, sep } from 'node:path';
 
-const current = resolve('dist/apps/web');
+const current = resolve(process.env.DIRECTOR_DIST || 'dist/apps/web');
+const port = Number(process.env.DIRECTOR_PORT || '7203');
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error('DIRECTOR_PORT must be a valid TCP port');
+}
 const https = process.env.DIRECTOR_HTTPS === '1';
 const previous =
   process.env.DIRECTOR_ROLLBACK_DIST &&
@@ -75,7 +79,7 @@ const server = https
       handler
     )
   : createHttpServer(handler);
-server.listen(7203, '127.0.0.1');
+server.listen(port, '127.0.0.1');
 const stop = () => server.close(() => process.exit(0));
 process.once('SIGINT', stop);
 process.once('SIGTERM', stop);
