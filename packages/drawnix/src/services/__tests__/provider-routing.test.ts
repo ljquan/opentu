@@ -1,5 +1,5 @@
 import { withTuziClientChannel } from '../tuzi-client-attribution';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   getTextBindingMaxImageCount,
   inferBindingsForProviderModel,
@@ -32,6 +32,11 @@ import {
   SEEDREAM_55_MODEL_ID,
   type ModelConfig,
 } from '../../constants/model-config';
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
 
 function createRepositories(params: {
   profiles?: ProviderProfileSnapshot[];
@@ -2323,7 +2328,12 @@ describe('provider routing', () => {
     );
   });
 
-  it('switches after a trusted Tuzi gateway rejects a POST before admission', async () => {
+  it.each([
+    { mode: 'production', dev: false, expectedFallback: 'https://api.tu-zi.com/api/v3/images/generations' },
+    { mode: 'local development', dev: true, expectedFallback: 'http://localhost:7206/__opentu_tuzi_proxy__/api/api/v3/images/generations?ch=2' },
+  ])('switches after a trusted Tuzi gateway rejects a POST before admission in $mode', async ({ dev, expectedFallback }) => {
+    vi.stubEnv('DEV', dev);
+    vi.stubGlobal('window', { location: new URL('http://localhost:7206') });
     const fetcher = vi
       .fn<typeof fetch>()
       .mockResolvedValueOnce(
@@ -2354,7 +2364,7 @@ describe('provider routing', () => {
     expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual(
       [
         'https://apihk.tu-zi.com/api/v3/images/generations',
-        'https://api.tu-zi.com/api/v3/images/generations',
+        expectedFallback,
       ].map((url) => withTuziClientChannel(url))
     );
   });
