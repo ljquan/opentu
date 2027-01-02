@@ -80,10 +80,40 @@ export const test = base.extend<{
         expectedErrors: [],
       };
 
+      const pendingErrors: Promise<void>[] = [];
       const onConsole = (msg: ConsoleMessage) => {
         const text = msg.text();
         if (msg.type() === 'error') {
-          logs.errors.push(`${text} (${msg.location().url})`);
+          // Firefox's text() can reduce an Error argument to just "Error".
+          // Retain its actual message so expected errors remain narrowly matched.
+          pendingErrors.push(
+            (async () => {
+              let detail = text;
+              try {
+                const args = await Promise.all(
+                  msg.args().map((arg) =>
+                    arg.evaluate((value) => {
+                      if (value instanceof Error) {
+                        return {
+                          error: true,
+                          text: `${value.name}: ${value.message}\n${
+                            value.stack || ''
+                          }`,
+                        };
+                      }
+                      return { error: false, text: String(value) };
+                    })
+                  )
+                );
+                if (args.some((arg) => arg.error))
+                  detail = args.map((arg) => arg.text).join(' ');
+              } catch {
+                // A navigation may have destroyed the original JS handles.
+                // Keep the browser's text instead of dropping the error.
+              }
+              logs.errors.push(`${detail} (${msg.location().url})`);
+            })()
+          );
           return;
         }
         if (msg.type() === 'warning') {
@@ -102,6 +132,7 @@ export const test = base.extend<{
 
       page.off('console', onConsole);
       page.off('pageerror', onPageError);
+      await Promise.all(pendingErrors);
 
       if (logs.warnings.length > 0) {
         await testInfo.attach('console-warnings', {

@@ -11,6 +11,7 @@
           {
             "enforceBuildableLibDependency": true,
             "allow": ["tdesign-react", "tdesign-react/*"],
+            "checkDynamicDependenciesExceptions": ["^@aitu/utils$"],
             "depConstraints": [
               {
                 "sourceTag": "*",

@@ -24,11 +24,161 @@ vi.mock('../services/unified-cache-service', () => ({
 }));
 
 describe('RetryImage', () => {
+  const originalServiceWorker = Object.getOwnPropertyDescriptor(
+    navigator,
+    'serviceWorker'
+  );
   beforeEach(() => {
     vi.mocked(unifiedCacheService.getCachedImageBlobWithThumbnailFallback)
       .mockReset()
       .mockResolvedValue(null);
   });
+  it('does not request a virtual HTTP URL while its local Blob is loading without a controller', async () => {
+    let resolveBlob: ((blob: Blob) => void) | undefined;
+    vi.mocked(
+      unifiedCacheService.getCachedImageBlobWithThumbnailFallback
+    ).mockImplementationOnce(
+      () => new Promise<Blob>((resolve) => { resolveBlob = resolve; })
+    );
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: vi.fn(() => 'blob:local-thumbnail'),
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', {
+      configurable: true,
+      value: vi.fn(),
+    });
+    const sourceChanged = vi.fn();
+    render(
+      <RetryImage
+        src="/asset-library/preserved.png?thumbnail=large"
+        alt="pending local"
+        showSkeleton={false}
+        onSourceChange={sourceChanged}
+      />
+    );
+    const image = screen.getByAltText('pending local');
+    expect(image.getAttribute('src')).toBeNull();
+    expect(sourceChanged).not.toHaveBeenCalled();
+    await act(async () => resolveBlob?.(new Blob(['preserved'], { type: 'image/png' })));
+    expect(image.getAttribute('src')).toBe('blob:local-thumbnail');
+  });
+
+  it('reports missing local media without requesting a virtual HTTP path', async () => {
+    const failed = vi.fn();
+    render(
+      <RetryImage
+        src="/asset-library/missing.png?thumbnail=large"
+        alt="missing local"
+        maxRetries={0}
+        onLoadFailure={failed}
+        showSkeleton={false}
+      />
+    );
+    await waitFor(() => expect(failed).toHaveBeenCalledOnce());
+    expect(screen.getByAltText('missing local').getAttribute('src')).toBeNull();
+  });
+
+  it('uses virtual URLs directly when a Service Worker controls the page', () => {
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: { controller: {} },
+    });
+    const source = '/asset-library/controlled.png?thumbnail=large';
+    render(<RetryImage src={source} alt="controlled" showSkeleton={false} />);
+    expect(screen.getByAltText('controlled').getAttribute('src')).toBe(source);
+    expect(unifiedCacheService.getCachedImageBlobWithThumbnailFallback)
+      .not.toHaveBeenCalled();
+  });
+
+  it('reports an undecodable local Blob without retrying an unreachable HTTP path', async () => {
+    vi.useFakeTimers();
+    const readCache = vi.mocked(
+      unifiedCacheService.getCachedImageBlobWithThumbnailFallback
+    ).mockResolvedValue(new Blob(['broken']));
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: () => 'blob:broken-local',
+    });
+    const failed = vi.fn();
+    render(
+      <RetryImage
+        src="/asset-library/broken.png"
+        alt="broken local"
+        onLoadFailure={failed}
+        fallback={<span>本地图片损坏</span>}
+      />
+    );
+    await act(async () => undefined);
+    fireEvent.error(screen.getByAltText('broken local'));
+    expect(screen.getByText('本地图片损坏')).toBeTruthy();
+    await act(() => vi.advanceTimersByTimeAsync(60_000));
+    expect(failed).toHaveBeenCalledOnce();
+    expect(readCache).toHaveBeenCalledOnce();
+  });
+
+  it('lets canvas recovery run when the unavailable local cache is deliberately skipped', async () => {
+    const failed = vi.fn();
+    const loaded = vi.fn();
+    render(
+      <RetryImage
+        src="/__aitu_cache__/image/skipped.png"
+        alt="skipped local"
+        skipCacheFallback
+        showSkeleton={false}
+        onLoadFailure={failed}
+        onLoadSuccess={loaded}
+        onError={(event) => {
+          event.currentTarget.src = 'blob:canvas-after-skip';
+        }}
+      />
+    );
+    await waitFor(() => expect(failed).toHaveBeenCalledOnce());
+    const image = screen.getByAltText('skipped local');
+    expect(image.getAttribute('src')).toBe('blob:canvas-after-skip');
+    fireEvent.load(image);
+    expect(loaded).toHaveBeenCalledOnce();
+    expect(unifiedCacheService.getCachedImageBlobWithThumbnailFallback)
+      .not.toHaveBeenCalled();
+  });
+
+  it('accepts canvas recovery after a cached local Blob failed to decode', async () => {
+    vi.mocked(
+      unifiedCacheService.getCachedImageBlobWithThumbnailFallback
+    ).mockResolvedValue(new Blob(['broken']));
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: () => 'blob:broken-before-recovery',
+    });
+    const revoke = vi.fn();
+    Object.defineProperty(URL, 'revokeObjectURL', {
+      configurable: true,
+      value: revoke,
+    });
+    const loaded = vi.fn();
+    const sourceChanged = vi.fn();
+    render(
+      <RetryImage
+        src="/__aitu_cache__/image/corrupt-recoverable.png"
+        alt="corrupt recoverable"
+        showSkeleton={false}
+        onSourceChange={sourceChanged}
+        onLoadSuccess={loaded}
+        onError={(event) => {
+          event.currentTarget.src = 'blob:recovered-after-corruption';
+        }}
+      />
+    );
+    await act(async () => undefined);
+    const image = screen.getByAltText('corrupt recoverable');
+    expect(image.getAttribute('src')).toBe('blob:broken-before-recovery');
+    fireEvent.error(image);
+    fireEvent.load(image);
+    expect(revoke).toHaveBeenCalledWith('blob:broken-before-recovery');
+    expect(loaded).toHaveBeenCalledOnce();
+    expect(sourceChanged).toHaveBeenLastCalledWith('blob:recovered-after-corruption');
+  });
+
   it('defers virtual media cache reads offscreen even if the Service Worker is unavailable', async () => {
     const readCache = vi.mocked(
       unifiedCacheService.getCachedImageBlobWithThumbnailFallback
@@ -44,6 +194,7 @@ describe('RetryImage', () => {
       />
     );
     expect(readCache).not.toHaveBeenCalled();
+    expect(screen.getByAltText('offscreen').getAttribute('src')).toBeNull();
     rerender(
       <RetryImage
         src="/__aitu_cache__/image/offscreen.png"
@@ -57,6 +208,11 @@ describe('RetryImage', () => {
   });
   afterEach(() => {
     cleanup();
+    if (originalServiceWorker) {
+      Object.defineProperty(navigator, 'serviceWorker', originalServiceWorker);
+    } else {
+      delete (navigator as unknown as { serviceWorker?: unknown }).serviceWorker;
+    }
     vi.useRealTimers();
     vi.restoreAllMocks();
   });
@@ -211,7 +367,7 @@ describe('RetryImage', () => {
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:local-image');
   });
 
-  it('换源时立即显示新地址，旧缓存请求不能覆盖新图片', async () => {
+  it('换源时等待本地 Blob，旧缓存请求不能覆盖新图片', async () => {
     const oldSource = 'http://192.168.1.20:7200/asset-library/old.png';
     const newSource = 'http://192.168.1.20:7200/asset-library/new.png';
     let resolveOldBlob: ((blob: Blob) => void) | undefined;
@@ -249,7 +405,7 @@ describe('RetryImage', () => {
     rerender(
       <RetryImage src={newSource} alt="切换中的图片" showSkeleton={false} />
     );
-    expect(image.getAttribute('src')).toBe(newSource);
+    expect(image.getAttribute('src')).toBeNull();
     await waitFor(() => {
       expect(image.getAttribute('src')).toBe('blob:new-image');
     });
@@ -567,9 +723,9 @@ describe('RetryImage', () => {
       onLoadSuccess={loaded} />);
     await act(async () => undefined);
     const image = screen.getByAltText('delayed');
-    await act(async () => { fireEvent.error(image); });
     await act(() => vi.advanceTimersByTimeAsync(10));
-    await act(async () => { fireEvent.error(image); });
+    expect(image.getAttribute('src')).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(20));
     expect(image.getAttribute('src')).toBe('blob:ready-later');
     fireEvent.load(image);
     expect(loaded).toHaveBeenCalledOnce();
@@ -580,6 +736,10 @@ describe('RetryImage', () => {
     '采用缓存 Blob 后，原地址迟到的 %s 事件不能破坏新请求',
     async (eventType) => {
       vi.useFakeTimers();
+      Object.defineProperty(navigator, 'serviceWorker', {
+        configurable: true,
+        value: { controller: {} },
+      });
       const source = '/__aitu_cache__/image/late-original.png';
       let resolveBlob!: (blob: Blob) => void;
       vi.mocked(unifiedCacheService.getCachedImageBlobWithThumbnailFallback)
@@ -617,12 +777,10 @@ describe('RetryImage', () => {
       preferCachedBlob initialRetryDelay={10} maxRetries={2}
       onLoadFailure={failure} fallback={<span>加载失败</span>} />);
     await act(async () => undefined);
-    const image = screen.getByAltText('missing');
     for (const delay of [10, 20]) {
-      await act(async () => { fireEvent.error(image); });
+      expect(screen.getByAltText('missing').getAttribute('src')).toBeNull();
       await act(() => vi.advanceTimersByTimeAsync(delay));
     }
-    await act(async () => { fireEvent.error(image); });
     expect(screen.getByText('加载失败')).toBeTruthy();
     expect(failure).toHaveBeenCalledOnce();
     expect(unifiedCacheService.getCachedImageBlobWithThumbnailFallback)

@@ -7,10 +7,11 @@ const f = vi.hoisted(() => ({
   write: vi.fn(),
   keys: vi.fn(),
   create: vi.fn(),
+  checksum: vi.fn(),
 }));
 vi.mock('localforage', () => ({ default: { createInstance: f.create } }));
 vi.mock('@aitu/utils', () => ({
-  calculateBlobChecksum: async () => 'content-hash',
+  calculateBlobChecksum: f.checksum,
 }));
 vi.mock('./unified-cache-service', () => ({
   unifiedCacheService: { cacheMediaFromBlob: f.cache, getCachedBlob: f.read },
@@ -38,6 +39,7 @@ beforeEach(() => {
   localStorage.clear();
   f.rows.clear();
   f.cache.mockReset().mockResolvedValue(undefined);
+  f.checksum.mockReset().mockResolvedValue('content-hash');
   f.read.mockReset().mockResolvedValue(new Blob(['image']));
   f.keys.mockImplementation(async () => [...f.rows.keys()]);
   f.write.mockReset().mockImplementation(async (key, value) => {
@@ -114,6 +116,24 @@ it('shares concurrent initialization and avoids rescanning completed libraries',
   expect(f.keys).toHaveBeenCalledTimes(1);
 });
 
+it('waits for an in-flight migration before listing assets', async () => {
+  f.rows.set('old', legacy('old'));
+  let finishWrite!: () => void;
+  f.cache.mockImplementationOnce(() => new Promise<void>((resolve) => { finishWrite = resolve; }));
+  const assets = await service();
+  const initializing = assets.initialize();
+  await vi.waitFor(() => expect(f.cache).toHaveBeenCalledOnce());
+  let listed = false;
+  const listing = assets.getAllAssets().then((rows) => { listed = true; return rows; });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const listedBeforeCommit = listed;
+  finishWrite();
+  await initializing;
+  expect(listedBeforeCommit).toBe(false);
+  expect((await listing).map((row) => row.id)).toEqual(['old']);
+  expect(console.error).not.toHaveBeenCalled();
+});
+
 it('leaves current-format records unchanged and tolerates unavailable localStorage', async () => {
   const current = {
     ...legacy('current'),
@@ -162,3 +182,29 @@ it('retains legacy data when a paused cache writer resolves without storing', as
     { allowNetwork: false }
   );
 });
+
+it.each(['unreadable', 'different-content'])(
+  'retains original media when readback is %s despite matching size',
+  async (failure) => {
+    const old = legacy('old');
+    f.rows.set('old', old);
+    // Blob metadata remains available even when the persisted body cannot be read.
+    expect((await f.read()).size).toBe(old.blobData.size);
+    f.checksum.mockResolvedValueOnce('content-hash');
+    if (failure === 'unreadable') {
+      f.checksum.mockRejectedValueOnce(
+        new DOMException('Blob body unavailable', 'NotFoundError')
+      );
+    } else {
+      f.checksum.mockResolvedValueOnce('different-content-hash');
+    }
+    const assets = await service();
+    await assets.initialize();
+    expect(f.rows.get('old')).toBe(old);
+    expect(f.write).not.toHaveBeenCalled();
+    expect(localStorage.getItem('drawnix_asset_migration_v5')).toBeNull();
+    await assets.initialize();
+    expect(f.rows.get('old')).not.toHaveProperty('blobData');
+    expect(localStorage.getItem('drawnix_asset_migration_v5')).toBe('done');
+  }
+);

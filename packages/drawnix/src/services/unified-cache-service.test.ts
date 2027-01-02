@@ -100,6 +100,20 @@ function createMemoryCache() {
   return { cache, entries };
 }
 
+it('persists the Blob in IndexedDB when Cache Storage resolves without retaining it', async () => {
+  const { cache } = createMemoryCache();
+  cache.put.mockImplementation(async () => undefined);
+  vi.stubGlobal('caches', { open: vi.fn(async () => cache) });
+  const url = '/asset-library/unreadable-success.png';
+  const blob = new Blob(['benign-cache-readback'], { type: 'image/png' });
+  await unifiedCacheService.cacheMediaFromBlob(url, blob, 'image');
+  expect(
+    await readBlobAsText(
+      await unifiedCacheService.getCachedBlob(url, { allowNetwork: false })
+    )
+  ).toBe('benign-cache-readback');
+});
+
 function failMetadataPutOnCall(callNumber: number): void {
   const originalPut = IDBObjectStore.prototype.put;
   let metadataPutCount = 0;
@@ -334,6 +348,38 @@ describe('UnifiedCacheService insecure LAN fallback', () => {
 });
 
 describe('UnifiedCacheService atomic media writes', () => {
+  it.each([false, true])(
+    'retains rollback state after readback failure (later write=%s)',
+    async (laterWrite) => {
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const { cache, entries } = createMemoryCache();
+      const url = `/__aitu_cache__/image/readback-failure-${laterWrite}.png`;
+      entries.set(url, new Response('original media'));
+      let reads = 0;
+      cache.match.mockImplementation(async (input) => {
+        const key = typeof input === 'string' ? input : (input as Request).url;
+        if (++reads === 2) {
+          if (laterWrite) entries.set(url, new Response('concurrent media'));
+          throw new Error('temporary readback failure');
+        }
+        return entries.get(key)?.clone();
+      });
+      vi.stubGlobal('caches', { open: vi.fn(async () => cache) });
+      failMetadataPutOnCall(1);
+      await expect(
+        unifiedCacheService.cacheMediaFromBlob(
+          url,
+          new Blob(['replacement media']),
+          'image'
+        )
+      ).rejects.toThrow('metadata write failed');
+      expect(await entries.get(url)?.text()).toBe(
+        laterWrite ? 'concurrent media' : 'original media'
+      );
+    }
+  );
+
   it('rolls back a new Cache Storage response when metadata commit fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const { cache, entries } = createMemoryCache();

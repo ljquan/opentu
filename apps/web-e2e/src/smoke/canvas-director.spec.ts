@@ -530,6 +530,7 @@ test('@production 本地 Codex 连接入口显示本站安装命令且拒绝未�
 test('@production 本地助手配对到真实画布工具执行、回执与完成', async ({
   consoleLogs, page,
   baseURL,
+  browserName,
 }) => {
   // This E2E imports the out-of-project bridge to run an isolated loopback fixture.
   // eslint-disable-next-line @nx/enforce-module-boundaries
@@ -635,6 +636,11 @@ test('@production 本地助手配对到真实画布工具执行、回执与完�
       );
     }
     let receiptPosts = 0;
+    let failedReceipts = 0;
+    page.on('requestfailed', (request) => {
+      if (request.url() === (production ? bridgeBase : fixtureBase) + 'receipt')
+        failedReceipts++;
+    });
     await page.route(
       production ? bridgeBase + '**' : fixtureBase + 'receipt',
       async (route) => {
@@ -649,12 +655,23 @@ test('@production 本地助手配对到真实画布工具执行、回执与完�
         if (!production && !dropReceipt) return route.continue();
         const response = await route.fetch({
           url: fixtureBase + path,
+          // Firefox preserves the original Host when a route changes ports.
+          // The isolated bridge validates both Host and the browser's Origin.
+          headers: { ...request.headers(), host: new URL(fixtureBase).host },
           maxRedirects: 0,
         });
         if (dropReceipt) {
           expect(response.ok()).toBe(true);
           const escapedUrl = request.url().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          consoleLogs.expectedErrors.push(new RegExp(`^Failed to load resource: net::ERR_FAILED \\(${escapedUrl}\\)$`));
+          // Browsers format this deliberately dropped response differently.
+          if (browserName === 'chromium') {
+            consoleLogs.expectedErrors.push(new RegExp(`^Failed to load resource: net::ERR_FAILED \\(${escapedUrl}\\)$`));
+          } else if (browserName === 'firefox') {
+            const message = `[JavaScript Error: "Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at ${request.url()}. (Reason: CORS request did not succeed). Status code: (null)."] ()`;
+            consoleLogs.expectedErrors.push(
+              new RegExp(`^${message.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)
+            );
+          }
           return route.abort('failed');
         }
         await route.fulfill({ response });
@@ -678,6 +695,7 @@ test('@production 本地助手配对到真实画布工具执行、回执与完�
       '本机工具往返完成'
     );
     expect(receiptPosts).toBe(2);
+    expect(failedReceipts).toBe(1);
     expect(received).toBe(1);
     expect(
       (await boardChildren(page)).filter((e: any) =>
@@ -1487,9 +1505,13 @@ test('导演默认排版避开侧栏，箭头渲染与部分完成回执在刷�
 
 test('@production 缺少供应商配置时保留创作输入且不会自动提交', async ({
   page,
+  baseURL,
 }) => {
   const posts: string[] = [];
+  const appOrigin = new URL(baseURL!).origin;
   await page.route(/^https:\/\//, (route) => {
+    if (new URL(route.request().url()).origin === appOrigin)
+      return route.fallback();
     if (
       route.request().method() === 'POST' &&
       route.request().url().includes('/chat/completions')

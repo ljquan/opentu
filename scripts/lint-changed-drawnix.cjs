@@ -29,7 +29,24 @@ const files = changed.filter(
   (file) =>
     /^packages\/drawnix\/.*\.[cm]?[jt]sx?$/.test(file) && existsSync(file)
 );
-if (files.length) {
+function lintChangedFiles() {
+  if (!files.length) {
+    console.log('No changed Drawnix source files to lint.');
+    return;
+  }
+  // ESLint otherwise silently skips Nx boundary checks in a fresh checkout.
+  execFileSync(
+    process.execPath,
+    [require.resolve('nx/bin/nx.js'), 'show', 'projects', '--json'],
+    {
+      stdio: ['ignore', 'ignore', 'inherit'],
+      env: {
+        ...process.env,
+        NX_DAEMON: 'false',
+        NX_CACHE_PROJECT_GRAPH: 'true',
+      },
+    }
+  );
   const result = spawnSync(
     process.execPath,
     [
@@ -37,10 +54,21 @@ if (files.length) {
       '--',
       ...files,
     ],
-    { stdio: 'inherit' }
+    { encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 }
   );
+  process.stdout.write(result.stdout || '');
+  process.stderr.write(result.stderr || '');
   if (result.error) throw result.error;
+  if ((result.stdout || '').includes('No cached ProjectGraph is available')) {
+    throw new Error(
+      'Nx boundary checks were skipped; refusing a partial lint result.'
+    );
+  }
   process.exitCode = result.status ?? 1;
-} else {
-  console.log('No changed Drawnix source files to lint.');
+}
+try {
+  lintChangedFiles();
+} catch (error) {
+  console.error(error);
+  process.exitCode = 1;
 }

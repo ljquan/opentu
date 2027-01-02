@@ -252,6 +252,11 @@ class AssetStorageService {
             if (!persistedBlob || persistedBlob.size !== item.blobData.size) {
               throw new Error('Migrated asset media is not available in local storage');
             }
+            // Blob size can survive even when its underlying body is unavailable.
+            // Read the persisted bytes before removing the only legacy copy.
+            if ((await calculateBlobChecksum(persistedBlob)) !== contentHash) {
+              throw new Error('Migrated asset media does not match the original');
+            }
 
             // 更新为新格式（不含 blobData）
             const { blobData: _blobData, ...metadata } = item;
@@ -426,11 +431,14 @@ class AssetStorageService {
   /**
    * Get All Assets
    * 获取所有素材 - 使用分批并行加载优化性能
-   * 只返回 Cache Storage 中实际存在的素材
+   * 本地素材同时检查 Cache Storage 与 IndexedDB Blob 回退存储。
    */
   async getAllAssets(): Promise<Asset[]> {
     // console.log('[AssetStorageService] getAllAssets called');
     this.ensureInitialized();
+    // Store creation happens before migration. Concurrent subscribers must not
+    // interpret a legacy row as current metadata while migration is writing it.
+    if (this.initialization) await this.initialization;
 
     try {
       const keys = await this.store!.keys();
@@ -465,11 +473,16 @@ class AssetStorageService {
             const stored = (await this.store!.getItem(key)) as StoredAsset | null;
             if (!stored) return null;
 
-            // 验证 Cache Storage 中是否有实际数据
-            // 只检查 /asset-library/ 前缀的本地上传素材
-            if (stored.url.startsWith('/asset-library/')) {
-              if (validCacheUrls.size > 0 && !validCacheUrls.has(stored.url)) {
-                // Cache Storage 中没有实际数据，跳过此素材
+            // Cache Storage may contain only some media: unavailable writes fall
+            // back to IndexedDB. Keep those assets visible without network reads.
+            if (
+              stored.url.startsWith('/asset-library/') &&
+              !validCacheUrls.has(stored.url)
+            ) {
+              const localBlob = await unifiedCacheService.getCachedBlob(stored.url, {
+                allowNetwork: false,
+              });
+              if (!localBlob) {
                 return null;
               }
             }
