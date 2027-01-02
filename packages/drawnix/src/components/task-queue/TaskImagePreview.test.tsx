@@ -21,14 +21,29 @@ vi.mock('@aitu/utils', () => ({
   normalizeImageDataUrl: (value: string) => value,
 }));
 
+const originalServiceWorker = Object.getOwnPropertyDescriptor(
+  navigator,
+  'serviceWorker'
+);
+
 beforeEach(() => {
   vi.useFakeTimers();
   vi.mocked(unifiedCacheService.getCachedImageBlobWithThumbnailFallback)
     .mockReset()
     .mockResolvedValue(null);
+  vi.stubGlobal('URL', class extends URL {
+    static createObjectURL = vi.fn(() => 'blob:original-media');
+    static revokeObjectURL = vi.fn();
+  });
 });
 afterEach(() => {
   cleanup();
+  if (originalServiceWorker) {
+    Object.defineProperty(navigator, 'serviceWorker', originalServiceWorker);
+  } else {
+    delete (navigator as unknown as { serviceWorker?: unknown }).serviceWorker;
+  }
+  vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
@@ -102,7 +117,13 @@ describe('TaskImagePreview', () => {
     expect(screen.queryByText('预览暂不可用')).toBeNull();
   });
 
-  it('retries a failed virtual thumbnail with the original media URL', async () => {
+  it.each([false, true])('retries a failed virtual thumbnail using its original media (SW controller: %s)', async (controlled) => {
+    if (controlled) {
+      Object.defineProperty(navigator, 'serviceWorker', {
+        configurable: true,
+        value: { controller: {} },
+      });
+    }
     const thumbnail =
       'http://localhost/__aitu_cache__/image/123.png?thumbnail=small';
     const original = 'http://localhost/__aitu_cache__/image/123.png';
@@ -115,9 +136,23 @@ describe('TaskImagePreview', () => {
     );
 
     await act(() => vi.advanceTimersByTimeAsync(TASK_IMAGE_PREVIEW_TIMEOUT_MS));
+    const readCache = vi.mocked(
+      unifiedCacheService.getCachedImageBlobWithThumbnailFallback
+    );
+    readCache.mockClear().mockResolvedValue(new Blob(['original image']));
     fireEvent.click(screen.getByRole('button', { name: '重新加载预览' }));
 
-    expect(screen.getByAltText('Generated').getAttribute('src')).toBe(original);
+    const image = screen.getByAltText('Generated');
+    expect(image.getAttribute('src')).toBe(controlled ? original : null);
+    await act(async () => undefined);
+    if (controlled) {
+      expect(readCache).not.toHaveBeenCalled();
+    } else {
+      expect(readCache).toHaveBeenCalledExactlyOnceWith(original);
+      expect(image.getAttribute('src')).toBe('blob:original-media');
+    }
+    fireEvent.load(image);
+    expect(screen.queryByText('预览暂不可用')).toBeNull();
   });
 
   it('recovers automatically when the result becomes cached after a preview failure', async () => {
